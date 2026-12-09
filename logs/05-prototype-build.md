@@ -27,3 +27,8 @@ Every command already builds its real `docker compose` call from plan §9.2. Unt
 **By:** Claude · **Refs:** T-001
 
 Added `scripts/dev.py`, `scripts/dev.mjs`, `Makefile`, `package.json`, `.editorconfig`, `.env.example`, a README stub, and explicit LF rules in `.gitattributes`. `python scripts/dev.py help`, `pnpm run help` and `make help` print the same list; the only difference is Windows line endings. Exit codes pass through every wrapper: unknown command 2, missing compose file 2.
+
+### 2026-12-09 · DECISION · Remaining tasks run as one ticket loop, not one session per task
+**By:** User · **Refs:** [`.claude/skills/implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`specs/tasks.md`](../specs/tasks.md)
+
+The user asked not to start each task by hand. Four skills from `mattpocock/skills` were installed with `npx skills add --copy` so they can be adapted for this repo: `implement-spec` (the loop over the ticket graph), `implement` (one ticket), `tdd` and `to-tickets`. The repository has no Ralph-style bash loop; `implement-spec` is its loop.
