@@ -26,7 +26,7 @@ export function AnswerStream({ answer }: { answer: Answer }) {
   }
 
   const byMarker = new Map(answer.citations.map((c) => [c.marker, c]));
-  const parts = answer.text.split(/(\[\d+\])/);
+  const parts = (answer.outcome === "not_found" ? withoutNotFoundPrefix(answer.text) : answer.text).split(/(\[\d+\])/);
   const body = (
     <p dir="ltr" lang="en" className="leading-relaxed">
       {parts.map((part, i) => {
@@ -50,4 +50,11 @@ export function AnswerStream({ answer }: { answer: Answer }) {
       {answer.status === "streaming" && <span className="text-sm text-muted-foreground">{t("qa.answering")}</span>}
     </div>
   );
+}
+
+/** The not-found answer starts with the phrase its (translated) title already shows (FR-024):
+ *  say it once (ticket 45). The backend's text stays as it is, for the eval and the trace. */
+function withoutNotFoundPrefix(text: string): string {
+  const rest = text.replace(/^Not found in CBD policy:\s*/, "");
+  return rest === text ? text : rest.charAt(0).toUpperCase() + rest.slice(1);
 }

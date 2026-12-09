@@ -124,7 +124,8 @@ describe("Q&A page", () => {
     renderApp("/qa");
 
     await ask(question("PQ-12"));
-    await waitFor(() => expect(answer()).toHaveTextContent("Not found in CBD policy"));
+    await waitFor(() => expect(within(answer()).getByRole("status")).toHaveTextContent("No Reference Document covers this question"));
+    expect(answer().textContent!.match(/Not found in CBD policy/g), "said once (ticket 45)").toHaveLength(1);
     expect(answer()).toHaveTextContent("Please contact the policy owner, SME Credit Risk.");
     expect(within(answer()).queryAllByRole("button")).toHaveLength(0);
     expect(screen.queryByRole("list", { name: "Sources" })).not.toBeInTheDocument();

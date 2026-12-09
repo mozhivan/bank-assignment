@@ -1125,3 +1125,10 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 **Decision:** the version stays at `2026.12-1`. Existing databases get the full email domains with `make refresh`, which re-seeds the business data and keeps the history.
 
+### 2026-12-10 · MILESTONE · Ticket 45 done: "Not found in CBD policy" is said once
+**By:** Claude · **Refs:** ticket 45, AS-3.4, FR-024
+
+**Choice:** the chat keeps its translated title, and `AnswerStream` drops the same phrase from the start of the generated text, capitalising what follows. The title was kept because the Arabic view needs it, and the backend text was kept because the eval, the trace and FR-024's tests match it.
+
+**Test:** the AS-3.4 frontend test now checks that the phrase appears exactly once, and 18 Q&A, Arabic and widget tests pass.
+

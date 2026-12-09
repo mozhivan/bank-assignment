@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -19,5 +19,5 @@ For a not-found answer, the chat shows the title "Not found in CBD policy" (`qa.
 
 ## Acceptance criteria
 
-- [ ] A frontend test: a not-found answer shows "Not found in CBD policy" exactly once, together with the policy owner.
-- [ ] AS-3.4's backend tests and the eval are unchanged and pass.
+- [x] A frontend test: a not-found answer shows "Not found in CBD policy" exactly once, together with the policy owner. (`qa.test.tsx` AS-3.4)
+- [x] AS-3.4's backend tests and the eval are unchanged and pass. (the backend wasn't touched)
