@@ -6,7 +6,7 @@
 
 **Blocked by:** 20 (T-042)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -16,4 +16,8 @@
 
 ## Acceptance criteria
 
-- [ ] `make eval` prints the metrics and fails when a threshold is lowered on purpose.
+- [x] `make eval` prints the metrics and fails when a threshold is lowered on purpose. (`python scripts/dev.py eval --min-similarity 0.30` fails, exit 1, on P-06; `tests/acceptance/test_eval_harness.py`, `tests/unit/test_eval_scoring.py`)
+
+## Comments
+
+- At the default 0.50 the eval fails today, on P-05 as an RM (best similarity 0.49). That is what T-061 (ticket 33) calibrates; its test asserts SC-004 passes.

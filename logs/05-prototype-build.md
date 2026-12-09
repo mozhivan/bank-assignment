@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. T-050 to T-057 done (2026-12-09): Track E, the frontend, is complete and reviewed.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -855,4 +855,23 @@ The RM's choices are the chat's state: a topic, "Change topic" or a question, ea
 **By:** Claude · **Refs:** ticket 41, AS-3.1, FR-020
 
 `QaChat` replaces `QuestionPicker`. The Q&A, Arabic and keyboard tests were rewritten for the chat, and a test now walks every topic: all 14 questions are offered. All 14 were also asked through the chat against the running stack as an RM and as the Team Lead, with the same answers, citations, follow-ups, not-found and block as before; the Team Lead's PQ-09 still cites RD-10. 63 frontend tests pass, locally and in the test container; the running frontend is rebuilt.
+
+### 2026-12-09 · CHOICE · The eval names passages by document and section, and runs paraphrases without the model
+**By:** Claude · **Refs:** T-060, FR-132, SC-004, plan §11
+
+- **Passage labels:** passage IDs are UUIDs that change on re-ingestion, so `eval_set.yaml` names each expected passage as "RD-02 § 3. Overdraft limits". Every section is one passage, so the name is exact. Labels were written by hand from `docgen/content`, not derived from the Q&A scripts, and may differ by role: for PQ-09 and its paraphrase the Team Lead must reach RD-10 § 2 and an RM must not, so role filtering is measured both ways.
+- **What runs:** each of the 21 items (14 predefined questions, 7 paraphrases) as an RM and as the Team Lead, 42 runs. Predefined questions go through `answer_question`, the same pipeline as the Q&A page; the top 5 is the same retrieval called directly. Paraphrases have no mock script, so they go through the input screen, retrieval and the relevance threshold, which is what decides answer, refuse or block.
+- **Metrics:** hit rate counts an answerable run as a hit when any expected passage is in its top 5. Citation faithfulness counts citations, not answers, using the citation verifier's own count of unresolved ones. "Correct refusals" is every run answered, refused or blocked as labelled, so a wrongly refused answerable question fails it too (T-061's "every answerable item is answered"). Leaks count restricted passages in an RM's top 5 or citations.
+- **The job** migrates, seeds once and ingests changed documents before it runs, so it works on a fresh database as in CI and measures the documents in the image. Each run adds an ingestion run row with no changes. `--min-similarity` evaluates another relevance threshold without editing `.env`, for T-061.
+- **Compose:** the `eval` service uses an entrypoint, so the wrapper's arguments reach the job, and mounts `prototype/backend/eval`, so `report.json` lands in the repo (gitignored) and the eval set can be edited without a rebuild. The framework logs each threshold stop as a failed tool call; the job quiets that logger.
+
+### 2026-12-09 · PROBLEM · The eval's first run: P-05 is refused for an RM at the 0.50 threshold
+**By:** Claude · **Refs:** T-060, T-061, FR-024, SC-004
+
+"Can the margin be reduced for a loyal Customer?", a paraphrase of PQ-09, scores 0.49 as an RM (RD-10 isn't in reach, and RD-09's discount section scores lower) and gets "not found", although RD-09 § 4 answers it. Every other metric meets SC-004: hit rate 1.0, faithfulness 1.0, no leaks. This is the risk logged when the threshold was raised to 0.50; T-061 calibrates it. Lowered to 0.30 on purpose, the cryptocurrency paraphrase P-06 (0.46) is answered instead of refused, and the eval fails with exit 1. PQ-12 itself is still refused at 0.30, because its mock script refuses as well.
+
+### 2026-12-09 · MILESTONE · T-060 done: the eval harness
+**By:** Claude · **Refs:** T-060, FR-132, SC-004
+
+`make eval` runs 42 runs in a few seconds, prints the four SC-004 metrics with their thresholds and every miss, saves the result to `assistant.eval_runs` and `eval/report.json`, and exits 1 below a threshold. Six unit tests score hand-worked runs; three acceptance tests check the eval set's shape, the recording and the failure when the threshold is lowered.
 

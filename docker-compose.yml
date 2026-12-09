@@ -121,6 +121,15 @@ services:
     profiles: [seed]
     command: ["python", "-m", "jobs.reset"]
 
+  # `make eval`: the retrieval and citation eval against SC-004 (FR-132, plan §11). Exits non-zero
+  # when a threshold is missed. The eval set is read from, and report.json written to, the repo.
+  eval:
+    <<: *job
+    profiles: [eval]
+    entrypoint: ["python", "-m", "eval.run_eval"]
+    volumes:
+      - ./prototype/backend/eval:/app/eval
+
   # nginx on :8080: the built SPA, with /api proxied to the backend (plan §8).
   frontend:
     build:

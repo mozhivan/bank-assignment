@@ -59,6 +59,7 @@ COPY migrations ./migrations
 COPY jobs ./jobs
 COPY ingestion ./ingestion
 COPY seed ./seed
+COPY eval ./eval
 # prototype/docgen arrives as the named build context "docgen" (docker-compose.yml). Owned by
 # app, so bootstrap can generate the documents if output/ is ever missing.
 COPY --from=docgen --chown=app:app . ./docgen

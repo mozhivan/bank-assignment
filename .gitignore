@@ -19,6 +19,7 @@ htmlcov/
 
 # Generated runtime artefacts
 eval-results/
+prototype/backend/eval/report.json
 *.log
 
 # OS and editor files

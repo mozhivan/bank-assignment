@@ -34,7 +34,15 @@ def test_FR_140_compose_profiles_hold_their_services(services):
     assert {"docs", "refresh", "reset", "postgres"} <= in_profile(services, "seed")
     assert {"ingest", "postgres"} <= in_profile(services, "ingest")
     assert {"tests-backend", "tests-frontend", "postgres"} <= in_profile(services, "test")
-    assert "postgres" in in_profile(services, "eval")  # the eval job itself arrives with the eval harness
+    assert {"eval", "postgres"} <= in_profile(services, "eval")
+
+
+def test_FR_132_the_eval_job_takes_its_options_from_the_wrapper(services):
+    # An entrypoint, not a command: `make eval -- --min-similarity 0.45` appends to it.
+    assert services["eval"]["entrypoint"] == ["python", "-m", "eval.run_eval"]
+    assert "command" not in services["eval"]
+    # The eval set is read from the repo, and report.json is written back to it (plan §11).
+    assert "./prototype/backend/eval:/app/eval" in services["eval"]["volumes"]
 
 
 def test_FR_140_AS_8_1_the_backend_starts_only_after_bootstrap_succeeds(services):
