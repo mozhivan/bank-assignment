@@ -6,7 +6,7 @@
 
 **Blocked by:** 01 (T-002)
 
-**Status:** ready-for-agent
+**Status:** done
 
 **Timebox:** half a day
 
@@ -22,7 +22,7 @@
 
 ## Acceptance criteria
 
-- [ ] All five behaviours work, or the fallback in plan R-1 is chosen and logged as a DECISION, with the user told.
+- [x] All five behaviours work, or the fallback in plan R-1 is chosen and logged as a DECISION, with the user told.
 
 ## Human checks
 
