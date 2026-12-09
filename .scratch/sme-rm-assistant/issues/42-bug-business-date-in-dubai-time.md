@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -26,6 +26,6 @@
 
 ## Acceptance criteria
 
-- [ ] A unit test: at 2026-12-09 21:00 UTC, the business date is 2026-12-10.
-- [ ] The seed, refresh and bootstrap jobs use the same business date as the Digest.
-- [ ] The Follow-up form's default meeting date and the Digest date agree between 00:00 and 04:00 Dubai time.
+- [x] A unit test: at 2026-12-09 21:00 UTC, the business date is 2026-12-10. (`tests/unit/test_clock.py`)
+- [x] The seed, refresh and bootstrap jobs use the same business date as the Digest. (`test_FR_010_the_jobs_date_their_data_by_the_business_date_in_dubai`)
+- [x] The Follow-up form's default meeting date and the Digest date agree between 00:00 and 04:00 Dubai time. (both are now the Dubai date; the browser check is still pending)

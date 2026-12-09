@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     # Follow-up (FR-031) and seeding (FR-104)
     upload_max_kb: int = 800
     seed_stale_days: int = 7
+    # The business date, for the Digest, Follow-up and the seed (ticket 42)
+    business_timezone: str = "Asia/Dubai"
 
     # Telemetry (NFR-006). An empty endpoint turns export off (tests).
     otel_exporter_otlp_endpoint: str = "http://aspire-dashboard:18889"

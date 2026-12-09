@@ -1090,3 +1090,12 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 `src/__tests__/qa-widget.test.tsx` covers the three criteria. In Chrome, the widget answered with citations on the Digest page, the Q&A page continued its conversation, and in Arabic the widget sat bottom-left.
 
+### 2026-12-10 · MILESTONE · Ticket 42 done: the business date is Dubai's
+**By:** Claude · **Refs:** ticket 42, FR-010, FR-030
+
+**Change:** `app/clock.py` now has `business_today(settings)`, the date in `BUSINESS_TIMEZONE` (default `Asia/Dubai`, also in `.env.example`). `get_today` and the seed, refresh and bootstrap jobs use it, and timestamps stay in UTC. The backend image already has the time zone data, so this works offline.
+
+**Tests:** `tests/unit/test_clock.py` covers 23:59, midnight and 01:00 in Dubai, plus the setting, and an acceptance test checks that the jobs seed with Dubai's date at 21:00 UTC. 37 related tests pass.
+
+**Not done:** the browser check, because the usage limit was reached.
+

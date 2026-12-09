@@ -11,6 +11,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
+from app.clock import business_today
 from app.config import Settings, get_settings
 from app.db.engines import job_engine
 from app.db.models.assistant import SeedState
@@ -58,7 +59,7 @@ async def seed_once(settings: Settings, today: date | None = None) -> SeedResult
     marker = await read_marker(settings)
     if marker:
         return SeedResult(False, marker)
-    today = today or date.today()
+    today = today or business_today(settings)
     # No marker means no finished seed: clear what an interrupted one may have left.
     await clear_business_data(settings, include_users=True)
     dataset = build_dataset(today, settings.demo_password)

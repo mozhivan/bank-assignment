@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import text
@@ -162,3 +162,12 @@ async def test_AS_8_1_bootstrap_generates_the_documents_when_they_are_missing(se
     assert line(lines, "[docs]") == "[docs] generated 12 Reference Documents"
     assert line(lines, "[ingest]").startswith("[ingest] 12 added")
     assert len(list(output.glob("RD-*"))) == 12
+
+
+async def test_FR_010_the_jobs_date_their_data_by_the_business_date_in_dubai(db, settings, monkeypatch):
+    """At 01:00 in Dubai (21:00 UTC the day before), seeding and refreshing use Dubai's date,
+    as the Digest does (ticket 42)."""
+    monkeypatch.setattr("app.clock.utc_now", lambda: datetime(2026, 12, 9, 21, 0, tzinfo=UTC))
+    lines = await run_bootstrap(settings, today=None)
+    assert any("seed day 2026-12-10" in line for line in lines), lines
+    assert "seed day 2026-12-10" in await refresh(settings)

@@ -9,6 +9,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from app.clock import business_today
 from app.config import Settings, get_settings
 from docgen.generate import generate
 from ingestion.runs import SOURCE_DIR, ingest
@@ -26,7 +27,7 @@ def stale_warning(seed_day: date, today: date, stale_days: int) -> str | None:
 async def bootstrap(
     settings: Settings, today: date | None = None, emit=print, source_dir: Path = SOURCE_DIR
 ) -> None:
-    today = today or date.today()
+    today = today or business_today(settings)
     if present := list(source_dir.glob("RD-*")):
         emit(f"[docs] skipped: {len(present)} Reference Documents present")
     else:

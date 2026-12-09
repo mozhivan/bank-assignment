@@ -9,6 +9,7 @@ import asyncio
 import sys
 from datetime import date
 
+from app.clock import business_today
 from app.config import Settings, get_settings
 from jobs.seed import read_marker, seed_once, write_marker
 from seed.generators import build_dataset
@@ -16,7 +17,7 @@ from seed.loader import clear_business_data, load_dataset
 
 
 async def refresh(settings: Settings, today: date | None = None) -> str:
-    today = today or date.today()
+    today = today or business_today(settings)
     if await read_marker(settings) is None:  # never seeded: a plain seed does the job
         return (await seed_once(settings, today)).summary()
     await clear_business_data(settings, include_users=False)
