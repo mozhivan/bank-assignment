@@ -987,3 +987,17 @@ actionlint (`rhysd/actionlint` in Docker) reports nothing. `tests/unit/test_ci_w
 
 CI is active on `origin` and green. FR-142 is covered.
 
+### 2026-12-10 · MILESTONE · Run 6 reviewed: no Spec findings, five Standards findings, four fixed
+**By:** Claude · **Refs:** T-060 to T-065, review of `cc75d09..af0b7a1`
+
+**Spec:** for tickets 32 to 37, every acceptance criterion and every ID on their Delivers lines is met and tested. The two deviations from the plan were already logged as CHOICEs: eval labels name document and section rather than passage IDs, and CI builds with Bake rather than `compose build`.
+
+**Standards:**
+- **Commit type:** `docs/agents/commits.md` gives `test` for "Tests or the eval harness only", and T-060 was committed as `feat(T-060)`. History isn't rewritten, so this is recorded here only.
+- **Duplicated Code:** T-060's test made a third copy of the `ingested` fixture; it now lives in `tests/acceptance/conftest.py` (`91a922a`).
+- **Data Clumps:** `run_item` took the databases, settings, chat client and Restricted Documents together; they are one `Pipeline` now.
+- **Duplicated Code:** `report.json` listed every `ItemRun` field by hand; it uses `asdict` now (`4a6728c`).
+- **Speculative Generality:** `evaluate(eval_set=…)` and `timings --calls N` were options nothing used, and are gone (`4a6728c`, `af0b7a1`). The T-063 MILESTONE above still mentions `--calls`.
+
+After the fixes, `make test` passes (302 backend and 64 frontend tests; coverage 135 covered, 3 manual, 0 missing) and `make eval` passes SC-004.
+
