@@ -1,0 +1,52 @@
+"""FR-140 and FR-141: the Compose profiles and the one-command wrapper. tests-backend mounts
+these repo-root files read-only at $REPO_ROOT (docker-compose.yml)."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO = Path(os.environ.get("REPO_ROOT", "/repo"))
+pytestmark = pytest.mark.skipif(
+    not (REPO / "docker-compose.yml").exists(), reason="repo files not mounted (see tests-backend in docker-compose.yml)"
+)
+
+# FR-141: one wrapper command each for these.
+REQUIRED_COMMANDS = {"up", "down", "reset", "refresh", "docs", "ingest", "test", "eval", "logs"}
+
+
+@pytest.fixture(scope="module")
+def services() -> dict[str, dict]:
+    return yaml.safe_load((REPO / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+
+
+def in_profile(services: dict[str, dict], profile: str) -> set[str]:
+    return {name for name, service in services.items() if profile in service.get("profiles", [])}
+
+
+def test_FR_140_compose_profiles_hold_their_services(services):
+    assert {"frontend", "backend", "postgres", "aspire-dashboard", "bootstrap"} <= in_profile(services, "app")
+    assert {"docs", "refresh", "reset", "postgres"} <= in_profile(services, "seed")
+    assert {"ingest", "postgres"} <= in_profile(services, "ingest")
+    assert {"tests-backend", "tests-frontend", "postgres"} <= in_profile(services, "test")
+    assert "postgres" in in_profile(services, "eval")  # the eval job itself arrives with the eval harness
+
+
+def test_FR_140_AS_8_1_the_backend_starts_only_after_bootstrap_succeeds(services):
+    assert services["backend"]["depends_on"]["bootstrap"]["condition"] == "service_completed_successfully"
+    assert services["bootstrap"]["command"] == ["python", "-m", "jobs.bootstrap"]
+
+
+def test_FR_141_one_wrapper_command_each_in_dev_py_make_and_pnpm():
+    dev = set(re.findall(r'Command\("([a-z]+)"', (REPO / "scripts" / "dev.py").read_text(encoding="utf-8")))
+    [make] = re.findall(r"^COMMANDS := (.+)$", (REPO / "Makefile").read_text(encoding="utf-8"), re.MULTILINE)
+    pnpm = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
+    assert REQUIRED_COMMANDS <= dev
+    assert REQUIRED_COMMANDS <= set(make.split())
+    assert REQUIRED_COMMANDS <= set(pnpm)
+    assert all(pnpm[name] == f"node scripts/dev.mjs {name}" for name in REQUIRED_COMMANDS)

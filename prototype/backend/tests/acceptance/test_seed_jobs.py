@@ -153,3 +153,12 @@ async def test_FR_105_AS_8_2_reset_wipes_everything_and_restores_the_starting_st
         assert await db("assistant", f"SELECT 1 FROM {table}") == [], table
     assert await db("crm", "SELECT 1 FROM outbox_emails") == []
     assert (await db("assistant", "SELECT seed_day FROM seed_state"))[0]["seed_day"] == TODAY
+
+
+async def test_AS_8_1_bootstrap_generates_the_documents_when_they_are_missing(settings, db, tmp_path):
+    output = tmp_path / "output"
+    lines: list[str] = []
+    await bootstrap(settings, TODAY, emit=lines.append, source_dir=output)
+    assert line(lines, "[docs]") == "[docs] generated 12 Reference Documents"
+    assert line(lines, "[ingest]").startswith("[ingest] 12 added")
+    assert len(list(output.glob("RD-*"))) == 12

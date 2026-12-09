@@ -150,6 +150,13 @@ services:
       POSTGRES_HOST: postgres
       DATABASE_SUFFIX: _test
       OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      REPO_ROOT: /repo
+    # Read-only, for the tests of FR-140 and FR-141 (the Compose file and the wrapper).
+    volumes:
+      - ./docker-compose.yml:/repo/docker-compose.yml:ro
+      - ./Makefile:/repo/Makefile:ro
+      - ./package.json:/repo/package.json:ro
+      - ./scripts:/repo/scripts:ro
     depends_on:
       postgres:
         condition: service_healthy
