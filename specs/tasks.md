@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review |
+| **Status** | Approved 2026-12-09 |
 | **Date** | 2026-12-09 |
 | **Implements** | [`spec.md`](./spec.md) (what) · [`plan.md`](./plan.md) (how) |
 | **Order of work** | Track P (presentation) first, then Track A–F (prototype), then P-09 (screenshots), as agreed in design review |

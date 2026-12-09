@@ -2,7 +2,7 @@
 
 **Goal:** turn the approved spec into a technical plan (`plan.md`), then into ordered tasks linked to requirement IDs (`tasks.md`).
 **Outputs:** [`specs/plan.md`](../specs/plan.md), [`specs/tasks.md`](../specs/tasks.md)
-**Status:** In progress. `plan.md` is approved, and `tasks.md` is drafted and waiting for review (2026-12-09).
+**Status:** Done 2026-12-09. `plan.md` and `tasks.md` are approved.
 
 **Summary:** The plan covers the architecture, repository layout, backend modules, data model for four databases, API, frontend, Compose services, commands, testing and CI, plus risks and spikes.
 
@@ -115,3 +115,8 @@ The 11 planned commits are on `main`, and the working tree was clean afterwards.
 **By:** User · **Refs:** `origin` = github.com/mozhivan/bank-assignment
 
 The user asked for the repository on GitHub. The GitHub CLI turned out to be installed but missing from the shell's PATH (`C:\Program Files\GitHub CLI\gh.exe`), and was already signed in. The repository was created as **private**, because it carries CBD branding and should not be public without the user deciding so. `main` is pushed and tracks `origin/main`.
+
+### 2026-12-09 · MILESTONE · `tasks.md` approved, Phase 03 closed
+**By:** User · **Refs:** [`specs/tasks.md`](../specs/tasks.md)
+
+The user approved `tasks.md` without changes. Phase 04 (presentation) starts with P-01.
