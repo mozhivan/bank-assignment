@@ -79,7 +79,7 @@ Do NOT close or modify any parent issue.
 
 **Status:** ready-for-agent
 
-<!-- In this repo, also add `**Task:**` (the tasks.md ID), `**Track:**` (track-a … track-f, track-p) and `**Delivers:**` (spec IDs) lines, as in docs/agents/issue-tracker.md. -->
+<!-- In this repo, also add `**Task:**` (the tasks.md ID), `**Track:**` (track-a … track-f, track-p; `change` for feature requests and bug fixes, numbered from 40) and `**Delivers:**` (spec IDs) lines, as in docs/agents/issue-tracker.md. -->
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2

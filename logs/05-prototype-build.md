@@ -62,3 +62,8 @@ T-020's "the user has looked through a sample" and T-054's Chrome dictation chec
 **By:** Claude · **Refs:** [`.scratch/sme-rm-assistant/issues/`](../.scratch/sme-rm-assistant/issues/), [`runs.md`](../.scratch/sme-rm-assistant/runs.md)
 
 Every task that wasn't done is now a ticket file, numbered in dependency order: 01–37 for T-002 to T-065, 38 for T-066 and 39 for P-09. Each keeps its task ID, text and Delivers line word for word, with Deps as `Blocked by:` and Done-when as acceptance checkboxes. A script checked that every blocker has a lower number. `runs.md` lists one `/implement-spec` command per track, plus T-066 by hand.
+
+### 2026-12-09 · DECISION · Prototype runs commit to main; feature requests and bug fixes get a branch
+**By:** User · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`runs.md`](../.scratch/sme-rm-assistant/runs.md)
+
+This replaces the earlier CHOICE "Each run pushes an integration branch and opens a draft PR". The prototype is built in parts, straight on `main`: without `--branch`, `/implement-spec` commits to the current branch and pushes it after every ticket, with no PR. The end-of-run `review-mp` reviews from the run's start commit, and its fixes land as follow-up commits. Feature requests and bug fixes become tickets from 40 on, and run with `--branch fix/<slug>` or `--branch feat/<slug>`, which opens a draft PR for the user to merge.

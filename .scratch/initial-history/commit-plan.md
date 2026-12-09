@@ -39,9 +39,10 @@ The files already existed in their final state when the repository was created, 
 
 The remaining tasks are built by `/implement-spec`, one run per track, as listed in [`.scratch/sme-rm-assistant/runs.md`](../sme-rm-assistant/runs.md). Each run:
 
-- works on its own branch, `impl/<tickets>`, for example `impl/01-06`;
-- makes one commit per ticket, `<type>(<task ID>): <description>`, with the ticket file and its `logs/` entries in the same commit, plus `fix(...)` commits from the end-of-run review;
-- pushes after every ticket and opens a PR, which the user merges into `main` with **Rebase and merge**, so `main` keeps one commit per ticket.
+- commits straight to `main`, one commit per ticket, `<type>(<task ID>): <description>`, with the ticket file and its `logs/` entries in the same commit, plus `fix(...)` commits from the end-of-run review;
+- pushes `main` after every ticket.
+
+Feature requests and bug fixes after that are tickets from 40 on. They run with `--branch fix/<slug>` or `--branch feat/<slug>`, get a PR, and the user merges it with **Rebase and merge**, so `main` still has one commit per ticket.
 
 The planned messages for Track A (T-002 to T-007) from the previous version of this file still apply as a guide. Messages may be adjusted to what each ticket actually delivers.
 
