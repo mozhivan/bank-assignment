@@ -11,8 +11,9 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select
 
-from app.adapters.base import Adapter, Record, refuse
+from app.adapters.base import Adapter, Record
 from app.db.models.crm import CallReport, Contact, Customer, FollowUpTask, NewsItem, RelationshipManager
+from app.guardrails.access import refuse
 
 if TYPE_CHECKING:
     from app.auth.principal import Principal

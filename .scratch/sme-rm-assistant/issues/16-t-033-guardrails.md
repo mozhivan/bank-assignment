@@ -6,7 +6,7 @@
 
 **Blocked by:** 15 (T-032)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,5 +14,5 @@
 
 ## Acceptance criteria
 
-- [ ] Unit tests catch each pattern, let harmless phrases through, and block correctly.
-- [ ] Every guardrail shows a pass or fail step in a trace.
+- [x] Unit tests catch each pattern, let harmless phrases through, and block correctly.
+- [x] Every guardrail shows a pass or fail step in a trace.

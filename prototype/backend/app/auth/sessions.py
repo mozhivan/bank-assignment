@@ -20,7 +20,7 @@ SESSION_COOKIE = "rm_session"
 
 @dataclass(frozen=True)
 class SignedInUser:
-    """Who a request comes from. T-031's Principal adds the Portfolio on top."""
+    """Who a request comes from. The Principal (app/auth/principal.py) adds the Portfolio."""
 
     id: uuid.UUID
     username: str

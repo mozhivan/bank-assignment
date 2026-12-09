@@ -11,10 +11,11 @@ from typing import TYPE_CHECKING
 from sqlalchemy import select
 
 from app.access.policy import AccessPolicy
-from app.adapters.base import Adapter, Record, refuse
+from app.adapters.base import Adapter, Record
 from app.config import Settings
 from app.db.engines import Databases
 from app.db.models.knowledge import Document, IngestionRun, Passage
+from app.guardrails.access import refuse
 from app.retrieval.hybrid import HybridRetriever, RetrievalResult
 
 if TYPE_CHECKING:

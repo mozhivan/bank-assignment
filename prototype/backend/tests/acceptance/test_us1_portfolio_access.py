@@ -14,26 +14,10 @@ from app.access.policy import AccessDenied
 from app.adapters.core_banking import CoreBankingAdapter
 from app.adapters.crm import CrmAdapter
 from app.adapters.knowledge import KnowledgeAdapter
-from app.auth.principal import resolve_principal
-from app.auth.sessions import SignedInUser
 from ingestion.runs import ingest
-from seed.identities import RM_A, RM_B, TEAM_LEAD, Identity
-from seed.ids import uuid_for
+from seed.identities import RM_A, RM_B, TEAM_LEAD
 from tests.db import audit_events, fetch
-
-
-def rm_id(identity: Identity) -> uuid.UUID:
-    return uuid_for("user", identity.username)
-
-
-def portfolio(dataset, identity: Identity) -> set[str]:
-    return {str(c["id"]) for c in dataset.crm["customers"] if c["rm_id"] == rm_id(identity)}
-
-
-async def principal_of(app, dataset, identity: Identity):
-    [user] = [u for u in dataset.assistant["users"] if u["username"] == identity.username]
-    signed_in = SignedInUser(user["id"], user["username"], user["display_name"], user["role"], user["team_id"], "-")
-    return await resolve_principal(app.state.databases, signed_in)
+from tests.principals import portfolio, principal_of, rm_id
 
 
 async def test_AS_1_2_an_rm_sees_only_their_own_portfolio(client_as_rm_a, seeded):

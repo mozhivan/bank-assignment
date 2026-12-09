@@ -11,10 +11,10 @@ from fastapi import APIRouter, Path
 from pydantic import BaseModel
 
 from app.access.policy import AccessPolicy
-from app.adapters.base import refuse
 from app.auth.dependencies import AppDatabases, AssistantDb
 from app.auth.principal import CurrentPrincipal
 from app.db.models.assistant import Trace
+from app.guardrails.access import refuse
 
 router = APIRouter(tags=["traces"])
 

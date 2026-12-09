@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-032 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-033 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -456,3 +456,27 @@ Plan §5.9 says "subject to access checks" without the rule. `AccessPolicy.can_s
 **By:** Claude · **Refs:** T-032
 
 Acceptance tests use a probe route that records a step and an audit event: the saved trace, the audit row and the exported spans (the request's and the step's) share the request's trace ID; only the owner and their Team Lead may read it; audit rows carry identity, action, outcome and time. On the dev stack, one probe request (audit action `trace_check`, trace kind `probe`) produced the trace and the audit row in Postgres and, under the same ID in the Aspire Dashboard's telemetry API, the `POST /api/probe`, `assistant probe` and `input question` spans. 91 backend tests pass.
+
+### 2026-12-09 · CHOICE · Guardrail semantics: `passed` is what the check found, `blocked` whether the flow stops
+**By:** Claude · **Refs:** T-033, FR-050–FR-055, plan §5.8, [`guardrails/`](../prototype/backend/app/guardrails/)
+
+Every guardrail returns plan §5.8's `GuardResult`. A flagged passage fails the injection check without blocking: it is dropped and the answer goes on (FR-051). Personal-data masking always passes and never blocks; its detail counts what was masked by kind. Blocks raise `GuardrailBlocked` and are audited as `guardrail_blocked`, with the guardrail as the target and its detail (pattern names, counts, schema errors, never the text). A below-threshold retrieval is a block too: nothing may be generated after it (FR-024), and FR-061 audits guardrail blocks. The Q&A use case (T-042) turns that block into the "not found in CBD policy" answer. Details:
+- **Threshold:** passes when the best cosine is strictly *above* `QA_MIN_SIMILARITY`, as FR-024 words it.
+- **Injection score:** the number of pattern families matched; user input scoring 1 or more is blocked. `role_override` was narrowed to "you are now" followed by a role such as admin or developer, so "you are now eligible for the reduced fee" passes; every ingestion test still holds, and RD-12's planted line is still quarantined.
+- **Masking:** one `PiiMasker` per request, so a value keeps its placeholder across texts (`[EMAIL_1]`). Spacing is ignored when deciding two values are the same; numbering is per kind; overlapping matches keep the earlier, then the longer. Only the masker that masked a value can restore it.
+- **Order in `screen_input`:** the input step is recorded already masked (AS-5.1), the injection check runs on the raw text and blocks before anything else, then the masking result is recorded.
+
+### 2026-12-09 · CHOICE · AccessGuard runs inside every adapter read and leaves one trace step per call
+**By:** Claude · **Refs:** T-033, T-031, FR-055, [`guardrails/access.py`](../prototype/backend/app/guardrails/access.py)
+
+T-031's Portfolio check moved from the adapter base into `AccessGuard`, which the adapters call before every query. So every adapter call, from a route or from an agent tool, records an `access_guard` step (pass or fail) in the current trace, and a refusal is audited and raised as before. `refuse()` moved with it. Outside a recorded response the step is skipped. A Digest that reads many Customers therefore shows one access step per adapter call, which is what AS-5.1 asks for ("guardrail checks with pass or fail").
+
+### 2026-12-09 · CHOICE · `QaAnswer` carries its citations; schemas forbid extra fields
+**By:** Claude · **Refs:** T-033, FR-052, FR-054, plan §5.13, [`schemas/llm.py`](../prototype/backend/app/schemas/llm.py)
+
+Plan §5.13's `QaAnswer` has sentences with `citation_ids` but nowhere to say what is cited, and the verifier needs doc ID, section and quote. So `QaAnswer` gains `citations: [{id, doc_id, section, quote}]`, and a validator checks that every marker a sentence uses is defined. Every schema refuses unknown fields, so a model output can't carry anything beyond its schema, such as Alerts or an order in a Digest narrative (AS-2.4). Validation errors are reported by field path and error type only.
+
+### 2026-12-09 · MILESTONE · T-033 done: guardrails
+**By:** Claude · **Refs:** T-033
+
+`app/guardrails/` now has `PiiMasker`, `InjectionScreen`, `CitationVerifier`, `RelevanceThreshold`, `SchemaValidator`, `AccessGuard` and `GuardrailPipeline`, plus the plan §5.13 schemas. 37 unit tests check that each guardrail catches its patterns (every kind of personal data, each injection family, unresolved citations, invalid schemas) and lets harmless figures and phrases through. Seven acceptance tests run them inside a recorded response: every guardrail leaves a pass step; each blocking guardrail leaves a fail step and an audit row with the trace ID; an injection blocks before any later step; an access refusal is a failed `access_guard` step. 133 backend tests pass.
