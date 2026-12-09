@@ -6,7 +6,7 @@
 
 **Blocked by:** 03 (T-004)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -16,4 +16,4 @@
 
 ## Acceptance criteria
 
-- [ ] Migrations run on empty and up-to-date databases without error, and `UPDATE audit_events` as `app_rw` fails.
+- [x] Migrations run on empty and up-to-date databases without error, and `UPDATE audit_events` as `app_rw` fails.

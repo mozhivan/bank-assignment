@@ -33,7 +33,10 @@ RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=base /opt/venv /opt/venv
 COPY --from=models --chown=app:app /models /models
+COPY alembic.ini ./
 COPY app ./app
+COPY migrations ./migrations
+COPY jobs ./jobs
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
