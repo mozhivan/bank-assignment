@@ -1,6 +1,6 @@
 # Commit plan and history
 
-Status: updated 2026-12-09. 15 commits on `main`, all pushed to the private GitHub repository `mozhivan/bank-assignment` (`origin`).
+Status: updated 2026-12-09. 19 commits on `main`, all pushed to the private GitHub repository `mozhivan/bank-assignment` (`origin`).
 
 Format: [`docs/agents/commits.md`](../../docs/agents/commits.md). One line, `<type>(<scope>): <description>`, with a task ID as the scope where there is one. Each commit also carries the Claude co-author trailer.
 
@@ -30,23 +30,25 @@ The files already existed in their final state when the repository was created, 
 | 13 | `519469b` | `docs(tasks): mark task breakdown approved and close phase 03` | `specs/tasks.md`, `logs/03-planning.md` | 03 |
 | 14 | `8606873` | `feat(P-01): add presentation with overview and sections 1-4` | `presentation/index.html`, `logs/04-presentation.md`, `logs/README.md` | 04 |
 | 15 | `2555f21` | `build(T-001): add command runner with make and pnpm wrappers` | `scripts/dev.py`, `scripts/dev.mjs`, `Makefile`, `package.json`, `pnpm-lock.yaml`, `.editorconfig`, `.env.example`, `.gitattributes`, `README.md`, `logs/05-prototype-build.md`, `logs/README.md` | 05 |
+| 16 | `e136d9e` | `chore: update commit plan with history since initial commits` | this file | 05 |
+| 17 | `92dbd6f` | `chore: add implement-spec, implement, tdd and to-tickets skills` | `.claude/skills/{implement,implement-spec,tdd,to-tickets}/**` as installed, `skills-lock.json`, `logs/05-prototype-build.md` | 05 |
+| 18 | `22e7f8e` | `chore: adapt implementation skills to this repo's tickets and commits` | the four `SKILL.md` files, `docs/agents/issue-tracker.md`, `docs/agents/commits.md`, `logs/05-prototype-build.md` | 05 |
+| 19 | `fd31f4d` | `docs(tasks): split task breakdown into ticket files and a runs plan` | `.scratch/sme-rm-assistant/issues/*.md` (39), `.scratch/sme-rm-assistant/runs.md`, `logs/05-prototype-build.md` | 05 |
 
-## 3. Planned next (Track A, foundations)
+## 3. Planned next (ticket runs)
 
-One commit per task, each with its `logs/05-prototype-build.md` entries. Messages may be adjusted to what the task actually delivers.
+The remaining tasks are built by `/implement-spec`, one run per track, as listed in [`.scratch/sme-rm-assistant/runs.md`](../sme-rm-assistant/runs.md). Each run:
 
-| Task | Planned commit message |
-|---|---|
-| T-002 | `build(T-002): add compose base with postgres and aspire dashboard` |
-| T-003 | `chore(T-003): add agent framework spike with mock client and checkpoints` |
-| T-004 | `feat(T-004): add backend skeleton with config, health and telemetry` |
-| T-005 | `feat(T-005): add migrations, roles and insert-only audit table` |
-| T-006 | `feat(T-006): add frontend skeleton with routing and i18n` |
-| T-007 | `test(T-007): add test harness and requirement coverage report` |
+- works on its own branch, `impl/<tickets>`, for example `impl/01-06`;
+- makes one commit per ticket, `<type>(<task ID>): <description>`, with the ticket file and its `logs/` entries in the same commit, plus `fix(...)` commits from the end-of-run review;
+- pushes after every ticket and opens a PR, which the user merges into `main` with **Rebase and merge**, so `main` keeps one commit per ticket.
+
+The planned messages for Track A (T-002 to T-007) from the previous version of this file still apply as a guide. Messages may be adjusted to what each ticket actually delivers.
 
 ## Notes
 
 - **Line endings.** `.gitattributes` stores every text file with LF, so commit 1 had to go first. "CRLF will be replaced by LF" warnings on Windows are expected.
 - **Not committed.** `.claude/settings.local.json`, `.env` and anything else matched by `.gitignore`.
 - **Logs travel with the work.** Since commit 12, a log entry goes in the same commit as the work it describes.
+- **The ticket loop** commits without asking each time, because starting `/implement-spec` counts as the request (`docs/agents/commits.md`).
 - **This file** is updated when the history changes direction, not after every commit; `git log --oneline` is the source of truth.
