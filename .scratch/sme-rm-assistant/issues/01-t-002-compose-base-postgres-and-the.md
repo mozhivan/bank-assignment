@@ -6,7 +6,7 @@
 
 **Blocked by:** None (can start immediately); already done: T-001
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] `make up` starts both services, `psql` lists all 8 databases with `vector` installed, and the dashboard opens at `:18888`.
+- [x] `make up` starts both services, `psql` lists all 8 databases with `vector` installed, and the dashboard opens at `:18888`.

@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks Aâ€“F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 done (2026-12-09).
+**Status:** In progress. T-001 and T-002 done (2026-12-09).
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -72,3 +72,23 @@ This replaces the earlier CHOICE "Each run pushes an integration branch and open
 **By:** User Â· **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`implement`](../.claude/skills/implement/SKILL.md)
 
 This replaces how the earlier CHOICEs delegated the work. The session that starts `/implement-spec` gathers the run's context once and implements every ticket itself, following `implement` in place. It also does the end-of-run review itself, on `review-mp`'s Standards and Spec axes, without reviewer subagents. A subagent is allowed only for a lookup or check that finishes fast, reads a few files or pages, changes nothing and answers in about 10 lines. Context stays lean by reading the spec and plan by section and trimming command output. The ticket statuses, `git log` since the run start and this log are the run's state after a compaction.
+
+### 2026-12-09 · CHOICE · pgvector is installed in template1, and job_admin owns the databases
+**By:** Claude · **Refs:** T-002, [`01-databases.sql`](../prototype/infra/postgres/init/01-databases.sql), FR-105
+
+Installing `vector` needs a superuser, but `reset` (T-011) recreates the databases as `job_admin`. With the extension in `template1`, every database created from it has `vector` already. `job_admin` has `CREATEDB` and owns all eight databases; `app_rw` gets `CONNECT` on them only, and nobody but the superuser can connect to `postgres`. Role passwords come from the environment through psql's `\getenv`. Alternative considered: a shell init script, rejected because the plan names a `.sql` file and psql 16 can read the environment itself.
+
+### 2026-12-09 · CHOICE · Postgres also runs in the seed and ingest profiles; Compose works without .env
+**By:** Claude · **Refs:** T-002, plan §9.1, [`docker-compose.yml`](../docker-compose.yml)
+
+Plan §9.1 lists Postgres under `app`, `test` and `eval` only, but the `seed` and `ingest` jobs need it too. Every variable has a `${VAR:-default}` matching `.env.example`, so a fresh copy starts without a `.env`. The host port is `POSTGRES_HOST_PORT` (default 5432), added to `.env.example`. The health check uses TCP, because during first-time init Postgres listens only on its socket, so the service turns healthy only after the init script has finished.
+
+### 2026-12-09 · CHOICE · Aspire Dashboard pinned to 13.6.5, signed-in access turned off
+**By:** Claude · **Refs:** T-002, NFR-006
+
+`mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5` was the latest numbered tag on MCR. `ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true` opens it without the login token it prints to its log; fine for a local demo, and noted as such in Compose. OTLP/gRPC is on 18889 (HTTP on 18890, not published).
+
+### 2026-12-09 · MILESTONE · T-002 done: Postgres and the Aspire Dashboard in Compose
+**By:** Claude · **Refs:** T-002
+
+`python scripts/dev.py up` starts both. `psql` lists `crm`, `core_banking`, `knowledge`, `assistant` and their `*_test` twins, each with `vector` 1.0.0; `app_rw` can connect to them and is refused on `postgres`. The dashboard opens at `:18888` without a token. `up` still prints "no such service: bootstrap" after starting; that service arrives in T-011.
