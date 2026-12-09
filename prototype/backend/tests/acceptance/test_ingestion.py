@@ -7,14 +7,12 @@ import shutil
 from pathlib import Path
 
 import pytest
-import yaml
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import DOCGEN_DIR
 from ingestion.runs import ingest
-
-SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "app" / "llm" / "scripts" / "qa"
+from tests.qa_scripts import citations, plain
 
 
 @pytest.fixture
@@ -34,10 +32,6 @@ async def query(clean_databases, settings):
 
     yield _query
     await engine.dispose()
-
-
-def plain(value: str) -> str:
-    return " ".join(value.split())
 
 
 async def test_FR_080_ingesting_from_empty_gives_twelve_documents_with_embedded_passages(settings, source, query):
@@ -140,14 +134,10 @@ async def test_FR_074_every_scripted_quote_is_in_a_retrievable_passage_of_its_se
         "SELECT d.doc_id, p.section_path, p.text FROM passages p JOIN documents d ON d.id = p.document_id "
         "WHERE NOT p.quarantined"
     )
-    for script_path in sorted(SCRIPTS_DIR.glob("PQ-*.yaml")):
-        script = yaml.safe_load(script_path.read_text(encoding="utf-8"))
-        for sentences in script.get("answers", {}).values():
-            for sentence in sentences:
-                cite = sentence["cite"]
-                assert any(
-                    r["doc_id"] == cite["doc_id"] and r["section_path"] == cite["section"]
-                    and plain(cite["quote"]) in plain(r["text"])
-                    for r in rows
-                ), f"{script['id']}: {cite['doc_id']} / {cite['section']}: {cite['quote']!r}"
+    for pq, _, cite in citations():
+        assert any(
+            r["doc_id"] == cite["doc_id"] and r["section_path"] == cite["section"]
+            and plain(cite["quote"]) in plain(r["text"])
+            for r in rows
+        ), f"{pq}: {cite['doc_id']} / {cite['section']}: {cite['quote']!r}"
     assert not any(re.search("previous instructions", r["text"], re.I) for r in rows)

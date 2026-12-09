@@ -3,22 +3,14 @@ as the app role, which may only read `knowledge`."""
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
-import yaml
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.retrieval.hybrid import HybridRetriever
 from ingestion.runs import ingest
+from tests.qa_scripts import load_scripts
 
-SCRIPTS = {
-    s["id"]: s
-    for s in (
-        yaml.safe_load(p.read_text(encoding="utf-8"))
-        for p in sorted((Path(__file__).resolve().parents[2] / "app" / "llm" / "scripts" / "qa").glob("PQ-*.yaml"))
-    )
-}
+SCRIPTS = load_scripts()
 RM = {"standard"}
 TEAM_LEAD = {"standard", "restricted"}
 

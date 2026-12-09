@@ -14,6 +14,7 @@ from ingestion import metadata
 from ingestion.chunk import MAX_TOKENS, OVERLAP_TOKENS, chunk_section, estimate_tokens
 from ingestion.discover import discover
 from ingestion.parse import ParsedSection, parse
+from tests.qa_scripts import plain
 
 OUTPUT = DOCGEN_DIR / "output"
 
@@ -21,10 +22,6 @@ OUTPUT = DOCGEN_DIR / "output"
 @pytest.fixture(scope="module")
 def parsed():
     return {source.name.split("_")[0]: parse(source) for source in discover(OUTPUT)}
-
-
-def plain(text: str) -> str:
-    return " ".join(text.split())
 
 
 def test_FR_080_every_format_parses_to_the_content_sections_and_metadata(parsed):

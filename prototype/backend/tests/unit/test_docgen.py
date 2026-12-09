@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
@@ -12,8 +11,7 @@ from pypdf import PdfReader
 
 from docgen.generate import generate
 from docgen.model import NOTICE, OUTPUT_DIR, load_all
-
-SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "app" / "llm" / "scripts" / "qa"
+from tests.qa_scripts import citations, plain
 
 
 @pytest.fixture(scope="module")
@@ -35,10 +33,6 @@ def docx_text(path: Path) -> str:
     parts = [p.text for p in docx.paragraphs]
     parts += [cell.text for table in docx.tables for row in table.rows for cell in row.cells]
     return "\n".join(parts)
-
-
-def plain(text: str) -> str:
-    return re.sub(r"\s+", " ", text)
 
 
 def text_of(path: Path) -> str:
@@ -98,12 +92,8 @@ def test_FR_074_every_scripted_quote_survives_rendering(files):
     """The scripted answers quote the content files; the quotes must still be in the rendered
     text once whitespace is collapsed, or ingestion could never find them (T-022)."""
     texts = {doc_id: plain(text_of(path)) for doc_id, path in files.items()}
-    for script_path in sorted(SCRIPTS_DIR.glob("PQ-*.yaml")):
-        script = yaml.safe_load(script_path.read_text(encoding="utf-8"))
-        for sentences in script.get("answers", {}).values():
-            for sentence in sentences:
-                cite = sentence["cite"]
-                assert plain(cite["quote"]) in texts[cite["doc_id"]], f"{script['id']}: {cite['quote']!r}"
+    for pq, _, cite in citations():
+        assert plain(cite["quote"]) in texts[cite["doc_id"]], f"{pq}: {cite['quote']!r}"
 
 
 def test_FR_075_committed_output_matches_the_content(runs):

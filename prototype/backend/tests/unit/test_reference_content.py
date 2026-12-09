@@ -10,9 +10,9 @@ import pytest
 import yaml
 
 from app.config import DOCGEN_DIR
+from tests.qa_scripts import load_scripts
 
 CONTENT_DIR = DOCGEN_DIR / "content"
-SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "app" / "llm" / "scripts" / "qa"
 
 # Spec §7.2, row by row: format, version, status, access.
 CATALOGUE = {
@@ -45,7 +45,7 @@ def documents() -> dict[str, dict]:
 
 @pytest.fixture(scope="module")
 def scripts() -> dict[str, dict]:
-    return {s["id"]: s for s in map(_load, sorted(SCRIPTS_DIR.glob("PQ-*.yaml")))}
+    return load_scripts()
 
 
 def section_text(section: dict) -> str:
