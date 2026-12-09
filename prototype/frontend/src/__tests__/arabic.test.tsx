@@ -87,8 +87,8 @@ describe("Arabic interface", () => {
   it("AS-7.1, AS-7.2: Q&A is in Arabic; the answer and its passage stay English, left to right (FR-111)", async () => {
     await inArabic("/qa", backend(AISHA));
 
-    const pq01Ar = catalogue.topics[0].questions[0].label_ar;
-    await userEvent.click(await screen.findByRole("button", { name: pq01Ar }));
+    await userEvent.click(await screen.findByRole("button", { name: catalogue.topics[0].topic_ar }));
+    await userEvent.click(screen.getByRole("button", { name: catalogue.topics[0].questions[0].label_ar }));
     await screen.findByRole("list", { name: "أسئلة المتابعة" });
     const answer = screen.getByRole("region", { name: "الإجابة" });
     expect(directionOf(within(answer).getByText(/The maximum unsecured overdraft limit/))).toBe("ltr");

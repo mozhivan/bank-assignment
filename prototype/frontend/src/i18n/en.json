@@ -135,9 +135,7 @@
     }
   },
   "qa": {
-    "pickerLabel": "Predefined questions",
-    "intro": "Choose a question. Answers come only from CBD's Reference Documents, with a citation for each fact.",
-    "empty": "Choose a question to see its answer.",
+    "intro": "Ask the assistant: choose a topic, then a question. Answers come only from CBD's Reference Documents, with a citation for each fact.",
     "answering": "Answering…",
     "answer": "Answer",
     "notFound": "Not found in CBD policy",
@@ -153,7 +151,19 @@
       "default": "The answer didn't pass the assistant's checks, so it isn't shown."
     },
     "guardrail": "Guardrail:",
-    "failed": "Something went wrong. Please try again."
+    "failed": "Something went wrong. Please try again.",
+    "chat": {
+      "conversation": "Conversation",
+      "assistant": "Assistant:",
+      "you": "You:",
+      "greeting": "Hello! I answer questions about CBD's SME policies and products, from its Reference Documents. Which topic would you like to ask about?",
+      "pickTopic": "Which topic would you like to ask about?",
+      "pickQuestion": "Here are the questions about {{topic}}. Which one would you like answered?",
+      "replies": "Suggested replies",
+      "topics": "Topics",
+      "moreOn": "More about {{topic}}",
+      "changeTopic": "Change topic"
+    }
   },
   "followup": {
     "intro": "Record a meeting: the assistant drafts the Call Report, Follow-up Tasks and an email. Nothing reaches the CRM until you approve it.",

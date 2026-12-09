@@ -6,7 +6,7 @@
 
 **Blocked by:** 27 (T-053)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -17,5 +17,5 @@
 
 ## Acceptance criteria
 
-- [ ] Every predefined question can be reached through the chat (topic, then question) and answered with citations, follow-ups and a trace, as before.
-- [ ] Arabic, keyboard-only use and the existing Q&A behaviours still pass their tests.
+- [x] Every predefined question can be reached through the chat (topic, then question) and answered with citations, follow-ups and a trace, as before. (`src/__tests__/qa.test.tsx`; also all 14 questions clicked through the chat against the running stack as an RM and as the Team Lead)
+- [x] Arabic, keyboard-only use and the existing Q&A behaviours still pass their tests. (`arabic.test.tsx`, `accessibility.test.tsx`, `qa.test.tsx`: 63 frontend tests, locally and in the test container)

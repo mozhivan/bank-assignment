@@ -836,3 +836,23 @@ AS-6.2 now describes what the page shows, so the filter is in the page. `/api/kb
 
 Both roles' Knowledge Base pages list every document except RD-10, with no sign of it. 63 frontend tests and the backend Knowledge Base and Q&A acceptance tests pass.
 
+### 2026-12-09 · DECISION · Q&A becomes a chat; the business logic stays as it is
+**By:** user · **Refs:** ticket 41, AS-3.1, FR-020, FR-021
+
+The user asked for a chat-style Q&A page: choosing a topic is the first step of the chat, then that topic's questions, with the answers fitted into the chat window. Only the page changes: the catalogue, the `/api/qa/ask` stream, answers, citations, refusals, blocks and traces are untouched. Spec AS-3.1 and FR-020 and plan §8 are amended (`876ea81`). Replies are still chosen from the offered options, so there is still no free-text input (FR-021).
+
+### 2026-12-09 · DECISION · The Team Lead role keeps its name
+**By:** user · **Refs:** GLOSSARY.md (Team Lead)
+
+The user asked mid-change to rename the Team Lead role to Admin, then, asked how far the rename should go and whether Admin's powers change, chose to skip it. Nothing was changed; the glossary still lists "admin" under Avoid for this role.
+
+### 2026-12-09 · CHOICE · How the chat offers its replies and keeps its place
+**By:** Claude · **Refs:** ticket 41, AS-3.1, AS-3.3, FR-026, NFR-009
+
+The RM's choices are the chat's state: a topic, "Change topic" or a question, each shown as the RM's message with the assistant's reply. The quick replies under the conversation are only for the latest step: topics; a topic's questions; after an answer, its follow-ups, the topic's other questions ("More about …") and Change topic. None are offered while an answer streams, so a reply can't cut an answer off. Each answer is kept in the conversation as it finished, with its own citations, sources and trace button. The button just chosen disappears, so focus moves to the first new reply, but only if focus was lost, so a keyboard user reading a citation isn't pulled away when the answer finishes. The conversation is a `role="log"` region, and each message says who sent it for screen readers. The new Arabic strings join the native-speaker review already OPEN.
+
+### 2026-12-09 · MILESTONE · Ticket 41 done: chat-style Q&A
+**By:** Claude · **Refs:** ticket 41, AS-3.1, FR-020
+
+`QaChat` replaces `QuestionPicker`. The Q&A, Arabic and keyboard tests were rewritten for the chat, and a test now walks every topic: all 14 questions are offered. All 14 were also asked through the chat against the running stack as an RM and as the Team Lead, with the same answers, citations, follow-ups, not-found and block as before; the Team Lead's PQ-09 still cites RD-10. 63 frontend tests pass, locally and in the test container; the running frontend is rebuilt.
+

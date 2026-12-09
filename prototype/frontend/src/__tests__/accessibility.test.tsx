@@ -42,17 +42,16 @@ const theme = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i").
 
 describe("accessibility basics", () => {
   it("NFR-009: text colours in the theme meet WCAG AA contrast (4.5:1) on the backgrounds they're used on", () => {
-    const [fg, bg, muted, mutedFg, primary, primaryFg, accent, brandDark, lime, destructive] = [
-      "foreground", "background", "muted", "muted-foreground", "primary", "primary-foreground", "accent", "brand-dark", "brand-lime", "destructive",
+    const [fg, bg, muted, mutedFg, primary, primaryFg, brandDark, lime, destructive] = [
+      "foreground", "background", "muted", "muted-foreground", "primary", "primary-foreground", "brand-dark", "brand-lime", "destructive",
     ].map(theme);
     const pairs: [string, string, string][] = [
       ["body text", fg, bg],
       ["secondary text", mutedFg, bg],
       ["secondary text on muted panels", mutedFg, muted],
-      ["secondary text on the selected question", mutedFg, accent],
       ["links and selected navigation", primary, bg],
       ["primary buttons", primaryFg, primary],
-      ["the selected question", primary, accent],
+      ["the RM's own chat messages", primaryFg, primary],
       ["citation markers", primary, over(primary, 0.1, bg)],
       ["headings", brandDark, bg],
       ["the synthetic-data badge", brandDark, over(lime, 0.25, bg)],
@@ -104,7 +103,7 @@ describe("accessibility basics", () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it("NFR-009: an RM asks a question and opens a citation with the keyboard only", async () => {
+  it("NFR-009: an RM chooses a topic, asks a question and opens a citation with the keyboard only", async () => {
     mockApi({
       ...signedIn,
       "GET /qa/questions": { body: catalogue },
@@ -113,8 +112,11 @@ describe("accessibility basics", () => {
     });
     renderApp("/qa");
 
-    await tabTo(await screen.findByRole("button", { name: catalogue.topics[0].questions[0].question }));
+    await tabTo(await screen.findByRole("button", { name: catalogue.topics[0].topic }));
     await userEvent.keyboard("{Enter}");
+    expect(document.activeElement, "focus moves to the offered questions").toBe(screen.getByRole("button", { name: catalogue.topics[0].questions[0].question }));
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(document.activeElement, "focus moves to the follow-ups").toBe(screen.getByRole("button", { name: /^What documents are needed/ })));
     const marker = await screen.findByRole("button", { name: /^Citation 1:/ });
     await tabTo(marker);
     await userEvent.keyboard("{Enter}");

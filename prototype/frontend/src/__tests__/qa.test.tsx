@@ -25,23 +25,42 @@ const asking: Routes[string] = ({ body }) => {
 
 const question = (id: string) => catalogue.topics.flatMap((t) => t.questions).find((q) => q.id === id)!.question;
 
-async function ask(question: string) {
-  await userEvent.click(await screen.findByRole("button", { name: question }));
+const conversation = () => screen.getByRole("log", { name: "Conversation" });
+/** The conversation's messages, not the lists inside them (such as an answer's Sources). */
+const messages = () => [...conversation().querySelectorAll<HTMLElement>(":scope > ol > li")];
+const replies = () => screen.getByRole("group", { name: "Suggested replies" });
+
+/** Asks a question the chat's way: its topic first, then the question. */
+async function ask(text: string) {
+  const topic = catalogue.topics.find((t) => t.questions.some((q) => q.question === text))!;
+  await userEvent.click(await screen.findByRole("button", { name: topic.topic }));
+  await userEvent.click(within(replies()).getByRole("button", { name: text }));
 }
 
-const answer = () => screen.getByRole("region", { name: "Answer" });
+/** The latest answer in the conversation. */
+const answer = () => screen.getAllByRole("region", { name: "Answer" }).at(-1)!;
 
 describe("Q&A page", () => {
-  it("AS-3.1: the predefined questions are grouped by topic, with no free-text input (FR-020, FR-021)", async () => {
+  it("AS-3.1: the chat opens by offering the topics, and each topic offers its questions, with no free-text input (FR-020, FR-021)", async () => {
     mockApi(asAisha());
     renderApp("/qa");
 
-    const picker = await screen.findByRole("navigation", { name: "Predefined questions" });
-    const topics = within(picker).getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(topics).toEqual(catalogue.topics.map((t) => t.topic));
-    const overdrafts = within(picker).getByRole("list", { name: "Overdrafts" });
-    expect(within(overdrafts).getAllByRole("button").map((b) => b.textContent)).toEqual(catalogue.topics[0].questions.map((q) => q.question));
-    expect(within(picker).getAllByRole("button")).toHaveLength(14);
+    expect(await screen.findByRole("log", { name: "Conversation" })).toHaveTextContent("Which topic would you like to ask about?");
+    expect(within(replies()).getAllByRole("button").map((b) => b.textContent)).toEqual(catalogue.topics.map((t) => t.topic));
+
+    let offered = 0;
+    for (const topic of catalogue.topics) {
+      await userEvent.click(within(replies()).getByRole("button", { name: topic.topic }));
+      expect(messages().at(-2)).toHaveTextContent(`You: ${topic.topic}`);
+      expect(messages().at(-1)).toHaveTextContent(`Assistant: Here are the questions about ${topic.topic}.`);
+      const list = within(replies()).getByRole("list", { name: topic.topic });
+      expect(within(list).getAllByRole("button").map((b) => b.textContent)).toEqual(topic.questions.map((q) => q.question));
+      offered += topic.questions.length;
+
+      await userEvent.click(within(replies()).getByRole("button", { name: "Change topic" }));
+      expect(messages().at(-1)).toHaveTextContent("Which topic would you like to ask about?");
+    }
+    expect(offered).toBe(14);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
@@ -72,21 +91,32 @@ describe("Q&A page", () => {
     await waitFor(() => expect(within(popover).getByText("The maximum unsecured overdraft limit for an SME Customer is AED 750,000.", { selector: "mark" })).toBeInTheDocument());
   });
 
-  it("AS-3.3: a finished answer offers its follow-up questions, and choosing one asks it (FR-026)", async () => {
+  it("AS-3.3: a finished answer offers its follow-up questions, and choosing one asks it in the same conversation (FR-026)", async () => {
     const calls = mockApi(asAisha({ "POST /qa/ask": asking }));
     renderApp("/qa");
 
     await ask("What is the maximum unsecured overdraft limit for an SME Customer?");
-    const followups = await screen.findByRole("list", { name: "Follow-up questions" });
+    expect(messages().at(-2)).toHaveTextContent("You: What is the maximum unsecured overdraft limit for an SME Customer?");
+    const followups = await within(replies()).findByRole("list", { name: "Follow-up questions" });
     expect(within(followups).getAllByRole("button").map((b) => b.textContent)).toEqual([
       "What documents are needed to renew an overdraft Facility?",
       "How must utilisation above the overdraft limit be handled?",
     ]);
+    expect(within(replies()).queryByRole("list", { name: "More about Overdrafts" })).not.toBeInTheDocument();
 
     await userEvent.click(within(followups).getAllByRole("button")[0]);
     await waitFor(() => expect(answer()).toHaveTextContent("Answer to PQ-02."));
-    expect(screen.getByRole("heading", { level: 2, name: "What documents are needed to renew an overdraft Facility?" })).toBeInTheDocument();
+    expect(messages().at(-2)).toHaveTextContent("You: What documents are needed to renew an overdraft Facility?");
+    const answers = screen.getAllByRole("region", { name: "Answer" });
+    expect(answers).toHaveLength(2);
+    expect(answers[0]).toHaveTextContent("The maximum unsecured overdraft limit for an SME Customer is AED 750,000");
     expect(calls.filter((c) => c.path === "/qa/ask").map((c) => c.body)).toEqual([{ question_id: "PQ-01" }, { question_id: "PQ-02" }]);
+
+    const more = await within(replies()).findByRole("list", { name: "More about Overdrafts" });
+    expect(within(more).getAllByRole("button").map((b) => b.textContent)).toEqual([question("PQ-01"), question("PQ-03")]);
+    await userEvent.click(within(replies()).getByRole("button", { name: "Change topic" }));
+    expect(within(replies()).getAllByRole("button").map((b) => b.textContent)).toEqual(catalogue.topics.map((t) => t.topic));
+    expect(screen.getAllByRole("region", { name: "Answer" })).toHaveLength(2);
   });
 
   it("AS-3.4: a question no document covers gets the not-found answer, with no citations", async () => {
