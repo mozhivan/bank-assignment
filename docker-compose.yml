@@ -85,6 +85,9 @@ services:
       target: test
     image: rm-assistant-backend:test
     profiles: [test]
+    env_file:
+      - path: .env
+        required: false
     environment:
       POSTGRES_HOST: postgres
       DATABASE_SUFFIX: _test
