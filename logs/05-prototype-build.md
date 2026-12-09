@@ -52,3 +52,13 @@ A ticket that needs a person is set to `Status: ready-for-human`, with its quest
 **By:** Claude · **Refs:** [`tdd`](../.claude/skills/tdd/SKILL.md), [`specs/plan.md` §11](../specs/plan.md)
 
 Upstream `tdd` asks the user to confirm test seams before each test, which would stall an unattended loop. Plan §11 already agrees them (API acceptance tests named by spec ID, the listed unit tests, Vitest components), so `tdd` uses those and logs any new seam as a CHOICE. Upstream skills call `code-review`, which in Claude Code runs the built-in review, not this repo's `review-mp`. The calls now name `review-mp`. Inside the loop, `implement` skips its own review, because a subagent can't start reviewer subagents; `implement-spec` reviews the whole branch once at the end.
+
+### 2026-12-09 · CHOICE · Two human checks in tasks.md no longer block their tickets
+**By:** Claude · **Refs:** tickets 09 (T-020), 28 (T-054)
+
+T-020's "the user has looked through a sample" and T-054's Chrome dictation check are logged as OPEN, and the ticket closes, so the loop isn't held up. Everything downstream depends on T-020, and T-066 repeats the dictation check anyway. T-066 itself stays `ready-for-human`, and T-003 parks only if the spike fails.
+
+### 2026-12-09 · MILESTONE · Task breakdown split into 39 tickets and 7 runs
+**By:** Claude · **Refs:** [`.scratch/sme-rm-assistant/issues/`](../.scratch/sme-rm-assistant/issues/), [`runs.md`](../.scratch/sme-rm-assistant/runs.md)
+
+Every task that wasn't done is now a ticket file, numbered in dependency order: 01–37 for T-002 to T-065, 38 for T-066 and 39 for P-09. Each keeps its task ID, text and Delivers line word for word, with Deps as `Blocked by:` and Done-when as acceptance checkboxes. A script checked that every blocker has a lower number. `runs.md` lists one `/implement-spec` command per track, plus T-066 by hand.
