@@ -231,7 +231,7 @@ sequenceDiagram
   2. Run full-text search (`websearch_to_tsquery('english', q)`, ranked with `ts_rank_cd`, top 20) and vector search (cosine `<=>`, top 20).
   3. Fuse the two lists with reciprocal rank fusion (k = 60) and keep the top 5.
   4. Record the excluded counts by reason (`superseded`, `restricted`, `quarantined`) in the trace, without their content (FR-004, FR-025, AS-3.7).
-- **Relevance threshold:** reciprocal-rank scores can't be compared across queries, so the refusal check uses the **best cosine similarity** among the fused top 5. The default threshold is `QA_MIN_SIMILARITY=0.50` (raised from 0.45 on 2026-12-09 so PQ-12 is refused; see `logs/05-prototype-build.md`), calibrated with the eval set in T-061.
+- **Relevance threshold:** reciprocal-rank scores can't be compared across queries, so the refusal check uses the **best cosine similarity** among the fused top 5. The default threshold is `QA_MIN_SIMILARITY=0.475`, calibrated with the eval set in T-061: it falls between the highest score that must be refused (0.464, a cryptocurrency paraphrase) and the lowest that must be answered (0.490), about 0.01 from each (see `logs/05-prototype-build.md`).
 - **Mock answers:** `llm/scripts/qa/PQ-xx.yaml` contains `answers: {rm: …, team_lead: …}`. Each answer is a list of sentences, and each sentence carries `cite: {doc_id, section, quote}`. The mock emits the text with markers (`[1]`, `[2]`).
 - **Citation verification:** each citation is resolved to a passage ID by matching `doc_id`, `section` and `quote` within the **retrieved** set only. Failing to resolve one is a guardrail failure (FR-052, AS-3.8).
 - **Streaming:** server-sent events with `token`, `citations`, `followups`, `trace` and `error` events (FR-027).
@@ -497,7 +497,7 @@ The equivalent direct call is always `python scripts/dev.py <command>`.
 
 ### 9.3 Configuration (`.env.example`)
 
-`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.50`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
+`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.475`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
 
 ## 10. Coverage map from requirements to modules
 

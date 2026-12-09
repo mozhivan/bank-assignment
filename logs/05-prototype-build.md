@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 and T-061 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -874,4 +874,18 @@ The RM's choices are the chat's state: a topic, "Change topic" or a question, ea
 **By:** Claude · **Refs:** T-060, FR-132, SC-004
 
 `make eval` runs 42 runs in a few seconds, prints the four SC-004 metrics with their thresholds and every miss, saves the result to `assistant.eval_runs` and `eval/report.json`, and exits 1 below a threshold. Six unit tests score hand-worked runs; three acceptance tests check the eval set's shape, the recording and the failure when the threshold is lowered.
+
+### 2026-12-09 · CHOICE · The relevance threshold is 0.475, with about 0.01 of margin each side
+**By:** Claude · **Refs:** T-061, FR-024, FR-053, SC-004
+
+The eval's best similarities, over 42 runs: the runs that must be refused score 0.453 (PQ-12) and 0.464 (P-06, its paraphrase), for both roles; the lowest that must be answered score 0.490 (P-05 as an RM), 0.541 (P-05 as the Team Lead) and 0.566 (PQ-09 as an RM). Anything strictly between 0.464 and 0.490 separates them; 0.475 sits near the middle, 0.011 above the highest refusal and 0.015 below the lowest answer. At 0.475 `make eval` passes SC-004: hit rate 1.0, citation faithfulness 1.0, correct refusals 1.0, no restricted leaks.
+
+Changed: the default in `config.py`, `.env.example`, plan §5.4 and §9.3, the local `.env`, and the threshold's unit test, which now checks the two closest scores. This resolves the PROBLEM above (P-05 refused at 0.50).
+
+Limits, for the presentation: the gap is 0.026 wide, and the threshold is fitted to the same 21 items that measure it, so a new paraphrase may well land on the wrong side. The small multilingual embedding model separates on- and off-topic questions weakly. In a production design the refusal would not rest on one cosine cut-off: a stronger embedding model, a lexical-match requirement, and the model's own refusal (which already catches PQ-12 below the threshold) would back it up, and the eval set would grow with real RM questions.
+
+### 2026-12-09 · MILESTONE · T-061 done: relevance threshold calibrated
+**By:** Claude · **Refs:** T-061, FR-024, FR-053, SC-004
+
+`QA_MIN_SIMILARITY=0.475`. SC-004 passes; an acceptance test asserts it at the default threshold. The running backend was restarted with the new value.
 

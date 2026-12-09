@@ -68,3 +68,13 @@ async def test_FR_132_a_relevance_threshold_lowered_on_purpose_fails_the_eval(in
     assert {m.split(":")[0] for m in report.misses if "expected not_found" in m} >= {"P-06 as rm", "P-06 as team_lead"}
     [row] = await fetch(settings, "assistant", "SELECT passed FROM eval_runs")
     assert row["passed"] is False
+
+
+async def test_SC_004_FR_024_FR_053_the_eval_meets_sc_004_at_the_default_relevance_threshold(ingested, settings, tmp_path):
+    report = await evaluate(settings, report_path=tmp_path / "report.json")
+
+    assert report.misses == []
+    assert report.metrics["hit_rate_top5"] >= 0.9
+    assert (report.metrics["citation_faithfulness"], report.metrics["correct_refusals"]) == (1.0, 1.0)
+    assert report.metrics["restricted_leaks"] == 0
+    assert report.passed

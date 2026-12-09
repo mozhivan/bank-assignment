@@ -6,7 +6,7 @@
 
 **Blocked by:** 32 (T-060)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] SC-004 passes with the chosen threshold.
+- [x] SC-004 passes with the chosen threshold. (`QA_MIN_SIMILARITY=0.475`: `make eval` passes, 42 runs; `test_SC_004_FR_024_FR_053_the_eval_meets_sc_004_at_the_default_relevance_threshold`)

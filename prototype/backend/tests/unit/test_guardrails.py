@@ -157,12 +157,15 @@ def test_FR_052_an_unresolved_citation_blocks_the_answer(bad):
 
 
 def test_FR_053_below_the_threshold_nothing_is_answered(settings):
-    # Best similarities measured on the generated knowledge base (logs, 2026-12-09): PQ-12, which
-    # must be refused, scores 0.453; the lowest answerable question, PQ-09, scores 0.566.
+    # Best similarities the eval measured on the generated knowledge base (T-061, logs 2026-12-09):
+    # PQ-12 scores 0.453 and its paraphrase P-06 0.464, both to be refused; the lowest answerable
+    # runs are P-05 as an RM at 0.490 and PQ-09 as an RM at 0.566.
     threshold = RelevanceThreshold(settings.qa_min_similarity)
     pq_12 = threshold.check(0.453)
     assert not pq_12.passed and pq_12.blocked
     assert pq_12.detail == {"best_similarity": 0.453, "threshold": settings.qa_min_similarity}
+    assert not threshold.check(0.464).passed
+    assert threshold.check(0.490).passed
     assert threshold.check(0.566).passed
     assert not threshold.check(settings.qa_min_similarity).passed  # FR-024: it must score *above*
 
