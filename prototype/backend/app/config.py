@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     mock_token_delay_ms: int = 15
 
     # Retrieval (FR-024, FR-053)
-    qa_min_similarity: float = 0.45
+    qa_min_similarity: float = 0.50
     retrieval_top_k: int = 5
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 

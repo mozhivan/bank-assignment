@@ -512,3 +512,18 @@ The end-of-run review read the whole diff on the two axes of the review skill, w
 - FR-005 is a policy rule with a unit test; the approval routes that enforce it arrive with T-044.
 
 142 backend tests pass.
+
+### 2026-12-09 · DECISION · The relevance threshold is 0.50
+**By:** User · **Refs:** FR-024, FR-053, AS-3.4, T-042, T-061, `QA_MIN_SIMILARITY`, [`config.py`](../prototype/backend/app/config.py), [plan §5.4](../specs/plan.md)
+
+This resolves the OPEN "The default relevance threshold of 0.45 would let PQ-12 through". Measured again for both roles on the generated knowledge base: PQ-12 scores 0.453 as an RM and as a Team Lead; the answerable questions score from 0.566 (PQ-09) to 0.906 (PQ-01), the same for both roles; PQ-13 scores 0.381 and 0.324 but is blocked earlier by the injection screen. `QA_MIN_SIMILARITY` is now 0.50 in the settings default, `.env.example` and plan §5.4 and §9.3, with about 0.05 of margin on each side. The FR-053 unit test now checks the measured scores against the configured value. The margin is narrow, so T-061 still confirms the value with reworded questions; if they overlap, the fix belongs there (for example, also requiring a full-text match) rather than in a different threshold.
+
+### 2026-12-09 · MILESTONE · Open log entries reviewed
+**By:** Claude · **Refs:** [`logs/`](./)
+
+All seven OPEN entries in `logs/` were checked. Only one is still open: the sample review of the Reference Document content (above, T-020). How the others were closed:
+- `spec.md` review ([02](./02-specification.md)): closed by "`spec.md` approved".
+- `plan.md` and `tasks.md` reviews ([03](./03-planning.md)): closed by "`plan.md` approved" and "`tasks.md` approved, Phase 03 closed".
+- Presentation review ([04](./04-presentation.md)): closed by "Presentation reviewed, Phase 04 closed".
+- Swagger UI from a CDN (above, T-004): closed by "Swagger UI is baked into the backend image"; `/api/docs` loads only from `/api/docs/assets`.
+- Relevance threshold (above, T-023): closed by the DECISION above.

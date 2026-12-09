@@ -156,12 +156,15 @@ def test_FR_052_an_unresolved_citation_blocks_the_answer(bad):
 # ------------------------------------------------------------------ FR-053 relevance threshold
 
 
-def test_FR_053_below_the_threshold_nothing_is_answered():
-    threshold = RelevanceThreshold(0.45)
-    below = threshold.check(0.40)
-    assert not below.passed and below.blocked
-    assert below.detail == {"best_similarity": 0.40, "threshold": 0.45}
-    assert threshold.check(0.453).passed
+def test_FR_053_below_the_threshold_nothing_is_answered(settings):
+    # Best similarities measured on the generated knowledge base (logs, 2026-12-09): PQ-12, which
+    # must be refused, scores 0.453; the lowest answerable question, PQ-09, scores 0.566.
+    threshold = RelevanceThreshold(settings.qa_min_similarity)
+    pq_12 = threshold.check(0.453)
+    assert not pq_12.passed and pq_12.blocked
+    assert pq_12.detail == {"best_similarity": 0.453, "threshold": settings.qa_min_similarity}
+    assert threshold.check(0.566).passed
+    assert not threshold.check(settings.qa_min_similarity).passed  # FR-024: it must score *above*
 
 
 # ------------------------------------------------------------------ FR-054 output schema validation
