@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-006 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -192,3 +192,23 @@ In place of looking at a browser's network tab by hand, a Playwright script (`mc
 **By:** Claude Â· **Refs:** T-006
 
 `make up` now also builds and starts `frontend`, which serves the shell at `:8080`: CBD logo, the six navigation entries from plan Â§8 as placeholders, the "Prototype: synthetic data" badge, the language switch, the user-menu placeholder and a link to the telemetry dashboard. `/api` reaches the backend through nginx, and no request leaves the stack.
+
+### 2026-12-09 Â· CHOICE Â· The coverage matrix scans test names and runs on the host
+**By:** Claude Â· **Refs:** T-007, FR-130, SC-005, plan Â§11, [`coverage_matrix.py`](../prototype/backend/tests/coverage_matrix.py)
+
+It reads the IDs **defined** in `spec.md` (list items that start with a bold `AS-`, `FR-`, `NFR-` or `SC-` ID; mentions in running text don't count), and the IDs named by tests: Python `def test_AS_1_1a_...` / `test_FR_024_...`, and Vitest `it`/`test`/`describe` titles such as `"FR-131: ..."`. A requirement is covered when a test names it; whether that test passes is what the suites report. AS-4.1(c) dictation gets its own manual row next to AS-4.1, and AS-8.5 is manual. It uses only the standard library, so `scripts/dev.py test` runs it with the host's Python after both suites, as CI will; `--strict` (exit 1 if anything is missing) is there for T-062. Alternative considered: a pytest plugin, rejected because it can't see the frontend's tests.
+
+### 2026-12-09 Â· CHOICE Â· Demo usernames: rm.aisha, rm.omar and tl.layla
+**By:** Claude Â· **Refs:** T-007, spec Â§3, [`seed/identities.py`](../prototype/backend/seed/identities.py)
+
+The test fixtures need the identities before the seed job (T-010) exists, so they are defined once in `seed/identities.py`: RM A `rm.aisha` (the name the presentation's trace example already uses), RM B `rm.omar` and Team Lead `tl.layla`, all fictitious. T-010 seeds from the same module. The `sign_in` fixtures call `POST /api/auth/login` from plan Â§5.1, so they work from T-030 on; nothing uses them yet.
+
+### 2026-12-09 Â· CHOICE Â· Each backend test starts from empty test databases
+**By:** Claude Â· **Refs:** T-007, plan Â§11, [`tests/conftest.py`](../prototype/backend/tests/conftest.py)
+
+`conftest.py` sets `DATABASE_SUFFIX=_test` before the settings load and refuses to run otherwise. Pending migrations are applied once per session; before each test that uses the app, every table but `alembic_version` in the four test databases is truncated as `job_admin`, the only role allowed to empty the audit log. The client is httpx over ASGI. With telemetry export off, the app now installs an in-process tracer provider, so every response still carries a trace ID (NFR-006). `make test` builds both test images first, so it always tests the current code.
+
+### 2026-12-09 Â· MILESTONE Â· T-007 done: test harness and coverage report
+**By:** Claude Â· **Refs:** T-007
+
+`python scripts/dev.py test` (the target behind `make test` and `pnpm run test`) ran 8 backend tests (3 placeholder API tests against the test databases and 5 unit tests of the matrix parser) and 2 frontend placeholder tests, all passing, then printed the matrix: 0 covered, 2 manual (AS-4.1c, AS-8.5) and 136 missing (46 AS, 74 FR, 9 NFR, 7 SC). No placeholder test names a requirement.

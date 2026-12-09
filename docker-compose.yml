@@ -77,5 +77,29 @@ services:
     depends_on:
       - backend
 
+  # --- test profile (FR-140): `make test` runs these one after the other (plan §11).
+  # pytest against the *_test databases; the suite sets DATABASE_SUFFIX itself as well.
+  tests-backend:
+    build:
+      context: ./prototype/backend
+      target: test
+    image: rm-assistant-backend:test
+    profiles: [test]
+    environment:
+      POSTGRES_HOST: postgres
+      DATABASE_SUFFIX: _test
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Vitest with React Testing Library, in the frontend's build stage.
+  tests-frontend:
+    build:
+      context: ./prototype/frontend
+      target: test
+    image: rm-assistant-frontend:test
+    profiles: [test]
+
 volumes:
   pgdata:

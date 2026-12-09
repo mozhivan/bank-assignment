@@ -21,6 +21,7 @@ from typing import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
+COVERAGE_MATRIX = ROOT / "prototype" / "backend" / "tests" / "coverage_matrix.py"
 ALL_PROFILES = ("app", "seed", "ingest", "test", "eval")
 
 URLS = (
@@ -119,8 +120,14 @@ def cmd_ingest(args: list[str]) -> int:
 
 
 def cmd_test(args: list[str]) -> int:
+    # Build first, so a code change is always what gets tested.
+    code = compose("build", "tests-backend", "tests-frontend", profiles=("test",))
+    if code:
+        return code
     backend = one_off("tests-backend", "test", args)
     frontend = one_off("tests-frontend", "test", [])
+    # Which spec IDs the tests name (FR-130, SC-005). Standard library only, so it runs here.
+    run([sys.executable, str(COVERAGE_MATRIX)])
     return backend or frontend
 
 

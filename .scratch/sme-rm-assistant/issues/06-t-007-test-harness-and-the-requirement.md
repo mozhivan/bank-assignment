@@ -6,7 +6,7 @@
 
 **Blocked by:** 03 (T-004), 04 (T-005), 05 (T-006)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -17,4 +17,4 @@
 
 ## Acceptance criteria
 
-- [ ] `make test` runs a placeholder test in each suite and prints the coverage matrix, with every requirement shown as missing.
+- [x] `make test` runs a placeholder test in each suite and prints the coverage matrix, with every requirement shown as missing.
