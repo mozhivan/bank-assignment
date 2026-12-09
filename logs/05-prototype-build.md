@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 and T-002 done (2026-12-09).
+**Status:** In progress. T-001 to T-003 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -73,22 +73,47 @@ This replaces the earlier CHOICE "Each run pushes an integration branch and open
 
 This replaces how the earlier CHOICEs delegated the work. The session that starts `/implement-spec` gathers the run's context once and implements every ticket itself, following `implement` in place. It also does the end-of-run review itself, on `review-mp`'s Standards and Spec axes, without reviewer subagents. A subagent is allowed only for a lookup or check that finishes fast, reads a few files or pages, changes nothing and answers in about 10 lines. Context stays lean by reading the spec and plan by section and trimming command output. The ticket statuses, `git log` since the run start and this log are the run's state after a compaction.
 
-### 2026-12-09 � CHOICE � pgvector is installed in template1, and job_admin owns the databases
-**By:** Claude � **Refs:** T-002, [`01-databases.sql`](../prototype/infra/postgres/init/01-databases.sql), FR-105
+### 2026-12-09 · CHOICE · pgvector is installed in template1, and job_admin owns the databases
+**By:** Claude · **Refs:** T-002, [`01-databases.sql`](../prototype/infra/postgres/init/01-databases.sql), FR-105
 
 Installing `vector` needs a superuser, but `reset` (T-011) recreates the databases as `job_admin`. With the extension in `template1`, every database created from it has `vector` already. `job_admin` has `CREATEDB` and owns all eight databases; `app_rw` gets `CONNECT` on them only, and nobody but the superuser can connect to `postgres`. Role passwords come from the environment through psql's `\getenv`. Alternative considered: a shell init script, rejected because the plan names a `.sql` file and psql 16 can read the environment itself.
 
-### 2026-12-09 � CHOICE � Postgres also runs in the seed and ingest profiles; Compose works without .env
-**By:** Claude � **Refs:** T-002, plan �9.1, [`docker-compose.yml`](../docker-compose.yml)
+### 2026-12-09 · CHOICE · Postgres also runs in the seed and ingest profiles; Compose works without .env
+**By:** Claude · **Refs:** T-002, plan §9.1, [`docker-compose.yml`](../docker-compose.yml)
 
-Plan �9.1 lists Postgres under `app`, `test` and `eval` only, but the `seed` and `ingest` jobs need it too. Every variable has a `${VAR:-default}` matching `.env.example`, so a fresh copy starts without a `.env`. The host port is `POSTGRES_HOST_PORT` (default 5432), added to `.env.example`. The health check uses TCP, because during first-time init Postgres listens only on its socket, so the service turns healthy only after the init script has finished.
+Plan §9.1 lists Postgres under `app`, `test` and `eval` only, but the `seed` and `ingest` jobs need it too. Every variable has a `${VAR:-default}` matching `.env.example`, so a fresh copy starts without a `.env`. The host port is `POSTGRES_HOST_PORT` (default 5432), added to `.env.example`. The health check uses TCP, because during first-time init Postgres listens only on its socket, so the service turns healthy only after the init script has finished.
 
-### 2026-12-09 � CHOICE � Aspire Dashboard pinned to 13.6.5, signed-in access turned off
-**By:** Claude � **Refs:** T-002, NFR-006
+### 2026-12-09 · CHOICE · Aspire Dashboard pinned to 13.6.5, signed-in access turned off
+**By:** Claude · **Refs:** T-002, NFR-006
 
 `mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5` was the latest numbered tag on MCR. `ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true` opens it without the login token it prints to its log; fine for a local demo, and noted as such in Compose. OTLP/gRPC is on 18889 (HTTP on 18890, not published).
 
-### 2026-12-09 � MILESTONE � T-002 done: Postgres and the Aspire Dashboard in Compose
-**By:** Claude � **Refs:** T-002
+### 2026-12-09 · MILESTONE · T-002 done: Postgres and the Aspire Dashboard in Compose
+**By:** Claude · **Refs:** T-002
 
 `python scripts/dev.py up` starts both. `psql` lists `crm`, `core_banking`, `knowledge`, `assistant` and their `*_test` twins, each with `vector` 1.0.0; `app_rw` can connect to them and is refused on `postgres`. The dashboard opens at `:18888` without a token. `up` still prints "no such service: bootstrap" after starting; that service arrives in T-011.
+
+### 2026-12-09 · RESEARCH · MAF 1.27.0 does all five things the plan needs from it
+**By:** Claude · **Refs:** T-003, plan R-1, FR-036, FR-120, [`maf_spike.py`](../prototype/backend/spikes/maf_spike.py), [`docs/research/maf-python-api.md`](../docs/research/maf-python-api.md)
+
+The spike ran with `agent-framework-core` 1.27.0 on Python 3.13 locally and on 3.12 with `uv run` in a container. A mock client streamed its answer, emitted a function call that the `lookup_customer` tool ran, a two-step workflow paused on `ctx.request_info`, the checkpoint went to Postgres, a new process loaded it and finished with approve and with reject, and the dashboard showed `invoke_workflow`, `invoke_agent`, `chat mock-1` and `execute_tool` spans. Real names: `BaseChatClient._inner_get_response` composed with `FunctionInvocationLayer`, `ChatMiddlewareLayer` and `ChatTelemetryLayer`; `Executor`, `@handler`, `@response_handler`, `WorkflowBuilder(start_executor=..., checkpoint_storage=...)`; the `CheckpointStorage` protocol; `workflow.run(checkpoint_id=..., responses=...)`; `configure_otel_providers`. Confidence: high, each was run. Also confirmed: `fastembed` 0.9.1 ships `paraphrase-multilingual-MiniLM-L12-v2` at 384 dimensions (plan §2).
+
+### 2026-12-09 · CHOICE · Pinned versions for the backend
+**By:** Claude · **Refs:** T-003, plan §2
+
+`agent-framework-core==1.27.0` (not the `agent-framework` meta-package, which installs about 30 provider packages), `opentelemetry-sdk` and `opentelemetry-exporter-otlp-proto-grpc` 1.46.1, `opentelemetry-instrumentation-logging` 0.67b1 (without it `configure_otel_providers()` fails on SDK 1.46+), `asyncpg` 0.32.0, `fastembed` 0.9.1. They're in the spike's inline script header now and move to `pyproject.toml` in T-004.
+
+### 2026-12-09 · CHOICE · Checkpoints are encoded with MAF's private encoding helpers
+**By:** Claude · **Refs:** T-003, FR-036
+
+The Postgres checkpoint store saves `encode_checkpoint_value(checkpoint.to_dict())` as `jsonb`. The helpers are in the private module `agent_framework._workflows._checkpoint_encoding`, which MAF's own `FileCheckpointStorage` uses; 1.27.0 has no public alias. Request and response payloads must be registered with `register_checkpoint_type`, because loading unpickles only allowed types. Alternative considered: storing only our own Draft state and starting a new run on approval (the R-1 fallback). Not needed, since the real checkpoint works; the private import is pinned by the exact version, and T-044's restart test would catch it moving.
+
+### 2026-12-09 · MILESTONE · T-003 done: the MAF spike passed, no fallback needed
+**By:** Claude · **Refs:** T-003, plan R-1
+
+All five behaviours work, so FR-036 and FR-120 can be built on MAF as planned. The API notes for T-034, T-041 and T-044 are in [`docs/research/maf-python-api.md`](../docs/research/maf-python-api.md). Run the spike with `uv run spikes/maf_spike.py all` from `prototype/backend` while Compose is up.
+
+### 2026-12-09 · PROBLEM · The T-002 log entries were written in the wrong encoding
+**By:** Claude · **Refs:** T-002, T-003
+
+A script appended the T-002 entries with Python's Windows default encoding (cp1252), so their `·` characters weren't UTF-8, and the next edit failed. The T-003 commit therefore went out without these entries. The file was repaired by decoding only the invalid bytes as cp1252, and the entries were added in a follow-up commit. File edits now go through UTF-8-only tools.
