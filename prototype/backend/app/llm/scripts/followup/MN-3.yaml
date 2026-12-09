@@ -2,16 +2,16 @@ id: MN-3
 title: Catering company with a KYC Review due soon
 profile: Catering company, KYC Review due soon
 notes: |
-  Visit to the central kitchen with Fatima (authorised signatory).
+  Visit to the central kitchen with Rohan (owner).
   A new shareholder joined last month: Mr Samir Haddad, 30% stake. Emirates ID 784-1985-1234567-1, mobile +971 50 123 4567.
-  Fatima asked for a business credit card for the purchasing team, limit around AED 50k.
+  Rohan asked for a business credit card for the purchasing team, limit around AED 50k.
   The KYC review is due soon anyway, so the ownership change has to go into it.
   They will send the updated shareholder register and the new shareholder's documents by the 18th.
-notes_sha256: 3d00c09f3cdf0d855f93a9817627789a6374eac7ea339d110ace47fd84574b90
+notes_sha256: 08bd961710abbbe759ddb2244df9e3c32945326ce34ef3872aa2944affcec7f7
 extraction:
   call_report:
     summary: >-
-      Fatima, the authorised signatory, told us a new shareholder joined last month with a 30% stake. She asked for
+      Rohan, the owner, told us a new shareholder joined last month with a 30% stake. He asked for
       a business credit card for the purchasing team.
     customer_needs:
       - A business credit card for the purchasing team, with a limit of around AED 50,000

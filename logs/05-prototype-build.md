@@ -1099,3 +1099,17 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 **Not done:** the browser check, because the usage limit was reached.
 
+### 2026-12-10 · MILESTONE · Ticket 43 done: the sample notes name seeded Contacts
+**By:** Claude · **Refs:** ticket 43, AS-4.1, FR-030
+
+**Pairing:** a new test pairs each sample with a Customer: MN-1 with Gulf Pearl Foodstuff Trading, MN-2 with Desert Falcon Logistics, and MN-3 with the first catering Customer (Al Barsha Catering Services). It checks that the person each sample names is a seeded Contact of that Customer, with the same role.
+
+**What was wrong:** all three samples failed the test.
+
+**Fix:** the notes and scripted Drafts were changed to match the seed, rather than the seed to match the notes.
+- MN-1: Rania becomes Saeed, the finance manager.
+- MN-2: Khalid is the finance manager, not the owner.
+- MN-3: Fatima, the authorised signatory, becomes Rohan, the owner.
+
+**Also updated:** the samples' `notes_sha256` were recomputed, and the frontend fixtures that quote them were updated. 66 backend and 12 frontend Follow-up tests pass. The VTT tests still use "Rania" as made-up transcript text, unrelated to MN-1.
+

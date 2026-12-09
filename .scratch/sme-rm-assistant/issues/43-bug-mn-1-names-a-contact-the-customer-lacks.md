@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -21,5 +21,5 @@
 
 ## Acceptance criteria
 
-- [ ] A test checks that every person MN-1 to MN-3 names is a seeded Contact of the Customer the README pairs it with.
-- [ ] The README's demo step 4 still reads correctly.
+- [x] A test checks that every person MN-1 to MN-3 names is a seeded Contact of the Customer the README pairs it with. (`tests/unit/test_followup_sample_contacts.py`; MN-2 is paired with Desert Falcon Logistics, MN-3 with the first catering Customer)
+- [x] The README's demo step 4 still reads correctly. (it names no person; Saeed Al Suwaidi is now both the Contact to tick and the person in the notes)
