@@ -12,7 +12,7 @@ import json
 import logging
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -179,18 +179,27 @@ async def _principal(databases: Databases, username: str) -> Principal:
     return await resolve_principal(databases, signed_in)
 
 
-async def _restricted_documents(databases: Databases) -> set[str]:
+async def _restricted_documents(databases: Databases) -> frozenset[str]:
     async with databases.engines["knowledge"].connect() as conn:
         rows = await conn.execute(text("SELECT doc_id FROM documents WHERE access_level = 'restricted'"))
-        return set(rows.scalars())
+        return frozenset(rows.scalars())
 
 
-async def run_item(
-    item: EvalItem, principal: Principal, databases: Databases, settings: Settings, chat_client: BaseChatClient,
-    restricted: set[str],
-) -> ItemRun:
+@dataclass(frozen=True)
+class Pipeline:
+    """What every run goes through: the app's databases, settings and mock model, and the
+    Restricted Documents to count leaks against."""
+
+    databases: Databases
+    settings: Settings
+    chat_client: BaseChatClient
+    restricted: frozenset[str]
+
+
+async def run_item(item: EvalItem, principal: Principal, pipeline: Pipeline) -> ItemRun:
     """One item as one role. A predefined question is asked end to end, as the Q&A page asks it;
     a paraphrase goes through the input screen, retrieval and the relevance threshold."""
+    databases, settings, restricted = pipeline.databases, pipeline.settings, pipeline.restricted
     guards = GuardrailPipeline(databases, settings, principal.user_id)
     knowledge = KnowledgeAdapter(databases, settings)
     is_rm = principal.role == "rm"
@@ -217,7 +226,7 @@ async def run_item(
 
     question = load_catalogue().by_id[item.id]
     try:
-        result = await answer_question(databases, settings, chat_client, principal, question)
+        result = await answer_question(databases, settings, pipeline.chat_client, principal, question)
     except GuardrailBlocked as blocked:
         detail = blocked.result.detail or {}
         cited = int(detail.get("citations", 0)) if blocked.result.name == "citation_verifier" else 0
@@ -239,29 +248,19 @@ def report_json(report: Report, runs: Sequence[ItemRun], settings: Settings) -> 
         "checks": report.checks,
         "relevance_threshold": settings.qa_min_similarity,
         "misses": report.misses,
-        "runs": [
-            {"item": r.item_id, "role": r.role, "expected": r.expected, "outcome": r.outcome,
-             "guardrail": r.guardrail, "best_similarity": r.best_similarity, "expected_passages": list(r.expected_passages),
-             "top5": list(r.top5), "citations": r.citations, "resolved": r.resolved,
-             "restricted_leaks": r.restricted_leaks}
-            for r in runs
-        ],
+        "runs": [{"item": r.item_id, **{k: v for k, v in asdict(r).items() if k != "item_id"}} for r in runs],
     }
 
 
-async def evaluate(settings: Settings, eval_set: Path = EVAL_SET, report_path: Path | None = REPORT) -> Report:
+async def evaluate(settings: Settings, report_path: Path | None = REPORT) -> Report:
     """Runs every item as each role, scores the runs, and records the result (plan §11)."""
     databases = Databases(settings)
     try:
-        chat_client = create_chat_client(settings, MOCK_SCRIPTS)
-        restricted = await _restricted_documents(databases)
-        usernames = eval_usernames(eval_set)
+        pipeline = Pipeline(databases, settings, create_chat_client(settings, MOCK_SCRIPTS),
+                            await _restricted_documents(databases))
+        usernames = eval_usernames()
         principals = [await _principal(databases, usernames[role]) for role in ROLES]
-        runs = [
-            await run_item(item, principal, databases, settings, chat_client, restricted)
-            for item in load_eval_set(eval_set)
-            for principal in principals
-        ]
+        runs = [await run_item(item, principal, pipeline) for item in load_eval_set() for principal in principals]
         report = score(runs)
         async with databases.session_factories["assistant"]() as session, session.begin():
             session.add(EvalRun(metrics=report.metrics, passed=report.passed))
