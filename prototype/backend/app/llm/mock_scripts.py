@@ -3,8 +3,12 @@
 - `digest_narrative`: fills the templates in `scripts/digest/`, one per Alert Type plus a combiner,
   from the Alerts the Digest agent hands over in the request metadata. It only words them; the
   Alerts and their order come from the rules (ADR-0001).
+- `qa`: first asks for the `search_reference_documents` tool with the question, then answers with
+  the scripted sentences of `scripts/qa/PQ-xx.yaml` for the question and role, as a `QaAnswer`.
+  It cites by document, section and quote; the guardrails resolve those against what was
+  actually retrieved (FR-023).
 
-The Q&A and Follow-up scripts join this table with T-042 and T-043.
+The Follow-up scripts join this table with T-043.
 """
 
 from __future__ import annotations
@@ -14,11 +18,13 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from app.llm.mock_client import MockReply, MockRequest, TaskScript
 
 DIGEST_TEMPLATES = Path(__file__).with_name("scripts") / "digest"
+QA_SCRIPTS = Path(__file__).with_name("scripts") / "qa"
 TEMPLATE_OF = {
     "Overdraft Limit Breach": "overdraft_limit_breach.j2",
     "KYC Review Due": "kyc_review_due.j2",
@@ -70,6 +76,31 @@ def digest_narrative(request: MockRequest) -> MockReply:
     return MockReply.say(json.dumps({"reason": reason[:REASON_MAX_CHARS], "talking_points": points}))
 
 
+@cache
+def _qa_script(question_id: str) -> dict[str, Any]:
+    return yaml.safe_load((QA_SCRIPTS / f"{question_id}.yaml").read_text(encoding="utf-8"))
+
+
+def qa(request: MockRequest) -> MockReply:
+    """`metadata`: `question_id` and `role` (`rm` or `team_lead`)."""
+    if not request.tool_results:
+        return MockReply.call("search_reference_documents", query=request.prompt)
+    answers = _qa_script(request.metadata["question_id"]).get("answers", {})
+    lines = answers.get(request.metadata.get("role")) or answers.get("rm")
+    if not lines:
+        return MockReply.say(json.dumps({"sentences": [], "refused": True}))
+    markers: dict[tuple[str, str, str], int] = {}
+    sentences = []
+    for line in lines:
+        cite = line["cite"]
+        key = (cite["doc_id"], cite["section"], cite["quote"])
+        markers.setdefault(key, len(markers) + 1)
+        sentences.append({"text": line["text"], "citation_ids": [markers[key]]})
+    citations = [{"id": n, "doc_id": d, "section": s, "quote": q} for (d, s, q), n in markers.items()]
+    return MockReply.say(json.dumps({"sentences": sentences, "citations": citations}, ensure_ascii=False))
+
+
 MOCK_SCRIPTS: dict[str, TaskScript] = {
     "digest_narrative": digest_narrative,
+    "qa": qa,
 }

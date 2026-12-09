@@ -3,7 +3,7 @@ question: Can I offer a pricing discount to a long-standing Customer?
 expected_sources: {rm: [RD-09], team_lead: [RD-09, RD-10]}
 answers:
   rm:
-    - text: No. Relationship Managers can't offer prices below the SME Pricing Grid.
+    - text: No, Relationship Managers can't offer prices below the SME Pricing Grid.
       cite: {doc_id: RD-09, section: 4. Discounts and exceptions, quote: "Relationship Managers may not offer prices below this grid."}
     - text: Submit the request to your Team Lead with the Customer's relationship history and profitability.
       cite: {doc_id: RD-09, section: 4. Discounts and exceptions, quote: "must be submitted to the Team Lead with the Customer's relationship history and profitability."}

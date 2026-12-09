@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 and T-041 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-042 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -568,3 +568,33 @@ FR-060 asks for a trace per Digest entry, and NFR-006 asks for one trace ID per 
 **By:** Claude · **Refs:** T-041
 
 `GET /api/digest` runs the MAF workflow `DetectAlerts` → `WriteReasons` and caches the Digest for the day. Eight acceptance tests cover AS-2.1 (only Customers with Alerts, by Priority Score with the tie-breaks), AS-2.2 (Alerts, figures, a 1–3 sentence reason within 400 characters, 1–3 talking points), AS-2.5 and FR-016 (the no-action count), SC-002 (every Alert Type across the two RMs, every entry with a reason and a trace), AS-2.6 (rule results, the score calculation and the mock model call in the entry's steps), AS-2.4 (a mock that claims its own ranking and tries to add an Alert changes nothing: same Alerts, scores and order, and its invalid narrative is blocked and audited), FR-015 (one build a day, shared with the Team Lead) and AS-1.4. 201 backend tests pass.
+
+### 2026-12-09 · CHOICE · Q&A retrieval runs as the agent's tool, and the tool stops the run below the threshold
+**By:** Claude · **Refs:** T-042, FR-022, FR-024, AS-3.4, AS-3.5, [`agents/qa_agent.py`](../prototype/backend/app/agents/qa_agent.py)
+
+The order is FR-022's: the question is screened before any model call (an injection stops there, AS-3.5); the Q&A agent's first model call asks for `search_reference_documents`; the tool runs the hybrid retrieval through the `KnowledgeAdapter`, drops any passage the injection screen flags, and checks the relevance threshold against the best cosine of what's left. Below it, the tool raises a `MiddlewareFailure` subclass, which Microsoft Agent Framework never turns into a tool error for the model to write around: the run aborts, and the user gets "Not found in CBD policy" with the policy owner from the catalogue. So for PQ-12 the trace shows one model call (the search request), the retrieval scores and the failed threshold, and no generated answer (FR-024). The passages go to the model masked, as one JSON tool result.
+
+### 2026-12-09 · CHOICE · A Q&A answer is checked in full before its first token is sent
+**By:** Claude · **Refs:** T-042, FR-027, AS-3.2, AS-3.8, FR-061, [`api/qa.py`](../prototype/backend/app/api/qa.py)
+
+- AS-3.8 says an answer whose citations don't check out is not shown, and plan §5.4's sequence verifies before the SSE tokens. So the backend streams the model's output internally, runs the schema check, a new `citation_coverage` output check (an answer has sentences and each one cites, AS-3.2) and citation verification, and only then sends the answer to the UI as `token` events, one word each, followed by `citations`, `followups` and `trace`. A blocked question or answer gets one `error` event (with the guardrail's name and a polite message) and then `trace`. The UI never has to withdraw text.
+- The model's answer is a `QaAnswer` (JSON). The UI text is built from its sentences, with each citation marker placed before the closing punctuation ("AED 750,000 [1].").
+- The request accepts only `question_id` (extra fields refused with 422, FR-021); an unknown ID is 404. Every question is audited as `question_asked`, with outcome `answered`, `not_found`, `blocked` or `error` (FR-061).
+- `GET /qa/passages/{id}` gives the passage with its document's title, version, effective date and status. A passage of a document the user may not see is refused and audited, and a quarantined one is 404.
+- The catalogue is split rather than duplicated: `catalogue.yaml` holds the topics, Arabic labels, follow-ups and policy owners, and the English text and expected sources stay in each `PQ-xx.yaml`. The loader fails at start-up if the two disagree.
+- The ticket's consistency test already existed: `tests/unit/test_reference_content.py` checks each quote word for word in its section (T-020), and `tests/acceptance/test_retrieval.py` checks every cited section comes back for its question and role (T-023). The new SC-003 test then runs all 14 questions for both roles through the API.
+
+### 2026-12-09 · PROBLEM · Q&A first token measured at about 1.9 s against the 1.5 s target
+**By:** Claude · **Refs:** T-042, NFR-003
+
+On the dev stack at the mock's demo delays, the first `token` event arrives when the whole answer is ready: about 1.9 s for PQ-09 when warm, and 4.3 s for the first question after a start, which also loads the embedding model. The response itself starts within 0.1 s. The cause is the choice above (nothing is shown before it is checked) plus two mock calls with a 300 ms first-token delay each. NFR-003 says to measure and report only, so it isn't tuned; T-064 measures p50 and p95 over 10 calls.
+
+### 2026-12-09 · OPEN · The Arabic question labels need a native speaker's review
+**By:** Claude · **Refs:** T-042, plan §5.4, [`catalogue.yaml`](../prototype/backend/app/llm/scripts/qa/catalogue.yaml)
+
+I wrote the Arabic labels for the 14 questions and 8 topics myself. They are for the UI only and don't affect any answer. Doesn't block anything.
+
+### 2026-12-09 · MILESTONE · T-042 done: Policy & Product Q&A
+**By:** Claude · **Refs:** T-042
+
+`GET /api/qa/questions`, `POST /api/qa/ask` (SSE) and `GET /api/qa/passages/{id}` work. The mock gained its `qa` script. Twelve acceptance tests cover AS-3.1 to AS-3.8, FR-024, FR-026, FR-027, FR-061 for questions, FR-082 (RD-12's planted line never reaches an answer or trace) and SC-003 (all 14 questions for both roles: answers cite exactly their expected sources and quotes, PQ-12 is not found and PQ-13 is blocked). An altered quote, a citation of the Superseded v1 and one of a passage that wasn't retrieved are each blocked and audited. 213 backend tests pass.

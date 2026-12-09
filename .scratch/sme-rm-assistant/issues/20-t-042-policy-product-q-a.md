@@ -6,7 +6,7 @@
 
 **Blocked by:** 12 (T-023), 16 (T-033), 17 (T-034)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] All 14 questions behave as spec §8 describes for both roles, including the refusal, the injection block, the version filter and the role filter.
+- [x] All 14 questions behave as spec §8 describes for both roles, including the refusal, the injection block, the version filter and the role filter.
