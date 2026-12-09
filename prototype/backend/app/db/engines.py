@@ -15,7 +15,7 @@ class Databases:
         self.engines: dict[str, AsyncEngine] = {
             name: create_async_engine(settings.database_url(name), pool_pre_ping=True) for name in DATABASES
         }
-        self.sessions: dict[str, async_sessionmaker[AsyncSession]] = {
+        self.session_factories: dict[str, async_sessionmaker[AsyncSession]] = {
             name: async_sessionmaker(engine, expire_on_commit=False) for name, engine in self.engines.items()
         }
 
