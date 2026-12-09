@@ -497,7 +497,7 @@ The equivalent direct call is always `python scripts/dev.py <command>`.
 
 ### 9.3 Configuration (`.env.example`)
 
-`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.475`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
+`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.475`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `BUSINESS_TIMEZONE=Asia/Dubai`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
 
 ## 10. Coverage map from requirements to modules
 
