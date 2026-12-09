@@ -1,0 +1,11 @@
+id: PQ-01
+question: What is the maximum unsecured overdraft limit for an SME Customer?
+expected_sources: [RD-02]
+answers:
+  rm:
+    - text: The maximum unsecured overdraft limit for an SME Customer is AED 750,000.
+      cite: {doc_id: RD-02, section: 3. Overdraft limits, quote: "The maximum unsecured overdraft limit for an SME Customer is AED 750,000."}
+    - text: Anything above that must be secured, for example by cash margin, a mortgage over UAE real estate or an assignment of receivables.
+      cite: {doc_id: RD-02, section: 3. Overdraft limits, quote: "Limits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivables"}
+    - text: The limit also can't exceed 15% of the Customer's audited annual turnover.
+      cite: {doc_id: RD-02, section: 3. Overdraft limits, quote: "The overdraft limit may not exceed 15% of the Customer's audited annual turnover."}

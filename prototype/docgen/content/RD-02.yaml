@@ -1,0 +1,36 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-02
+title: SME Overdraft Policy
+type: Policy
+format: pdf
+version: "2.0"
+effective_date: 2026-06-01
+status: Effective
+owner_dept: SME Credit Risk
+access_level: Standard
+supersedes: RD-01
+sections:
+  - heading: 1. Purpose and scope
+    paragraphs:
+      - "This policy sets the rules for granting and managing overdraft Facilities for SME Customers of the Bank. It applies to all Relationship Managers in SME Banking and replaces version 1.0 of this policy."
+  - heading: 2. Eligibility
+    paragraphs:
+      - "An overdraft may be offered to an SME Customer that has traded for at least two years, holds a valid UAE trade licence and has a current KYC Review."
+      - "The Customer must have no overdue amounts with the Bank in the last 6 months."
+  - heading: 3. Overdraft limits
+    paragraphs:
+      - "The maximum unsecured overdraft limit for an SME Customer is AED 750,000."
+      - "Limits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivables acceptable under the SME Collateral Policy."
+      - "The overdraft limit may not exceed 15% of the Customer's audited annual turnover."
+  - heading: 4. Excess utilisation
+    paragraphs:
+      - "Any utilisation above the approved limit must be regularised within 3 business days."
+      - "The Relationship Manager contacts the Customer within 1 business day of the excess and records the agreed repayment plan in the CRM."
+      - "An excess of more than 10% of the limit, or one that lasts longer than 3 business days, must be reported to SME Credit Risk, which may suspend further drawings."
+  - heading: 5. Renewal
+    paragraphs:
+      - "Every overdraft Facility is renewed once a year under the Credit Facility Renewal Procedure."
+      - "For an overdraft renewal the Relationship Manager also obtains the Customer's last 6 months of account statements from other banks and confirms the current overdraft utilisation."
+  - heading: 6. Pricing
+    paragraphs:
+      - "Overdraft interest and fees follow the SME Pricing Grid. Interest is charged only on the amount used."

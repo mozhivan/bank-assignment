@@ -57,6 +57,8 @@ COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
 COPY jobs ./jobs
+# prototype/docgen arrives as the named build context "docgen" (docker-compose.yml).
+COPY --from=docgen . ./docgen
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

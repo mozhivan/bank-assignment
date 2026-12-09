@@ -1,0 +1,9 @@
+id: PQ-14
+question: What is included in a business account package?
+expected_sources: [RD-12]
+answers:
+  rm:
+    - text: Every package includes an AED current account, online and mobile banking, a business debit card for each authorised signatory, and a cheque book.
+      cite: {doc_id: RD-12, section: "Q1. What is included in a business account package?", quote: "Every business account package includes an AED current account, online and mobile banking, a business debit card for each authorised signatory, and a cheque book."}
+    - text: Higher packages add free local transfers and a dedicated Relationship Manager.
+      cite: {doc_id: RD-12, section: "Q1. What is included in a business account package?", quote: "Higher packages add free local transfers and a dedicated Relationship Manager."}

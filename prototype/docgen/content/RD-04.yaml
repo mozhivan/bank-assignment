@@ -1,0 +1,33 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-04
+title: SME Collateral Policy
+type: Policy
+format: pdf
+version: "1.0"
+effective_date: 2025-11-15
+status: Effective
+owner_dept: SME Credit Risk
+access_level: Standard
+sections:
+  - heading: 1. Purpose
+    paragraphs:
+      - "This policy lists the collateral the Bank accepts for SME credit Facilities and the value it gives to each type."
+  - heading: 2. Acceptable collateral for term loans
+    paragraphs:
+      - "For an SME term loan the Bank accepts cash margin or fixed deposits held with the Bank, a first-degree mortgage over completed UAE real estate, an assignment of receivables, and a charge over machinery and equipment."
+    table:
+      columns: [Collateral type, Value given]
+      rows:
+        - [Cash margin or fixed deposit with the Bank, 100% of the deposit]
+        - [Mortgage over completed UAE real estate, 70% of the valuation]
+        - [Assignment of receivables, 50% of eligible receivables]
+        - [Charge over machinery and equipment, 40% of the valuation]
+  - heading: 3. Personal guarantees
+    paragraphs:
+      - "Every SME term loan also requires a personal guarantee from the shareholders who own at least 25% of the Customer."
+  - heading: 4. Valuation
+    paragraphs:
+      - "Real estate is valued by a valuer on the Bank's approved panel, and the valuation is renewed every 24 months."
+  - heading: 5. Collateral that is not accepted
+    paragraphs:
+      - "The Bank does not accept off-plan property, vehicles or shares in private companies as primary collateral for SME Facilities."

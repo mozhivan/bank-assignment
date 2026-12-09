@@ -1,0 +1,28 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-01
+title: SME Overdraft Policy
+type: Policy
+format: pdf
+version: "1.0"
+effective_date: 2024-03-01
+status: Superseded
+owner_dept: SME Credit Risk
+access_level: Standard
+sections:
+  - heading: 1. Purpose and scope
+    paragraphs:
+      - "This policy sets the rules for granting and managing overdraft Facilities for SME Customers of the Bank. It applies to all Relationship Managers in SME Banking."
+  - heading: 2. Eligibility
+    paragraphs:
+      - "An overdraft may be offered to an SME Customer that has traded for at least two years, holds a valid UAE trade licence and has a current KYC Review."
+  - heading: 3. Overdraft limits
+    paragraphs:
+      - "The maximum unsecured overdraft limit for an SME Customer is AED 500,000."
+      - "Limits above AED 500,000 must be fully secured by cash margin or a mortgage over UAE real estate."
+  - heading: 4. Excess utilisation
+    paragraphs:
+      - "Any utilisation above the approved limit must be regularised within 5 business days."
+      - "The Relationship Manager informs SME Credit Risk of any excess that is not regularised within that period."
+  - heading: 5. Annual review
+    paragraphs:
+      - "Every overdraft Facility is reviewed once a year, before its expiry date, under the Credit Facility Renewal Procedure."

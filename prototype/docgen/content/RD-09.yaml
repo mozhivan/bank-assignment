@@ -1,0 +1,33 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-09
+title: SME Pricing Grid
+type: Pricing
+format: docx
+version: "1.0"
+effective_date: 2026-04-01
+status: Effective
+owner_dept: SME Banking Products
+access_level: Standard
+sections:
+  - heading: 1. Scope
+    paragraphs:
+      - "This grid sets the standard prices for SME credit and trade finance products. All rates are per year unless stated."
+  - heading: 2. Credit Facilities
+    table:
+      columns: [Product, Interest rate, Fees]
+      rows:
+        - [Overdraft, 3-month EIBOR plus 3.75%, "Arrangement fee 1% of the limit, minimum AED 2,500"]
+        - [Working capital Facility, 3-month EIBOR plus 3.25%, "Arrangement fee 1% of the limit, minimum AED 5,000"]
+        - [Term loan, 3-month EIBOR plus 3.00%, "Arrangement fee 1.25% of the loan amount"]
+    paragraphs:
+      - "The minimum interest rate for any SME credit Facility is 7.00% per year."
+  - heading: 3. Trade finance
+    table:
+      columns: [Product, Commission]
+      rows:
+        - [Import Letter of Credit, "0.25% per quarter, minimum AED 500"]
+        - [Bank guarantee, "0.30% per quarter, minimum AED 500"]
+  - heading: 4. Discounts and exceptions
+    paragraphs:
+      - "Relationship Managers may not offer prices below this grid."
+      - "A request for a lower price, for example for a long-standing Customer, must be submitted to the Team Lead with the Customer's relationship history and profitability."

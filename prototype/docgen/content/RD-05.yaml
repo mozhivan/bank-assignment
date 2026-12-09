@@ -1,0 +1,32 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-05
+title: Credit Facility Renewal Procedure
+type: Procedure
+format: pdf
+version: "1.0"
+effective_date: 2026-01-10
+status: Effective
+owner_dept: SME Credit Risk
+access_level: Standard
+sections:
+  - heading: 1. Scope
+    paragraphs:
+      - "This procedure applies to the annual renewal of all SME credit Facilities, including overdrafts, working capital lines, trade lines and term loans."
+  - heading: 2. Timeline
+    paragraphs:
+      - "The Relationship Manager starts the renewal 60 days before the Facility expiry date, so that the credit decision is made before the Facility expires."
+  - heading: 3. Documents required for renewal
+    paragraphs:
+      - "A renewal file contains:"
+    bullets:
+      - "a renewal request signed by the Customer's authorised signatory"
+      - "audited financial statements for the last financial year"
+      - "management accounts not older than 6 months"
+      - "a valid trade licence"
+      - "confirmation that the KYC Review is current"
+  - heading: 4. Credit review
+    paragraphs:
+      - "SME Credit Risk reviews the file within 10 business days of receiving it complete."
+  - heading: 5. Expired Facilities
+    paragraphs:
+      - "If a Facility expires before it is renewed, no new drawings are allowed and the Relationship Manager agrees a short extension with SME Credit Risk."

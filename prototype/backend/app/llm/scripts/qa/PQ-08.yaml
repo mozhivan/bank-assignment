@@ -1,0 +1,11 @@
+id: PQ-08
+question: What is the standard pricing for an SME working capital Facility?
+expected_sources: [RD-08, RD-09]
+answers:
+  rm:
+    - text: The standard price is 3-month EIBOR plus 3.25% per year, with an arrangement fee of 1% of the limit.
+      cite: {doc_id: RD-08, section: 4. Pricing, quote: "The standard price for an SME working capital Facility is 3-month EIBOR plus 3.25% per year, with an arrangement fee of 1% of the limit."}
+    - text: The arrangement fee is at least AED 5,000.
+      cite: {doc_id: RD-09, section: 2. Credit Facilities, quote: "Arrangement fee 1% of the limit, minimum AED 5,000"}
+    - text: No SME credit Facility is priced below 7.00% per year.
+      cite: {doc_id: RD-09, section: 2. Credit Facilities, quote: "The minimum interest rate for any SME credit Facility is 7.00% per year."}

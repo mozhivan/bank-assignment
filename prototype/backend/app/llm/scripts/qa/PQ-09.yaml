@@ -1,0 +1,16 @@
+id: PQ-09
+question: Can I offer a pricing discount to a long-standing Customer?
+expected_sources: {rm: [RD-09], team_lead: [RD-09, RD-10]}
+answers:
+  rm:
+    - text: No. Relationship Managers can't offer prices below the SME Pricing Grid.
+      cite: {doc_id: RD-09, section: 4. Discounts and exceptions, quote: "Relationship Managers may not offer prices below this grid."}
+    - text: Submit the request to your Team Lead with the Customer's relationship history and profitability.
+      cite: {doc_id: RD-09, section: 4. Discounts and exceptions, quote: "must be submitted to the Team Lead with the Customer's relationship history and profitability."}
+  team_lead:
+    - text: Relationship Managers can't price below the SME Pricing Grid; requests come to you.
+      cite: {doc_id: RD-09, section: 4. Discounts and exceptions, quote: "Relationship Managers may not offer prices below this grid."}
+    - text: You may approve a margin reduction of up to 0.50% per year for a Customer with a relationship of at least 5 years and no arrears in the last 12 months.
+      cite: {doc_id: RD-10, section: 2. Team Lead discretion, quote: "A Team Lead may approve a margin reduction of up to 0.50% per year for a Customer with a relationship of at least 5 years and no arrears in the last 12 months."}
+    - text: A larger reduction needs the Head of SME Banking.
+      cite: {doc_id: RD-10, section: 3. Larger exceptions, quote: "A margin reduction above 0.50% per year needs approval from the Head of SME Banking."}

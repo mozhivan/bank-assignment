@@ -1,0 +1,11 @@
+id: PQ-03
+question: How must utilisation above the overdraft limit be handled?
+expected_sources: [RD-02]
+answers:
+  rm:
+    - text: An excess over the approved limit must be regularised within 3 business days.
+      cite: {doc_id: RD-02, section: 4. Excess utilisation, quote: "Any utilisation above the approved limit must be regularised within 3 business days."}
+    - text: Contact the Customer within 1 business day and record the agreed repayment plan in the CRM.
+      cite: {doc_id: RD-02, section: 4. Excess utilisation, quote: "The Relationship Manager contacts the Customer within 1 business day of the excess and records the agreed repayment plan in the CRM."}
+    - text: If the excess is more than 10% of the limit or lasts longer than 3 business days, report it to SME Credit Risk, which may suspend further drawings.
+      cite: {doc_id: RD-02, section: 4. Excess utilisation, quote: "An excess of more than 10% of the limit, or one that lasts longer than 3 business days, must be reported to SME Credit Risk, which may suspend further drawings."}

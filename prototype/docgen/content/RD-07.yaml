@@ -1,0 +1,29 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-07
+title: "Trade Finance: Bank Guarantees"
+type: Product Sheet
+format: docx
+version: "1.0"
+effective_date: 2025-10-01
+status: Effective
+owner_dept: Trade Finance
+access_level: Standard
+sections:
+  - heading: 1. Product overview
+    paragraphs:
+      - "A bank guarantee is the Bank's promise to pay a beneficiary if the Customer does not meet an obligation under a contract."
+  - heading: 2. Types offered
+    bullets:
+      - "Advance payment guarantees, which let an importer pay a supplier in advance with the Bank's protection"
+      - "Performance guarantees, which cover delivery under a supply or service contract"
+      - "Bid bonds, for tenders"
+      - "Financial guarantees, which cover a payment obligation"
+  - heading: 3. Use for importers
+    paragraphs:
+      - "SME importers often use an advance payment guarantee from their supplier's bank, or ask the Bank for a performance guarantee when they also act as distributors."
+  - heading: 4. Eligibility
+    paragraphs:
+      - "Guarantees are issued against an approved guarantee line, with a cash margin of 10% to 100% depending on the type and tenor."
+  - heading: 5. Pricing
+    paragraphs:
+      - "Guarantee commissions follow the SME Pricing Grid."

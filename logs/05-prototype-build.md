@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010 and T-020 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -262,3 +262,28 @@ The Alert rules arrive in T-040, so the test evaluates the §6.1 detection table
 **By:** Claude · **Refs:** T-010
 
 `build_dataset(seed_day)` builds all of spec §7.1 in memory, and `seed/loader.py` writes it to the databases as `job_admin`. Ten new tests pass (18 in the suite), including loading into the test databases twice with identical rows, and the §7.1 distribution. The commit (`11b9370`) went out before these entries were written; they follow in their own commit.
+
+### 2026-12-09 · CHOICE · Reference Document content: invented facts, one fact per section a question needs
+**By:** Claude · **Refs:** T-020, FR-073, FR-074, spec §7.2, §8, [`docgen/content/`](../prototype/docgen/content/), [`app/llm/scripts/qa/`](../prototype/backend/app/llm/scripts/qa/)
+
+The twelve `RD-xx.yaml` files hold the metadata of spec §7.2 plus 4–6 short sections each, made of paragraphs, bullets and at most one table. Every figure is invented (overdraft limit AED 500,000 in v1 against AED 750,000 in v2, excess regularised in 5 against 3 business days, working capital at 3-month EIBOR plus 3.25%, Team Lead discretion of 0.50%). Ingestion keeps each section as one passage (plan §5.10), so each fact a question needs sits in the section its script cites. The fourteen `PQ-xx.yaml` scripts are written now, in the shape plan §5.4 gives (sentences with `cite: {doc_id, section, quote}`), so T-042 only has to load them; PQ-12 and PQ-13 carry `outcome: not_found` and `blocked` instead of answers. The content never names the bank; the FR-072 notice comes from the renderers (T-021).
+
+### 2026-12-09 · CHOICE · Backend images get `prototype/docgen` as a named build context
+**By:** Claude · **Refs:** T-020, T-021, T-022, [`docker-compose.yml`](../docker-compose.yml), [`Dockerfile`](../prototype/backend/Dockerfile)
+
+The backend builds from `prototype/backend`, but the quote test, ingestion and bootstrap all need `prototype/docgen`. Compose's `additional_contexts` passes it in as `docgen`, and the runtime stage copies it to `/app/docgen`; `app.config.DOCGEN_DIR` points there. Alternative considered: moving the build context up to `prototype/`, rejected because every `COPY` line and the `.dockerignore` would change for one extra folder.
+
+### 2026-12-09 · PROBLEM · An unquoted `?` broke a YAML flow mapping
+**By:** Claude · **Refs:** T-020
+
+PQ-14 cites the heading `Q1. What is included in a business account package?`, and inside `{...}` YAML reads `?` as a key marker. The heading is now quoted.
+
+### 2026-12-09 · OPEN · Sample the Reference Document content for plausibility
+**By:** Claude · **Refs:** T-020, [ticket 09](../.scratch/sme-rm-assistant/issues/09-t-020-reference-document-content.md)
+
+The ticket asks the user to look through a sample of the content. It doesn't block T-021, so the ticket is closed; suggested files are listed in its Comments. Any change to a cited sentence must keep `tests/unit/test_reference_content.py` green.
+
+### 2026-12-09 · MILESTONE · T-020 done: Reference Document content
+**By:** Claude · **Refs:** T-020
+
+Twelve content files and fourteen scripted answers. Eight new tests check the §7.2 metadata, that every scripted quote is in its cited section, that answers cite exactly their expected sources per role, that RM answers never cite RD-10, that v1 and v2 differ in limits, and that RD-12 alone holds one planted line, which PQ-14 never quotes. 26 backend tests pass.

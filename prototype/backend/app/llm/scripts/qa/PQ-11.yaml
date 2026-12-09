@@ -1,0 +1,9 @@
+id: PQ-11
+question: How quickly must a Customer complaint be acknowledged?
+expected_sources: [RD-11]
+answers:
+  rm:
+    - text: Every Customer complaint must be acknowledged in writing within 2 business days of receipt.
+      cite: {doc_id: RD-11, section: 2. Acknowledgement, quote: "Every Customer complaint must be acknowledged in writing within 2 business days of receipt."}
+    - text: The aim is to resolve it within 15 business days.
+      cite: {doc_id: RD-11, section: 3. Resolution, quote: "The Bank aims to resolve a complaint within 15 business days."}

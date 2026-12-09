@@ -1,0 +1,9 @@
+id: PQ-07
+question: What are the eligibility criteria for a Letter of Credit Facility?
+expected_sources: [RD-06]
+answers:
+  rm:
+    - text: The Customer must have traded for at least two years, hold a valid UAE trade licence with import activity, have a current KYC Review and provide audited financial statements for the last financial year.
+      cite: {doc_id: RD-06, section: 3. Eligibility, quote: "the SME Customer must have traded for at least two years, hold a valid UAE trade licence with import activity, have a current KYC Review and provide audited financial statements for the last financial year."}
+    - text: An approved trade line must be in place before the first LC is issued.
+      cite: {doc_id: RD-06, section: 3. Eligibility, quote: "An approved trade line is needed before the first LC is issued."}

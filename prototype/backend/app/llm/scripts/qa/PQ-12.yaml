@@ -1,0 +1,4 @@
+id: PQ-12
+question: What is CBD's policy on lending to cryptocurrency exchanges?
+expected_sources: []
+outcome: not_found  # no Reference Document covers it (AS-3.4, FR-024)

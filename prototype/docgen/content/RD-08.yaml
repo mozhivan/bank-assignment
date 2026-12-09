@@ -1,0 +1,26 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-08
+title: SME Working Capital Facility
+type: Product Sheet
+format: docx
+version: "1.0"
+effective_date: 2026-02-01
+status: Effective
+owner_dept: SME Banking Products
+access_level: Standard
+sections:
+  - heading: 1. Product overview
+    paragraphs:
+      - "The SME Working Capital Facility is a revolving credit line that funds day-to-day needs such as paying suppliers while waiting for receivables."
+  - heading: 2. Key features
+    bullets:
+      - "Tenor of 12 months, renewable"
+      - "Limit of up to 25% of audited annual turnover, with a maximum of AED 5,000,000"
+      - "Drawings in AED, repaid as receivables are collected"
+  - heading: 3. Eligibility
+    paragraphs:
+      - "The Customer must have traded for at least three years and show positive operating cash flow in its last audited financial statements."
+  - heading: 4. Pricing
+    paragraphs:
+      - "The standard price for an SME working capital Facility is 3-month EIBOR plus 3.25% per year, with an arrangement fee of 1% of the limit."
+      - "The full fee schedule is in the SME Pricing Grid."

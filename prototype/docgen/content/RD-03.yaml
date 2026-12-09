@@ -1,0 +1,36 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-03
+title: KYC Periodic Review Policy
+type: Policy
+format: pdf
+version: "1.0"
+effective_date: 2025-09-01
+status: Effective
+owner_dept: Compliance
+access_level: Standard
+sections:
+  - heading: 1. Purpose
+    paragraphs:
+      - "This policy sets how often the Bank re-verifies the identity, ownership and risk profile of each SME Customer, and what happens when a review is late."
+  - heading: 2. Review frequency
+    paragraphs:
+      - "The KYC Review frequency depends on the Customer's risk rating."
+    table:
+      columns: [Risk rating, Review frequency]
+      rows:
+        - [High, Every 12 months]
+        - [Medium, Every 24 months]
+        - [Low, Every 36 months]
+    bullets:
+      - "A high-risk SME Customer must have a KYC Review at least every 12 months."
+  - heading: 3. Starting a review
+    paragraphs:
+      - "The Relationship Manager starts the KYC Review 30 days before its due date and requests updated documents from the Customer's authorised signatory."
+  - heading: 4. Overdue reviews
+    paragraphs:
+      - "When a KYC Review becomes overdue, the Customer's accounts are flagged and no new Facilities or limit increases may be approved until the review is complete."
+      - "If the review is still incomplete 30 days after the due date, the case is escalated to Compliance, which may restrict the accounts to incoming payments only."
+  - heading: 5. Changes in ownership
+    paragraphs:
+      - "A change in shareholders or authorised signatories triggers an event-driven KYC update, which must be completed within 30 days of the Bank becoming aware of the change."
+      - "The Relationship Manager collects the new shareholder register, passport and Emirates ID copies for each new shareholder, and an updated memorandum of association."

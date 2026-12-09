@@ -1,0 +1,9 @@
+id: PQ-10
+question: What collateral is acceptable for an SME term loan?
+expected_sources: [RD-04]
+answers:
+  rm:
+    - text: The Bank accepts cash margin or fixed deposits held with the Bank, a first-degree mortgage over completed UAE real estate, an assignment of receivables, and a charge over machinery and equipment.
+      cite: {doc_id: RD-04, section: 2. Acceptable collateral for term loans, quote: "For an SME term loan the Bank accepts cash margin or fixed deposits held with the Bank, a first-degree mortgage over completed UAE real estate, an assignment of receivables, and a charge over machinery and equipment."}
+    - text: Shareholders owning at least 25% must also give a personal guarantee.
+      cite: {doc_id: RD-04, section: 3. Personal guarantees, quote: "Every SME term loan also requires a personal guarantee from the shareholders who own at least 25% of the Customer."}

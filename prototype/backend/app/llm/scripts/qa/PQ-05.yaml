@@ -1,0 +1,9 @@
+id: PQ-05
+question: What happens when a KYC Review becomes overdue?
+expected_sources: [RD-03]
+answers:
+  rm:
+    - text: The Customer's accounts are flagged, and no new Facilities or limit increases can be approved until the review is complete.
+      cite: {doc_id: RD-03, section: 4. Overdue reviews, quote: "When a KYC Review becomes overdue, the Customer's accounts are flagged and no new Facilities or limit increases may be approved until the review is complete."}
+    - text: After 30 days overdue, the case goes to Compliance, which may restrict the accounts to incoming payments only.
+      cite: {doc_id: RD-03, section: 4. Overdue reviews, quote: "If the review is still incomplete 30 days after the due date, the case is escalated to Compliance, which may restrict the accounts to incoming payments only."}

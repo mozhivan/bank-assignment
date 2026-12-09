@@ -1,0 +1,11 @@
+id: PQ-06
+question: What trade finance products suit an SME importer?
+expected_sources: [RD-06, RD-07]
+answers:
+  rm:
+    - text: An import Letter of Credit suits an importer buying from new or overseas suppliers who want payment security before they ship.
+      cite: {doc_id: RD-06, section: 1. Product overview, quote: "Import LCs suit SME importers that buy from new or overseas suppliers who want payment security before they ship."}
+    - text: Sight and usance LCs are both available, with usance terms of 30 to 180 days.
+      cite: {doc_id: RD-06, section: 2. Types offered, quote: "Usance LCs, paid 30 to 180 days after presentation"}
+    - text: Bank guarantees help too, for example an advance payment guarantee when the importer pays a supplier in advance.
+      cite: {doc_id: RD-07, section: 2. Types offered, quote: "Advance payment guarantees, which let an importer pay a supplier in advance with the Bank's protection"}

@@ -1,0 +1,9 @@
+id: PQ-04
+question: How often must a high-risk SME Customer have a KYC Review?
+expected_sources: [RD-03]
+answers:
+  rm:
+    - text: A high-risk SME Customer needs a KYC Review at least every 12 months.
+      cite: {doc_id: RD-03, section: 2. Review frequency, quote: "A high-risk SME Customer must have a KYC Review at least every 12 months."}
+    - text: Start the review 30 days before it is due.
+      cite: {doc_id: RD-03, section: 3. Starting a review, quote: "The Relationship Manager starts the KYC Review 30 days before its due date"}

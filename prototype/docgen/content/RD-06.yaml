@@ -1,0 +1,30 @@
+# Synthetic Reference Document (spec §7.2). Every fact is invented for the demo.
+doc_id: RD-06
+title: "Trade Finance: Letters of Credit"
+type: Product Sheet
+format: docx
+version: "1.0"
+effective_date: 2025-10-01
+status: Effective
+owner_dept: Trade Finance
+access_level: Standard
+sections:
+  - heading: 1. Product overview
+    paragraphs:
+      - "An import Letter of Credit (LC) is the Bank's undertaking to pay the Customer's supplier once the supplier presents documents that comply with the LC terms."
+      - "Import LCs suit SME importers that buy from new or overseas suppliers who want payment security before they ship."
+  - heading: 2. Types offered
+    bullets:
+      - "Sight LCs, paid when compliant documents are presented"
+      - "Usance LCs, paid 30 to 180 days after presentation"
+      - "Standby LCs, used as a payment guarantee"
+  - heading: 3. Eligibility
+    paragraphs:
+      - "To open a Letter of Credit Facility, the SME Customer must have traded for at least two years, hold a valid UAE trade licence with import activity, have a current KYC Review and provide audited financial statements for the last financial year."
+      - "An approved trade line is needed before the first LC is issued."
+  - heading: 4. Margin and security
+    paragraphs:
+      - "The Bank usually asks for a cash margin of 10% to 25% of each LC, depending on the Customer's risk rating."
+  - heading: 5. Pricing
+    paragraphs:
+      - "LC commissions and fees follow the SME Pricing Grid."

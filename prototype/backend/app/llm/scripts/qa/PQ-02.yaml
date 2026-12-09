@@ -1,0 +1,11 @@
+id: PQ-02
+question: What documents are needed to renew an overdraft Facility?
+expected_sources: [RD-05, RD-02]
+answers:
+  rm:
+    - text: A renewal file needs a renewal request signed by the authorised signatory, audited financial statements for the last financial year, management accounts not older than 6 months, a valid trade licence and confirmation that the KYC Review is current.
+      cite: {doc_id: RD-05, section: 3. Documents required for renewal, quote: "management accounts not older than 6 months"}
+    - text: For an overdraft, you also need the last 6 months of the Customer's statements from other banks and a confirmation of current utilisation.
+      cite: {doc_id: RD-02, section: 5. Renewal, quote: "the Relationship Manager also obtains the Customer's last 6 months of account statements from other banks and confirms the current overdraft utilisation."}
+    - text: Start the renewal 60 days before the Facility expires.
+      cite: {doc_id: RD-05, section: 2. Timeline, quote: "The Relationship Manager starts the renewal 60 days before the Facility expiry date"}

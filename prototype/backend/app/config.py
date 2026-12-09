@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The four separate stores of NFR-005. Nothing joins across them.
 DATABASES: tuple[str, ...] = ("crm", "core_banking", "knowledge", "assistant")
+
+# prototype/docgen, copied into the image next to the app as /app/docgen (a named build
+# context in docker-compose.yml): the Reference Document content and generated files.
+DOCGEN_DIR = Path(__file__).resolve().parents[1] / "docgen"
 
 
 class Settings(BaseSettings):
