@@ -1,0 +1,23 @@
+{
+  "name": "bank-assignment",
+  "private": true,
+  "description": "SME RM Assistant prototype for Commercial Bank of Dubai: command wrappers over scripts/dev.py. Always use `pnpm run <script>`.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "up": "node scripts/dev.mjs up",
+    "down": "node scripts/dev.mjs down",
+    "refresh": "node scripts/dev.mjs refresh",
+    "reset": "node scripts/dev.mjs reset",
+    "docs": "node scripts/dev.mjs docs",
+    "ingest": "node scripts/dev.mjs ingest",
+    "test": "node scripts/dev.mjs test",
+    "eval": "node scripts/dev.mjs eval",
+    "logs": "node scripts/dev.mjs logs",
+    "timings": "node scripts/dev.mjs timings",
+    "help": "node scripts/dev.mjs help"
+  }
+}

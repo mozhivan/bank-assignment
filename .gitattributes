@@ -1,5 +1,12 @@
-# Store text with LF so the Makefile and shell scripts work in WSL and Linux CI (plan R-5).
+# Store text with LF so the Makefile and scripts work in WSL, containers and Linux CI (plan R-5).
 * text=auto eol=lf
+
+# Named explicitly because a CRLF line ending breaks each of these outside Windows.
+Makefile text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.sh text eol=lf
 
 *.png binary
 *.jpg binary
