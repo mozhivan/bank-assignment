@@ -6,7 +6,7 @@
 
 **Blocked by:** 11 (T-022), 14 (T-031)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] The US-6 acceptance tests pass for both roles.
+- [x] The US-6 acceptance tests pass for both roles.

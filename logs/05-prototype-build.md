@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-044 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23): T-040 to T-045 done; end-of-run review next.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -648,3 +648,15 @@ Three warm runs of `POST /api/followup` on the dev stack took 3.8 s (MN-1), 3.6 
 **By:** Claude · **Refs:** T-044
 
 `POST /api/followup`, `GET /api/drafts`, `GET /api/drafts/{batch}`, `POST …/approve`, `POST …/reject` and `GET /api/outbox` work, with the MAF workflow pausing in Postgres for the RM. Ten acceptance tests cover FR-030 and FR-040 (pending Drafts, nothing in the CRM), AS-4.4 with FR-041, FR-042 and FR-045 (edits approved into the CRM and outbox, Drafts marked approved with the RM and time, edits recorded), refused edits, AS-4.5 and FR-043, AS-4.6 (a reload and a fresh backend), AS-4.8 (the Team Lead reads but gets 403), Portfolio and Contact checks, an injection in the notes, FR-042 (exactly once, and the reconciler finishing a half-done batch) and SC-006. 269 backend tests pass.
+
+### 2026-12-09 · CHOICE · Knowledge Base details: passage counts, a viewable flag and failures per run
+**By:** Claude · **Refs:** T-045, FR-090, AS-6.1 to AS-6.3, FR-083, [`api/kb.py`](../prototype/backend/app/api/kb.py)
+
+- `GET /kb/documents` gives each document's metadata and passage count (quarantined passages included, since they are stored). For an RM, a Restricted Document has only its ID, title and access level, with `viewable: false` and every other field empty; its passages stay refused through `/qa/passages`.
+- `GET /kb/ingestion-runs` gives the latest 20 runs, newest first, with the duration and counts, plus each failed document's path and reason from `ingestion_items` (FR-083), so the page can say why a document is missing. Runs hold counts only, so both roles see them.
+- Status and access level are returned as stored (`effective`, `restricted`); the UI capitalises them.
+
+### 2026-12-09 · MILESTONE · T-045 done: Knowledge Base API
+**By:** Claude · **Refs:** T-045
+
+Five acceptance tests cover AS-6.1 (all 12 documents with metadata matching their source content and passage counts matching the store), AS-6.2 (RD-10 by title only for an RM), AS-6.3 (two runs with their counts, for both roles), a failed document shown with its reason, and the need to sign in. `python scripts/dev.py test`: 274 backend and 2 frontend tests pass; the coverage matrix has a test for every spec ID run 4 delivers.

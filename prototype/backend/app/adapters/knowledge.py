@@ -8,13 +8,13 @@ import uuid
 from datetime import date, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.access.policy import AccessPolicy
 from app.adapters.base import Adapter, Record
 from app.config import Settings
 from app.db.engines import Databases
-from app.db.models.knowledge import Document, IngestionRun, Passage
+from app.db.models.knowledge import Document, IngestionItem, IngestionRun, Passage
 from app.guardrails.access import refuse
 from app.retrieval.hybrid import HybridRetriever, RetrievalResult
 from app.tracing.recorder import current_recorder
@@ -42,12 +42,14 @@ class DocumentRecord(Record):
     doc_id: str
     title: str
     access_level: str
+    viewable: bool = True
     type: str | None = None
     format: str | None = None
     version: str | None = None
     effective_date: date | None = None
     status: str | None = None
     owner_dept: str | None = None
+    passage_count: int | None = None
 
 
 class IngestionRunRecord(Record):
@@ -59,6 +61,7 @@ class IngestionRunRecord(Record):
     unchanged: int
     failed: int
     quarantined: int
+    failures: list[dict[str, str | None]] = []  # source path and reason of each failed document (FR-083)
 
 
 class KnowledgeAdapter(Adapter):
@@ -109,18 +112,33 @@ class KnowledgeAdapter(Adapter):
         )
 
     async def documents(self, principal: Principal) -> list[DocumentRecord]:
+        """Every document with its passage count; outside the allowed access levels, the ID,
+        title and access level only (AS-6.2)."""
         allowed = AccessPolicy.allowed_access_levels(principal)
+        counts = select(Passage.document_id, func.count().label("n")).group_by(Passage.document_id).subquery()
         async with self.session() as db:
-            rows = (await db.execute(select(Document).order_by(Document.doc_id, Document.version))).scalars()
+            rows = await db.execute(
+                select(Document, func.coalesce(counts.c.n, 0))
+                .outerjoin(counts, counts.c.document_id == Document.id)
+                .order_by(Document.doc_id, Document.version)
+            )
             return [
-                DocumentRecord.model_validate(d)
+                DocumentRecord.model_validate(d).model_copy(update={"passage_count": n})
                 if d.access_level in allowed
-                else DocumentRecord(doc_id=d.doc_id, title=d.title, access_level=d.access_level)
-                for d in rows
+                else DocumentRecord(doc_id=d.doc_id, title=d.title, access_level=d.access_level, viewable=False)
+                for d, n in rows
             ]
 
-    async def ingestion_runs(self) -> list[IngestionRunRecord]:
+    async def ingestion_runs(self, limit: int = 20) -> list[IngestionRunRecord]:
         """Newest first. Counts only, no content, so any signed-in user may see them (AS-6.3)."""
         async with self.session() as db:
-            rows = await db.execute(select(IngestionRun).order_by(IngestionRun.started_at.desc()))
-            return [IngestionRunRecord.model_validate(r) for r in rows.scalars()]
+            runs = list((await db.execute(select(IngestionRun).order_by(IngestionRun.started_at.desc()).limit(limit))).scalars())
+            failed = await db.execute(
+                select(IngestionItem.run_id, IngestionItem.source_path, IngestionItem.reason)
+                .where(IngestionItem.run_id.in_([r.id for r in runs]), IngestionItem.outcome == "failed")
+                .order_by(IngestionItem.source_path)
+            )
+        failures: dict[uuid.UUID, list[dict[str, str | None]]] = {}
+        for run_id, path, reason in failed:
+            failures.setdefault(run_id, []).append({"source_path": path, "reason": reason})
+        return [IngestionRunRecord.model_validate(r).model_copy(update={"failures": failures.get(r.id, [])}) for r in runs]

@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, customers, digest, docs, drafts, followup, health, outbox, qa, traces
+from app.api import auth, customers, digest, docs, drafts, followup, health, kb, outbox, qa, traces
 from app.config import Settings, get_settings
 from app.db.engines import Databases
 from app.errors import install_error_handlers
@@ -57,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(followup.router, prefix="/api")
     app.include_router(drafts.router, prefix="/api")
     app.include_router(outbox.router, prefix="/api")
+    app.include_router(kb.router, prefix="/api")
     setup_telemetry(app, settings, databases)
     return app
 
