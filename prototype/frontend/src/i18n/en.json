@@ -21,11 +21,31 @@
   },
   "user": {
     "menu": "User menu",
-    "notSignedIn": "Not signed in",
-    "signIn": "Sign in"
+    "signOut": "Sign out"
   },
   "page": {
-    "comingSoon": "This page is built in a later task.",
-    "login": "Sign in"
+    "comingSoon": "This page is built in a later task."
+  },
+  "auth": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "wrongCredentials": "The username or password is incorrect.",
+    "failed": "Sign-in failed. Try again.",
+    "expired": "Your session has ended. Sign in again.",
+    "signedOut": "You have signed out.",
+    "signInAs": "Sign in as",
+    "demoOnly": "Demo only",
+    "demoNote": "Signs in without a password. Switched off outside the demo.",
+    "roles": {
+      "rm": "Relationship Manager",
+      "team_lead": "Team Lead"
+    },
+    "loading": "Loading…"
+  },
+  "error": {
+    "generic": "Something went wrong. Try again."
   }
 }

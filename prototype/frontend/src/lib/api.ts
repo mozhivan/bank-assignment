@@ -12,6 +12,14 @@ export class ApiError extends Error {
   }
 }
 
+type SessionEnded = (code: string) => void;
+let onSessionEnded: SessionEnded | null = null;
+
+/** Called when any request outside /auth/ answers 401: the session expired or was never there. */
+export function setSessionEndedHandler(handler: SessionEnded | null): void {
+  onSessionEnded = handler;
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
@@ -21,7 +29,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const error = body?.error ?? {};
-    throw new ApiError(response.status, error.code ?? "error", error.message ?? response.statusText, error.trace_id ?? null);
+    const failure = new ApiError(response.status, error.code ?? "error", error.message ?? response.statusText, error.trace_id ?? null);
+    if (failure.status === 401 && !path.startsWith("/auth/")) onSessionEnded?.(failure.code);
+    throw failure;
   }
-  return (await response.json()) as T;
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+export function postJson<T>(path: string, body?: unknown): Promise<T> {
+  return api<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
 }

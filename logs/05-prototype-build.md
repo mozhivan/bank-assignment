@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -680,3 +680,18 @@ Checked and fine: every spec ID on the six tickets' Delivers lines has a test; n
 **By:** user · **Refs:** T-020, closes the OPEN entry "Sample the Reference Document content for plausibility"
 
 The user read the suggested sample: overdraft policy v1 against v2 (`RD-01.yaml`, `RD-02.yaml`), the pricing grid and the restricted pricing exceptions (`RD-09.yaml`, `RD-10.yaml`), the FAQ with its planted line (`RD-12.yaml`), and the scripted answers in `app/llm/scripts/qa/`. Verdict: looks fine, no edits. Ticket 09's last checkbox is ticked. The only OPEN entry left is the Arabic question labels (T-042).
+
+### 2026-12-09 · CHOICE · Frontend tests stub `fetch` per test and render the whole app in memory
+**By:** Claude · **Refs:** T-050, FR-131, plan §11
+
+Plan §11 names Vitest and React Testing Library but not the seam. Each test lists the API routes it needs in `src/test/api.ts` (`"POST /auth/login"` → a reply), and a request to an unlisted route fails the test. `src/test/render.tsx` mounts the real route list (`routes` in `app/router.tsx`) in a memory router with a fresh query cache, as `main.tsx` does. That catches what a page does with the API's answers: redirects, messages, which request it makes. It misses drift between the stubbed shapes and the real API; the backend acceptance tests pin those shapes, and each page ticket checks them once against the running stack.
+
+### 2026-12-09 · CHOICE · Any 401 outside /auth/ ends the session in the browser
+**By:** Claude · **Refs:** T-050, FR-007, AS-1.1
+
+`api()` calls one registered handler when a request other than `/auth/*` answers 401. `RequireAuth` registers it: it clears the query cache and returns to `/login`, remembering the page to come back to. A `session_expired` code adds "Your session has ended. Sign in again."; `unauthenticated` (never signed in) shows no message. The sign-in page shows its own translated text, never the server's message, so the Arabic page stays Arabic and the wrong-password message is the same whichever part was wrong (AS-1.1b).
+
+### 2026-12-09 · MILESTONE · T-050 done: sign-in page and session handling
+**By:** Claude · **Refs:** T-050, US-1, AS-1.1 to AS-1.1d, AS-1.5
+
+Every page but `/login` sits behind `RequireAuth`. The sign-in page has the password form and, when `/auth/config` says quick sign-in is on, the "Sign in as" panel labelled Demo only, listing each identity with their role. The user menu shows who is signed in and signs out. Seven component tests cover AS-1.1, AS-1.1a to AS-1.1d, AS-1.5 and expiry (FR-007). The production image builds and serves the page; the real `/auth/config` and wrong-password answers match the stubs. The sign-in strings' Arabic joins the native-speaker review already OPEN for the question labels.

@@ -1,7 +1,8 @@
-import { CircleUser } from "lucide-react";
+import { CircleUser, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 
+import type { SignInState } from "@/app/RequireAuth";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,22 +12,37 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useCurrentUser, useSignOut } from "@/lib/auth";
 
-/** Placeholder until sign-in exists (T-050): shows who is signed in and offers sign-out. */
+/** Who is signed in, and sign-out (AS-1.5). */
 export function UserMenu() {
   const { t } = useTranslation();
+  const { user } = useCurrentUser();
+  const signOut = useSignOut();
+  const navigate = useNavigate();
+
+  const leave = () =>
+    signOut.mutate(undefined, {
+      onSettled: () => void navigate("/login", { replace: true, state: { reason: "signed_out" } satisfies SignInState }),
+    });
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("user.menu")}>
+        <Button variant="ghost" size="sm" aria-label={t("user.menu")}>
           <CircleUser aria-hidden="true" />
+          <span className="hidden sm:inline">{user.display_name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>{t("user.notSignedIn")}</DropdownMenuLabel>
+        <DropdownMenuLabel className="flex flex-col">
+          <span>{user.display_name}</span>
+          <span className="text-xs font-normal text-muted-foreground">{t(`auth.roles.${user.role}`)}</span>
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link to="/login">{t("user.signIn")}</Link>
+        <DropdownMenuItem onSelect={leave}>
+          <LogOut aria-hidden="true" />
+          {t("user.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

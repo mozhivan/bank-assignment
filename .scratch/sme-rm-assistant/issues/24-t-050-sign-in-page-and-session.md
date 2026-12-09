@@ -6,7 +6,7 @@
 
 **Blocked by:** 05 (T-006), 13 (T-030)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] Both sign-in paths work, a wrong password shows the generic message, and the panel disappears when the switch is off.
+- [x] Both sign-in paths work, a wrong password shows the generic message, and the panel disappears when the switch is off. (`src/__tests__/sign-in.test.tsx`)
