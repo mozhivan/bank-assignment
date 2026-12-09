@@ -6,6 +6,8 @@ through the HTTP API, with the mock model.
 - `app`, `client`: a fresh app and an httpx client over ASGI, with no network involved.
 - `seeded`: the data set for `SEED_DAY` loaded into the test databases (users, `crm`,
   `core_banking`); built once per session, loaded per test.
+- `spans`: an in-memory exporter on the app's tracer provider, emptied per test: what the
+  telemetry dashboard would receive over OTLP (FR-062, NFR-006).
 - `sign_in`: `await sign_in("rm_a")` returns a client signed in as that identity
   (keys in `seed/identities.py`); `client_as_rm_a`, `client_as_rm_b` and
   `client_as_team_lead` are the same, ready-made. They seed first and use the sign-in API
@@ -26,6 +28,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable  # noqa: E402
 import httpx  # noqa: E402
 import pytest  # noqa: E402
 from fastapi import FastAPI  # noqa: E402
+from opentelemetry import trace  # noqa: E402
+from opentelemetry.sdk.trace import TracerProvider  # noqa: E402
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor  # noqa: E402
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
@@ -89,6 +95,22 @@ def _client(app: FastAPI) -> httpx.AsyncClient:
 async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     async with _client(app) as c:
         yield c
+
+
+_SPANS = InMemorySpanExporter()
+
+
+@pytest.fixture
+def spans(app: FastAPI) -> InMemorySpanExporter:
+    """The app has installed the process-wide tracer provider by now; the exporter is attached to
+    it once per process."""
+    provider = trace.get_tracer_provider()
+    assert isinstance(provider, TracerProvider)
+    if not getattr(provider, "_test_spans_attached", False):
+        provider.add_span_processor(SimpleSpanProcessor(_SPANS))
+        provider._test_spans_attached = True
+    _SPANS.clear()
+    return _SPANS
 
 
 @pytest.fixture(scope="session")

@@ -8,10 +8,6 @@ import json
 
 import pytest
 from agent_framework import tool
-from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from app.agents.runner import build_agent, run_structured
 from app.guardrails.pipeline import GuardrailPipeline
@@ -22,23 +18,9 @@ from app.schemas.llm import DigestNarrative
 from app.tracing.recorder import recording
 from seed.identities import RM_A
 from seed.ids import uuid_for
-from tests.db import fetch
+from tests.db import saved_steps
 
 USER = uuid_for("user", RM_A.username)  # traces belong to a seeded user
-_EXPORTER = InMemorySpanExporter()
-
-
-@pytest.fixture
-def spans(app) -> InMemorySpanExporter:
-    provider = trace.get_tracer_provider()
-    assert isinstance(provider, TracerProvider)
-    if not getattr(provider, "_mock_test_exporter", None):
-        provider.add_span_processor(SimpleSpanProcessor(_EXPORTER))
-        provider._mock_test_exporter = _EXPORTER
-    _EXPORTER.clear()
-    return _EXPORTER
-
-
 @tool(name="overdraft_position", description="The Customer's overdraft limit and drawn amount.")
 def overdraft_position(customer_code: str) -> str:
     return json.dumps({"customer_code": customer_code, "limit_aed": 750000, "utilised_aed": 780000})
@@ -54,11 +36,6 @@ def narrative_script(request: MockRequest) -> MockReply:
         "reason": f"Overdraft at {utilisation}% of its AED {facts['limit_aed']:,} limit.",
         "talking_points": ["Agree a plan to bring the overdraft back within its limit"],
     }))
-
-
-async def saved_steps(settings, trace_id: str) -> list[dict]:
-    [row] = await fetch(settings, "assistant", "SELECT steps FROM traces WHERE trace_id = :t", t=trace_id)
-    return row["steps"]
 
 
 async def test_FR_120_FR_121_FR_122_FR_123_an_agent_on_the_mock_streams_calls_a_tool_and_returns_valid_output(

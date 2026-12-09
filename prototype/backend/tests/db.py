@@ -1,5 +1,6 @@
 """Reading and nudging the test databases directly, for what the API doesn't expose: the audit
-log (FR-061), and session times that a test moves back to check idle expiry (FR-007)."""
+log (FR-061), saved trace steps, and session times that a test moves back to check idle expiry
+(FR-007)."""
 
 from __future__ import annotations
 
@@ -25,3 +26,9 @@ async def audit_events(settings: Settings, action: str | None = None) -> list[di
     """The audit log in insertion order, optionally only one action."""
     where = "WHERE action = :action" if action else ""
     return await fetch(settings, "assistant", f"SELECT * FROM audit_events {where} ORDER BY at, id", action=action)
+
+
+async def saved_steps(settings: Settings, trace_id: str) -> list[dict[str, Any]]:
+    """The steps of a saved reasoning trace, as stored."""
+    [row] = await fetch(settings, "assistant", "SELECT steps FROM traces WHERE trace_id = :t", t=trace_id)
+    return row["steps"]
