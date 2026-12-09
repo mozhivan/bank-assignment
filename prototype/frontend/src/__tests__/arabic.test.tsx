@@ -84,7 +84,7 @@ describe("Arabic interface", () => {
     expectTranslated();
   });
 
-  it("AS-7.1, AS-7.2: Q&A is in Arabic; the answer and its passage stay English, left to right", async () => {
+  it("AS-7.1, AS-7.2: Q&A is in Arabic; the answer and its passage stay English, left to right (FR-111)", async () => {
     await inArabic("/qa", backend(AISHA));
 
     const pq01Ar = catalogue.topics[0].questions[0].label_ar;
@@ -120,7 +120,7 @@ describe("Arabic interface", () => {
     expectTranslated();
   });
 
-  it("AS-7.1: the Knowledge Base is in Arabic, document titles left to right", async () => {
+  it("AS-7.1: the Knowledge Base is in Arabic; Reference Document titles stay English, left to right (FR-111)", async () => {
     await inArabic("/knowledge", backend(AISHA));
 
     await screen.findByRole("table", { name: "المستندات المرجعية" });
