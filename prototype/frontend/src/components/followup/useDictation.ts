@@ -26,8 +26,10 @@ export function useDictation(onText: (text: string) => void) {
   const [error, setError] = useState<string | null>(null);
   const recognition = useRef<Recognition | null>(null);
   const latest = useRef(onText);
-  latest.current = onText;
 
+  useEffect(() => {
+    latest.current = onText;
+  });
   useEffect(() => () => recognition.current?.stop(), []);
 
   const start = () => {

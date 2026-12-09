@@ -30,7 +30,14 @@ export function TraceDrawer({ traceId, onClose, customerId }: Props) {
   const hidden = steps.length - focused.length;
 
   return (
-    <Dialog.Root open={traceId !== null} onOpenChange={(open) => !open && (setShowAll(false), onClose())}>
+    <Dialog.Root
+      open={traceId !== null}
+      onOpenChange={(open) => {
+        if (open) return;
+        setShowAll(false);
+        onClose();
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/30" />
         <Dialog.Content
