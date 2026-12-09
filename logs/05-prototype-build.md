@@ -820,3 +820,19 @@ Plan §7: "FastAPI serves its OpenAPI schema at `/api/docs`, which the frontend'
 - Plan §7's generated API client isn't done: logged OPEN above, for the user to decide.
 
 Checked and fine: every page uses the plan §8 components by name; layout uses logical classes only; no page writes anything except through Approve; the synthetic-data badge is on every screen. `python scripts/dev.py test` before the review: 275 backend and 63 frontend tests; after the fixes, 63 frontend tests pass and the typecheck is clean.
+
+### 2026-12-09 · DECISION · Restricted Documents are not listed on the Knowledge Base page, for any role
+**By:** user · **Refs:** ticket 40, AS-6.1, AS-6.2, FR-004, AS-3.7
+
+The user asked that Restricted Documents not be visible in the UI, and chose to hide them from everyone, the Team Lead included, over hiding them from RMs only. Spec AS-6.1 and AS-6.2 are amended (`876ea81`). Retrieval is unchanged: the Team Lead's PQ-09 answer still cites RD-10, and RM traces still count restricted passages excluded. The user also chose to have change requests committed straight to `main` rather than on a branch with a PR.
+
+### 2026-12-09 · CHOICE · The page filters Restricted Documents; the API keeps listing them
+**By:** Claude · **Refs:** ticket 40, AS-6.2, plan §7
+
+AS-6.2 now describes what the page shows, so the filter is in the page. `/api/kb/documents` keeps its answer (an RM gets RD-10 by title only, the Team Lead in full), which the backend test pinning it, renamed after FR-004, still checks. Moving the filter to the API would make the Team Lead's view of RD-10 unreachable anywhere; the page change keeps that open if the user wants it later. The page lost its not-viewable cells and Restricted badge, and the two strings for them.
+
+### 2026-12-09 · MILESTONE · Ticket 40 done: Restricted Documents hidden from the Knowledge Base page
+**By:** Claude · **Refs:** ticket 40, AS-6.1, AS-6.2
+
+Both roles' Knowledge Base pages list every document except RD-10, with no sign of it. 63 frontend tests and the backend Knowledge Base and Q&A acceptance tests pass.
+

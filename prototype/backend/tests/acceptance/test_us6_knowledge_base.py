@@ -50,7 +50,7 @@ async def test_AS_6_1_FR_090_every_document_is_listed_with_its_metadata_and_pass
     assert listed["RD-01"]["status"] == "superseded" and listed["RD-02"]["status"] == "effective"
 
 
-async def test_AS_6_2_FR_004_an_rm_sees_a_restricted_document_by_title_only(client_as_rm_a, ingested):
+async def test_FR_004_the_api_gives_an_rm_a_restricted_document_by_title_only(client_as_rm_a, ingested):
     listed = {d["doc_id"]: d for d in (await client_as_rm_a.get("/api/kb/documents")).json()["documents"]}
     restricted = [d for d in source_documents().values() if d["access_level"] == "Restricted"]
     assert [d["doc_id"] for d in restricted] == ["RD-10"]

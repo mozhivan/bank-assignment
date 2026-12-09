@@ -277,9 +277,7 @@
       "effective": "Effective",
       "superseded": "Superseded"
     },
-    "restricted": "Restricted",
     "standard": "Standard",
-    "notViewable": "Not viewable for your role",
     "runs": "Ingestion runs",
     "noRuns": "No ingestion has run yet.",
     "started": "Started",

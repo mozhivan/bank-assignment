@@ -6,7 +6,7 @@
 
 **Blocked by:** 29 (T-055)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -16,5 +16,5 @@
 
 ## Acceptance criteria
 
-- [ ] Neither role sees RD-10, or any trace of it, on the Knowledge Base page; every other document still shows.
-- [ ] The Team Lead's PQ-09 answer still cites RD-10.
+- [x] Neither role sees RD-10, or any trace of it, on the Knowledge Base page; every other document still shows. (`src/__tests__/knowledge-base.test.tsx`, AS-6.1 and AS-6.2 for both roles)
+- [x] The Team Lead's PQ-09 answer still cites RD-10. (backend unchanged; `tests/acceptance/test_us3_qa.py` AS-3.7 passes)

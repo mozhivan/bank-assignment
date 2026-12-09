@@ -1,4 +1,3 @@
-import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useDocuments, useIngestionRuns } from "@/lib/kb";
@@ -8,12 +7,15 @@ import { cn } from "@/lib/utils";
 const th = "px-3 py-2 text-start font-medium text-muted-foreground";
 const td = "px-3 py-2";
 
-/** Reference Documents and ingestion history (US-6). Document titles, types and sections are
- *  the documents' own English (FR-111); labels around them follow the interface language. */
+/** Reference Documents and ingestion history (US-6). Restricted Documents are not listed, for any
+ *  role (AS-6.2); whether Q&A may cite them is the backend's rule (FR-004). Document titles, types
+ *  and sections are the documents' own English (FR-111); labels around them follow the interface
+ *  language. */
 export function KnowledgeBasePage() {
   const { t } = useTranslation();
   const documents = useDocuments();
   const runs = useIngestionRuns();
+  const listed = documents.data?.documents.filter((d) => d.access_level !== "restricted");
 
   return (
     <section className="space-y-8">
@@ -24,7 +26,7 @@ export function KnowledgeBasePage() {
         </div>
         {documents.isPending && <p role="status" className="text-muted-foreground">{t("auth.loading")}</p>}
         {documents.isError && <p role="alert" className="text-destructive">{t("error.generic")}</p>}
-        {documents.data && (
+        {listed && (
           <div className="overflow-x-auto rounded-lg border bg-background">
             <table className="w-full text-sm">
               <caption className="sr-only">{t("kb.documents")}</caption>
@@ -42,31 +44,16 @@ export function KnowledgeBasePage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {documents.data.documents.map((d) => (
-                  <tr key={`${d.doc_id}-${d.version ?? "restricted"}`} className={cn(d.status === "superseded" && "text-muted-foreground")}>
+                {listed.map((d) => (
+                  <tr key={`${d.doc_id}-${d.version}`} className={cn(d.status === "superseded" && "text-muted-foreground")}>
                     <td className={cn(td, "whitespace-nowrap")} dir="ltr">{d.doc_id}</td>
                     <td className={td} dir="ltr" lang="en">{d.title}</td>
-                    {d.viewable ? (
-                      <>
-                        <td className={td} dir="ltr" lang="en">{d.type}</td>
-                        <td className={td} dir="ltr">{d.format?.toUpperCase()}</td>
-                        <td className={td} dir="ltr">v{d.version}</td>
-                        <td className={cn(td, "whitespace-nowrap")}>{d.effective_date ? formatDate(d.effective_date) : ""}</td>
-                        <td className={td}>{d.status ? t(`kb.statuses.${d.status}`) : ""}</td>
-                      </>
-                    ) : (
-                      <td className={cn(td, "text-muted-foreground italic")} colSpan={5}>{t("kb.notViewable")}</td>
-                    )}
-                    <td className={td}>
-                      {d.access_level === "restricted" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900">
-                          <Lock className="size-3" aria-hidden="true" />
-                          {t("kb.restricted")}
-                        </span>
-                      ) : (
-                        t("kb.standard")
-                      )}
-                    </td>
+                    <td className={td} dir="ltr" lang="en">{d.type}</td>
+                    <td className={td} dir="ltr">{d.format?.toUpperCase()}</td>
+                    <td className={td} dir="ltr">v{d.version}</td>
+                    <td className={cn(td, "whitespace-nowrap")}>{d.effective_date ? formatDate(d.effective_date) : ""}</td>
+                    <td className={td}>{d.status ? t(`kb.statuses.${d.status}`) : ""}</td>
+                    <td className={td}>{t("kb.standard")}</td>
                     <td className={cn(td, "text-end")}>{d.passage_count ?? ""}</td>
                   </tr>
                 ))}

@@ -21,28 +21,30 @@ const passages = (docId: string) => String(kb.rm.documents.find((d) => d.doc_id 
 const cells = (r: HTMLElement) => within(r).getAllByRole("cell").map((c) => c.textContent);
 
 describe("Knowledge Base page", () => {
-  it("AS-6.1: each Reference Document shows title, type, format, version, effective date, status, access level and passage count", async () => {
+  it("AS-6.1: each Reference Document that is not Restricted shows title, type, format, version, effective date, status, access level and passage count", async () => {
     open(RM, kb.rm);
 
     await screen.findByRole("table", { name: "Reference Documents" });
-    expect(within(screen.getByRole("table", { name: "Reference Documents" })).getAllByRole("row")).toHaveLength(kb.rm.documents.length + 1);
+    expect(within(screen.getByRole("table", { name: "Reference Documents" })).getAllByRole("row")).toHaveLength(kb.rm.documents.length);
     expect(cells(row("RD-02"))).toEqual(["RD-02", "SME Overdraft Policy", "Policy", "PDF", "v2.0", "1 June 2026", "Effective", "Standard", passages("RD-02")]);
     expect(cells(row("RD-01"))).toEqual(["RD-01", "SME Overdraft Policy", "Policy", "PDF", "v1.0", "1 March 2024", "Superseded", "Standard", passages("RD-01")]);
   });
 
-  it("AS-6.2: an RM sees a Restricted Document by title only, marked Restricted", async () => {
-    open(RM, kb.rm);
+  it.each([
+    ["an RM", RM, kb.rm],
+    ["the Team Lead", LEAD, kb.lead],
+  ])("AS-6.2: %s sees no Restricted Document in the Knowledge Base", async (_, user, documents) => {
+    open(user, documents);
 
-    await screen.findByRole("table", { name: "Reference Documents" });
-    expect(cells(row("RD-10"))).toEqual(["RD-10", "SME Pricing Exceptions Guideline", "Not viewable for your role", "Restricted", ""]);
-  });
-
-  it("AS-6.2: the Team Lead sees the Restricted Document's details", async () => {
-    open(LEAD, kb.lead);
-
-    await screen.findByRole("table", { name: "Reference Documents" });
-    const rd10 = kb.lead.documents.find((d) => d.doc_id === "RD-10")!;
-    expect(cells(row("RD-10"))).toEqual(["RD-10", rd10.title, rd10.type, "MD", `v${rd10.version}`, "1 April 2026", "Effective", "Restricted", String(rd10.passage_count)]);
+    const table = await screen.findByRole("table", { name: "Reference Documents" });
+    expect(documents.documents.some((d) => d.doc_id === "RD-10")).toBe(true);
+    expect(table).not.toHaveTextContent("RD-10");
+    expect(screen.queryByText("SME Pricing Exceptions Guideline")).not.toBeInTheDocument();
+    expect(screen.queryByText("Restricted")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not viewable for your role")).not.toBeInTheDocument();
+    for (const d of documents.documents.filter((d) => d.access_level !== "restricted")) {
+      expect(table).toHaveTextContent(d.doc_id);
+    }
   });
 
   it("AS-6.3: the latest ingestion runs show start, duration, counts, quarantined passages and failures", async () => {
