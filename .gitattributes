@@ -1,0 +1,9 @@
+# Store text with LF so the Makefile and shell scripts work in WSL and Linux CI (plan R-5).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.svg text
+*.pdf binary
+*.docx binary
+*.onnx binary
