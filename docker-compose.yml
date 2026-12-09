@@ -166,9 +166,11 @@ services:
       - ./Makefile:/repo/Makefile:ro
       - ./package.json:/repo/package.json:ro
       - ./scripts:/repo/scripts:ro
-      # For the requirement coverage test (FR-130, SC-005) and the CI workflow's (FR-142).
+      # For the tests of requirement coverage (FR-130, SC-005), CI (FR-142) and the README (SC-001).
       - ./specs:/repo/specs:ro
       - ./.github:/repo/.github:ro
+      - ./README.md:/repo/README.md:ro
+      - ./.env.example:/repo/.env.example:ro
       - ./prototype/frontend/src:/repo/prototype/frontend/src:ro
     depends_on:
       postgres:

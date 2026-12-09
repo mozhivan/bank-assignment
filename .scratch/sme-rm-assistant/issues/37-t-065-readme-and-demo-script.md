@@ -6,7 +6,7 @@
 
 **Blocked by:** 34 (T-062)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] Following the README from a fresh copy gets to a working demo.
+- [x] Following the README from a fresh copy gets to a working demo. (`make timings --cold` ran the README's `up` on fresh volumes with every image rebuilt without the build cache: healthy in 82 s, seeded and ingested by bootstrap. The demo script's steps were checked against the running app's data and code; `tests/unit/test_readme.py` keeps the commands, URLs, password and users in step. A literal fresh clone with the network off is T-066.)

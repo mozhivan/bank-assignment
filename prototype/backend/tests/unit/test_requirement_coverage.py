@@ -18,9 +18,7 @@ BACKEND_TESTS = Path(__file__).resolve().parents[1]
 
 # Requirements that a later ticket of the current run delivers, with that ticket. Each entry must
 # still be missing: the ticket that covers it removes it here, so the list empties as the run ends.
-AWAITING: dict[str, str] = {
-    "SC-001": "T-065 README and demo script",
-}
+AWAITING: dict[str, str] = {}  # run 6 ended with none
 
 
 @pytest.fixture(scope="module")

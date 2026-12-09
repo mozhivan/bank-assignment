@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-063 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-063 and T-065 done; T-064 waiting on its first CI run.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -945,4 +945,18 @@ As planned, nothing is tuned (plan §12). The levers, if wanted: lower the two m
 **By:** Claude · **Refs:** T-063, NFR-003, NFR-004
 
 `make timings` (and `--cold`, `--calls N`) prints each measure against its target. Both start-up times and the Digest are well inside their targets; the two misses are logged above. NFR-003 and NFR-004 are now covered in the matrix.
+
+### 2026-12-09 · CHOICE · The README is checked against the code, and the demo script against the seeded data
+**By:** Claude · **Refs:** T-065, SC-001, NFR-007
+
+The README now has the prerequisites, the one-command start in its three forms, the URLs, the three seeded people with the demo password and the quick sign-in switch, every command, a 10-minute demo script (US-1 to US-7 in order), the checks, the offline check steps, and plan §14's production differences. The demo script names what the seeded data shows on 2026-12-09: Al Noor Building Materials Trading first in Aisha's Digest, and Gulf Pearl Foodstuff Trading for the MN-1 sample.
+
+Two claims in the first draft were wrong and were corrected before commit: uploads take `.txt` and `.vtt`, not `.docx`, and the approver is shown on the Draft review page, not in the Outbox.
+
+`tests/unit/test_readme.py` (SC-001) fails if the README drops a wrapper command, a URL, the default password or a seeded person, so it can't drift from `dev.py`, `.env.example` and the seed. The test container mounts `README.md` and `.env.example` read-only for it. With SC-001 named, the coverage test's AWAITING list is empty: every requirement is covered by a test or listed as manual.
+
+### 2026-12-09 · MILESTONE · T-065 done: README and demo script
+**By:** Claude · **Refs:** T-065, SC-001, NFR-007
+
+From a fresh copy, the README's `up` reached a healthy app in 82 s, on fresh volumes with images rebuilt without the build cache. A literal fresh clone, with and without the network, is the user's check in T-066.
 
