@@ -675,3 +675,8 @@ Five acceptance tests cover AS-6.1 (all 12 documents with metadata matching thei
 - Plan §7's API table gained the two routes it didn't list, `GET /followup/samples` and `GET /drafts/{batch}`.
 
 Checked and fine: every spec ID on the six tickets' Delivers lines has a test; no agent tool can write (the only tool is the read-only search); the CRM role is insert-only on the three tables the commit writes; user-facing text uses the glossary's terms. 275 backend tests pass.
+
+### 2026-12-09 · MILESTONE · The Reference Document content review is done: looks fine
+**By:** user · **Refs:** T-020, closes the OPEN entry "Sample the Reference Document content for plausibility"
+
+The user read the suggested sample: overdraft policy v1 against v2 (`RD-01.yaml`, `RD-02.yaml`), the pricing grid and the restricted pricing exceptions (`RD-09.yaml`, `RD-10.yaml`), the FAQ with its planted line (`RD-12.yaml`), and the scripted answers in `app/llm/scripts/qa/`. Verdict: looks fine, no edits. Ticket 09's last checkbox is ticked. The only OPEN entry left is the Arabic question labels (T-042).
