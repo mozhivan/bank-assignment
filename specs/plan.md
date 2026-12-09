@@ -421,7 +421,7 @@ All routes are under `/api`. JSON unless marked SSE. Every route except `auth/*`
 | POST | `/drafts/{batch}/approve` | Approve with edits | FR-042 |
 | POST | `/drafts/{batch}/reject` | Reject | FR-043 |
 | GET | `/outbox` | Approved emails | FR-045 |
-| GET | `/kb/documents` | Documents (restricted ones show title only for an RM) | US-6 |
+| GET | `/kb/documents` | Documents (restricted ones show title only for an RM; the page lists none of them, AS-6.2) | US-6 |
 | GET | `/kb/ingestion-runs` | Run history | AS-6.3 |
 | GET | `/traces/{trace_id}` | Reasoning trace | US-5 |
 | GET | `/health` | Liveness and database checks | ops |
@@ -441,7 +441,7 @@ Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its O
 - **Shell:** CBD logo, navigation, a persistent "Prototype: synthetic data" badge (NFR-007), the language switch, the user menu with sign-out, and a link to the telemetry dashboard.
 - **Feature components:**
   - `DigestEntryCard`: Alert chips with severity colours, figures, reason, talking points, and a trace button
-  - `QuestionPicker` and `AnswerStream`: SSE client, citation chips, and `CitationPopover` showing document, section, version and effective date
+  - `QaChat` and `AnswerStream`: a chat whose quick replies offer the topics, then the chosen topic's questions, then follow-ups; each answer is an assistant message streamed over SSE, with citation chips and `CitationPopover` showing document, section, version and effective date
   - `NotesInput`: tabs for Paste, Upload and Dictate. Dictate uses `window.SpeechRecognition` / `webkitSpeechRecognition` and is hidden when the browser doesn't support it (NFR-008).
   - `DraftEditor`: editable Call Report, Tasks and email, with Approve and Reject, read-only for a Team Lead
   - `TraceDrawer`: steps from §5.9, with model steps marked "MOCK"

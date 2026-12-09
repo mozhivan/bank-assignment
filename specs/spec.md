@@ -104,7 +104,7 @@ Priorities: **P1** is needed for the demo; **P2** strengthens it. Each story can
 
 **Independent test:** run each predefined question as each role. Check the citations, the refusal, the injection block, the version filter and the role filter.
 
-- **AS-3.1** Given I am on the Q&A page, when it loads, then I see the predefined questions (§8) grouped by topic, and there is no free-text input.
+- **AS-3.1** Given I am on the Q&A page, when it loads, then the assistant opens a chat by offering the topics of the predefined questions (§8). When I choose a topic, it offers that topic's questions, and choosing one asks it. Choices are made from the offered options only: there is no free-text input.
 - **AS-3.2** Given I click a predefined question, when the answer appears, then it streams in, every factual sentence carries a citation marker, and each citation opens the cited passage with its Reference Document title, section, version and effective date.
 - **AS-3.3** Given an answer, when it finishes, then 1–3 follow-up questions linked to it are offered.
 - **AS-3.4** Given the question about lending to cryptocurrency exchanges (PQ-12), when it is asked, then the assistant answers "not found in CBD policy" with no invented content, and the trace shows retrieval scores below the threshold.
@@ -143,8 +143,8 @@ Priorities: **P1** is needed for the demo; **P2** strengthens it. Each story can
 
 **Independent test:** after generation and ingestion, the Knowledge Base page matches the generated document set and the latest ingestion run.
 
-- **AS-6.1** Given documents have been ingested, when I open Knowledge Base, then I see each Reference Document with title, type, format, version, effective date, status (Effective or Superseded), access level (Standard or Restricted) and passage count.
-- **AS-6.2** Given I am an RM, when I open Knowledge Base, then Restricted Documents are listed by title only, marked "Restricted", and their content is not viewable.
+- **AS-6.1** Given documents have been ingested, when I open Knowledge Base, then I see each Reference Document that is not Restricted, with title, type, format, version, effective date, status (Effective or Superseded), access level and passage count.
+- **AS-6.2** Given any role, when I open Knowledge Base, then Restricted Documents are not listed. Whether their passages can be retrieved for an answer is unchanged (FR-004, AS-3.7).
 - **AS-6.3** Given ingestion has run, when I open Knowledge Base, then I see the latest ingestion runs: when each started, its duration, documents added, changed, unchanged and failed, and passages quarantined.
 
 ### US-7 Use the interface in Arabic (P2)
@@ -194,7 +194,7 @@ Priorities: **P1** is needed for the demo; **P2** strengthens it. Each story can
 
 ### 5.3 Policy & Product Q&A
 
-- **FR-020** The Q&A page offers the predefined question catalogue (§8), grouped by topic.
+- **FR-020** The Q&A page is a chat. It offers the predefined question catalogue (§8) one step at a time: first the topics, then the chosen topic's questions, then, after each answer, its follow-up questions and a way back to the topics.
 - **FR-021** There is no free-text question input.
 - **FR-022** For every question asked, the following run for real:
   1. input guardrails
