@@ -9,8 +9,8 @@ A short, readable record of how this project was built: the decisions taken, the
 | 00 | Project setup | [00-project-setup.md](./00-project-setup.md) | Done |
 | 01 | Discovery & design review | [01-discovery-and-design.md](./01-discovery-and-design.md) | Done |
 | 02 | Specification | [02-specification.md](./02-specification.md) | Done |
-| 03 | Planning (`plan.md`, `tasks.md`) | [03-planning.md](./03-planning.md) | In progress |
-| 04 | Presentation | `04-presentation.md` | Not started |
+| 03 | Planning (`plan.md`, `tasks.md`) | [03-planning.md](./03-planning.md) | Done |
+| 04 | Presentation | [04-presentation.md](./04-presentation.md) | Done |
 | 05 | Prototype build | `05-prototype-build.md` | Not started |
 | 06 | Verification & demo prep | `06-verification-and-demo-prep.md` | Not started |
 

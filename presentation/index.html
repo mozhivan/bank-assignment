@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Assistant for SME Relationship Managers · CBD proposal</title>
+
+<!-- Tailwind (Play CDN), Chart.js, highlight.js. Mermaid is imported as an ES module further down. -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: { DEFAULT: '#006E7D', dark: '#034142', blue: '#0478AA', lime: '#C0DF16', mist: '#F2F3F3', navy: '#101828', ink: '#353535' },
+          uc: { qa: '#00899B', digest: '#E0782A', follow: '#6A4CE2' }
+        },
+        fontFamily: { sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+
+<style type="text/tailwindcss">
+  @layer components {
+    .card { @apply bg-white rounded-xl border border-slate-200 p-5 shadow-sm; }
+    .card-tight { @apply bg-white rounded-xl border border-slate-200 p-4 shadow-sm; }
+    .h2 { @apply text-xl font-semibold text-slate-900; }
+    .h3 { @apply text-base font-semibold text-slate-900 mb-2; }
+    .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-brand; }
+    .muted { @apply text-slate-600; }
+    .lead { @apply text-slate-700 text-[15px] leading-relaxed; }
+    .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+    .chip-brand { @apply chip bg-brand/10 text-brand-dark; }
+    .chip-draft { @apply chip bg-amber-100 text-amber-900; }
+    .chip-synth { @apply chip bg-slate-200 text-slate-700; }
+    .chip-high { @apply chip bg-red-100 text-red-800; }
+    .chip-med { @apply chip bg-amber-100 text-amber-900; }
+    .chip-low { @apply chip bg-slate-100 text-slate-700; }
+    .bullets { @apply space-y-1.5 text-[14px] text-slate-700; }
+    .bullets li { @apply pl-4 relative; }
+    .bullets li::before { content: ''; @apply absolute left-0 top-[0.55em] h-1.5 w-1.5 rounded-full bg-brand; }
+    .tbl { @apply w-full text-left text-[13.5px] border-collapse; }
+    .tbl th { @apply bg-slate-50 text-slate-700 font-semibold px-3 py-2 border-b border-slate-200 align-bottom; }
+    .tbl td { @apply px-3 py-2 border-b border-slate-100 align-top text-slate-700; }
+    .tbl tr:last-child td { @apply border-b-0; }
+    .more { @apply mt-4 rounded-lg border border-slate-200 bg-slate-50; }
+    .more > summary { @apply cursor-pointer select-none px-4 py-2 text-sm font-medium text-brand-dark; }
+    .more > div { @apply px-4 pb-4 pt-1 text-[14px] text-slate-700; }
+    .src { @apply text-[11.5px] text-slate-500; }
+    .src a { @apply underline decoration-slate-300 hover:text-brand; }
+    .link { @apply text-brand underline decoration-brand/30 hover:decoration-brand; }
+    .uc-qa { @apply border-l-4 border-l-uc-qa; }
+    .uc-digest { @apply border-l-4 border-l-uc-digest; }
+    .uc-follow { @apply border-l-4 border-l-uc-follow; }
+    .navbtn { @apply inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:border-brand hover:text-brand disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:text-slate-700; }
+    .stat { @apply card-tight; }
+    .stat .v { @apply text-2xl font-semibold text-slate-900 tabular-nums; }
+    .stat .l { @apply text-xs text-slate-600 mt-1; }
+    .code { @apply rounded-lg text-[12.5px] leading-relaxed overflow-x-auto; }
+    .mmd { @apply flex justify-center overflow-x-auto; }
+    .mmd svg { max-width: 100%; height: auto; }
+  }
+</style>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-feature-settings: "cv11", "ss01"; }
+  .mmd > script { display: none; }
+  .tab-active { background: #006E7D; color: #fff; border-color: #006E7D; }
+  .side-active { background: rgba(0,110,125,.09); color: #034142; font-weight: 600; }
+  .side-tab-active { color: #006E7D; font-weight: 600; }
+  .side-tab-active::before { background: #006E7D !important; }
+  pre code.hljs { padding: 1rem 1.1rem; border-radius: .5rem; }
+  input[type=range] { accent-color: #006E7D; }
+  /* Print / PDF: show every section and tab one after another, hide navigation. */
+  @media print {
+    aside, #tabbar, #pager, .no-print { display: none !important; }
+    main { margin: 0 !important; }
+    section[data-section], article[data-tab] { display: block !important; }
+    article[data-tab] { break-inside: avoid-page; margin-bottom: 2rem; }
+    article[data-tab]::before { content: attr(data-label); display: block; font-weight: 700; font-size: 1.1rem; color: #006E7D; margin: 1rem 0 .5rem; }
+    details.more { display: block; } details.more > div { display: block !important; }
+    .card, .card-tight { box-shadow: none; }
+  }
+</style>
+</head>
+
+<body class="bg-brand-mist text-slate-800 antialiased">
+
+<!-- ============ SIDEBAR ============ -->
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 overflow-y-auto border-r border-slate-200 bg-white">
+  <div class="px-5 pt-5 pb-4 border-b border-slate-100">
+    <img src="https://www.cbd.ae/images/default-source/3-in-1-cut/cbd-logo.svg?Status=Master&amp;sfvrsn=effb026b_1"
+         alt="Commercial Bank of Dubai" class="h-10 w-auto"
+         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'text-2xl font-bold text-brand',textContent:'CBD'}))">
+    <div class="mt-3 text-[13px] font-semibold leading-snug text-slate-900">AI Assistant for SME<br>Relationship Managers</div>
+    <div class="mt-1 text-[11.5px] text-slate-500">Solution proposal · December 2026</div>
+  </div>
+  <nav id="sidenav" class="px-3 py-3 text-sm"></nav>
+  <div class="mt-2 px-5 pb-6 text-[11.5px] leading-relaxed text-slate-500">
+    <div class="rounded-lg bg-slate-50 p-3">
+      <span class="font-semibold text-slate-700">Proposal · synthetic figures.</span>
+      Customers, documents and prices shown are invented. Benchmarks cite their sources.
+    </div>
+    <div class="mt-3">Keys: <kbd class="rounded border px-1">←</kbd> <kbd class="rounded border px-1">→</kbd> previous / next tab</div>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="ml-72 min-h-screen">
+  <header id="sectionHeader" class="border-b border-slate-200 bg-white px-10 pt-7 pb-0">
+    <div id="hdrEyebrow" class="eyebrow"></div>
+    <h1 id="hdrTitle" class="mt-1 text-2xl font-semibold text-slate-900"></h1>
+    <p id="hdrLead" class="mt-1 max-w-4xl text-[14.5px] text-slate-600"></p>
+    <div id="hdrBrief" class="mt-3 flex flex-wrap gap-1.5"></div>
+    <nav id="tabbar" class="mt-5 flex flex-wrap gap-1.5 pb-3"></nav>
+  </header>
+
+  <div id="content" class="px-10 py-8 max-w-[1280px]">
+
+<!-- =====================================================================
+     OVERVIEW
+     ===================================================================== -->
+<section data-section="overview" data-num="" data-title="Overview"
+         data-lead="One screen: what we propose, why, and how the four parts of this presentation fit together."
+         data-brief="">
+  <article data-tab="summary" data-label="Summary">
+    <div class="rounded-2xl bg-gradient-to-br from-brand-dark to-brand p-8 text-white shadow">
+      <div class="text-xs font-semibold uppercase tracking-wider text-brand-lime">Proposal for Commercial Bank of Dubai · SME Banking</div>
+      <h2 class="mt-2 text-3xl font-semibold leading-tight">An AI assistant that gives SME Relationship Managers<br class="hidden lg:block"> back the time they spend searching, preparing and writing up.</h2>
+      <p class="mt-3 max-w-3xl text-[15px] text-white/85">
+        Three focused use cases, built on Microsoft Foundry in Azure UAE North and Microsoft Agent Framework.
+        Answers are grounded in CBD's own Reference Documents, rules (not the model) decide who needs a call, and
+        nothing reaches a Customer or a system of record without the Relationship Manager's approval.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-2 text-xs">
+        <span class="chip bg-white/15 text-white">Data stays in the UAE (CBUAE 14/2021 Art. 6)</span>
+        <span class="chip bg-white/15 text-white">Grounded answers with verified citations</span>
+        <span class="chip bg-white/15 text-white">The assistant drafts, the RM sends</span>
+        <span class="chip bg-white/15 text-white">Working prototype + spec-driven build</span>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      <a href="#s1/qa" class="card uc-qa block hover:shadow-md">
+        <div class="eyebrow !text-uc-qa">Use case 1 · find information</div>
+        <div class="h3 mt-1">Policy &amp; Product Q&amp;A</div>
+        <p class="text-[14px] muted">Ask a policy, product or pricing question and get an answer that quotes the Effective Version of the Reference Document, or an honest "not found in CBD policy".</p>
+      </a>
+      <a href="#s1/digest" class="card uc-digest block hover:shadow-md">
+        <div class="eyebrow !text-uc-digest">Use case 2 · prepare</div>
+        <div class="h3 mt-1">Portfolio Daily Digest</div>
+        <p class="text-[14px] muted">Every morning, a ranked list of Customers to call today and why: overdraft breaches, KYC Reviews due, expiring Facilities, unusual payments, Customer news.</p>
+      </a>
+      <a href="#s1/followup" class="card uc-follow block hover:shadow-md">
+        <div class="eyebrow !text-uc-follow">Use case 3 · follow up</div>
+        <div class="h3 mt-1">Post-Meeting Follow-up</div>
+        <p class="text-[14px] muted">Rough Meeting Notes become a draft Call Report, Follow-up Tasks with due dates and a follow-up email. The RM edits and approves before anything is saved.</p>
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-4">
+      <a href="#s1/day" class="card block hover:shadow-md">
+        <div class="eyebrow">1 · Business problem &amp; use cases</div>
+        <p class="mt-2 text-[14px] muted">RMs in many commercial banks spend only <b>25–30%</b> of their time with clients. The three use cases target the rest. Benefits are modelled from stated assumptions.</p>
+      </a>
+      <a href="#s2/arch" class="card block hover:shadow-md">
+        <div class="eyebrow">2 · Solution architecture</div>
+        <p class="mt-2 text-[14px] muted">RM workspace → assistant API → agents and workflows → guardrails → read-only adapters to CRM, core banking and documents. Models in UAE North only.</p>
+      </a>
+      <a href="#s3/roadmap" class="card block hover:shadow-md">
+        <div class="eyebrow">3 · Delivery approach</div>
+        <p class="mt-2 text-[14px] muted">6-week discovery, 12-week pilot with 20 RMs, then scale. Go/no-go gates on evaluation, adoption and risk metrics.</p>
+      </a>
+      <a href="#s4/hallucination" class="card block hover:shadow-md">
+        <div class="eyebrow">4 · Technical deep dive</div>
+        <p class="mt-2 text-[14px] muted">Design decisions (ADRs), technology trade-offs, eight layers of hallucination control, an evaluation release gate, monitoring and CBUAE-aligned governance.</p>
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">Four design principles</div>
+        <ol class="space-y-2 text-[14px] text-slate-700">
+          <li><b>1. Grounded or silent.</b> Q&amp;A answers only from retrieved, permitted, Effective Versions, and every sentence carries a citation that is checked against what was retrieved.</li>
+          <li><b>2. Rules rank, the model explains.</b> Deterministic rules detect and score Alerts. The LLM only writes the reason to call (ADR-0001).</li>
+          <li><b>3. The assistant drafts, the RM sends.</b> No write to CRM and no message to a Customer without explicit approval (ADR-0002).</li>
+          <li><b>4. Data stays in the UAE.</b> Foundry in UAE North on Regional Provisioned capacity; global deployments ruled out (ADR-0004).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="h3">What comes with this presentation</div>
+        <ul class="bullets">
+          <li>A <b>working prototype</b> of all three use cases. Only the language model is mocked; retrieval, rules, guardrails, approvals, tracing and audit run for real. <a class="link" href="#s3/prototype">Prototype &amp; Spec →</a></li>
+          <li>A <b>specification</b> with 90 numbered requirements, a technical plan and an ordered task list. <a class="link" href="../specs/spec.md">specs/spec.md</a></li>
+          <li><b>Decision records</b> (ADR-0001 to 0004), a <b>glossary</b> of the domain terms used here, and the <b>research notes</b> behind every regulatory and benchmark claim.</li>
+          <li>A <b>build log</b> of every decision, choice and problem. <a class="link" href="#s3/built">How it was built →</a></li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- =====================================================================
+     SECTION 1 · BUSINESS PROBLEM & USE CASES
+     ===================================================================== -->
+<section data-section="s1" data-num="1" data-title="Business Problem &amp; Use Cases"
+         data-lead="Where an SME Relationship Manager's time goes today, the three use cases that win it back, and what that is worth."
+         data-brief="2–3 AI use cases|Expected business benefits">
+
+  <!-- 1.1 THE RM'S DAY -->
+  <article data-tab="day" data-label="The RM's Day Today">
+    <div class="grid gap-6 lg:grid-cols-5">
+      <div class="card lg:col-span-3">
+        <div class="h3">Illustrative split of an SME RM's week <span class="chip-draft ml-1">assumption</span></div>
+        <p class="text-[13px] muted mb-3">Only the client-dialogue share is sourced (McKinsey: 25–30% in many commercial banks). The rest is an illustrative split to be replaced by a time-and-motion baseline in Discovery. Highlighted bars are what the assistant targets.</p>
+        <div class="relative h-[300px]"><canvas id="chartDay"></canvas></div>
+        <details class="more no-print"><summary>Show as table</summary><div id="tableDay"></div></details>
+      </div>
+      <div class="lg:col-span-2 space-y-4">
+        <div class="card">
+          <div class="h3">The problem in one line</div>
+          <p class="lead">An SME RM looks after a Portfolio of businesses whose information is spread across CRM, core banking, KYC, policy PDFs and email. Finding, assembling and writing up that information is manual, so <b>time with Customers is what gets squeezed</b>.</p>
+        </div>
+        <div class="card">
+          <div class="h3">Pain points the brief names</div>
+          <ul class="bullets">
+            <li><b>Information retrieval:</b> policy and product answers live in long documents with several versions; RMs ask colleagues or credit teams instead.</li>
+            <li><b>Customer preparation:</b> spotting who needs a call means checking utilisation, KYC dates, Facility expiries and payments Customer by Customer.</li>
+            <li><b>Follow-up actions:</b> Call Reports and follow-up emails are written after hours or late, and tasks slip.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-6">
+      <div class="h3">From pain point to use case to AI pattern</div>
+      <table class="tbl">
+        <thead><tr><th>Pain point (brief)</th><th>Use case</th><th>AI pattern</th><th>Why this pattern</th></tr></thead>
+        <tbody>
+          <tr><td>Information retrieval</td><td><span class="chip bg-uc-qa/10 text-[#00636f]">Policy &amp; Product Q&amp;A</span></td><td>Retrieval-augmented generation (RAG) with citations</td><td>Answers must come from CBD's approved text, not from the model's memory.</td></tr>
+          <tr><td>Customer preparation</td><td><span class="chip bg-uc-digest/10 text-[#9a4a12]">Portfolio Daily Digest</span></td><td>Deterministic rules + LLM narrative</td><td>Who to call must be explainable and auditable; the model adds the "why" in plain words.</td></tr>
+          <tr><td>Follow-up actions</td><td><span class="chip bg-uc-follow/10 text-[#4b33b0]">Post-Meeting Follow-up</span></td><td>Agentic workflow with a human-in-the-loop pause</td><td>Structured extraction into several Drafts, then a hard stop for the RM's approval.</td></tr>
+        </tbody>
+      </table>
+      <details class="more"><summary>Why these three and not others</summary><div>
+        <ul class="bullets mt-2">
+          <li>Each maps to one pain point in the brief and one distinct AI pattern, so together they show the platform, not a single trick.</li>
+          <li>All three keep the RM as the decision-maker, which keeps them low-risk under CBUAE's 2026 AI guidance (human "in the loop" for anything customer-facing).</li>
+          <li>Considered and deferred: <b>next-best-action and early-warning scoring</b> (closer to predictive ML than GenAI, needs model validation first) and <b>credit memo drafting</b> (higher conduct and credit risk; a phase-2 candidate once the controls here are proven).</li>
+          <li>Regulatory tailwind: CBUAE's SME Customer Protection Regulation (Circular 2/2026) raises the bar on timely, accurate communication (Key Facts Statements, 60 days' notice of changes, complaints acknowledged in 2 business days). Grounded answers and approved drafts help RMs meet it.</li>
+        </ul>
+      </div></details>
+    </div>
+  </article>
+
+  <!-- 1.2 Q&A -->
+  <article data-tab="qa" data-label="Policy &amp; Product Q&amp;A">
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="card uc-qa">
+        <div class="eyebrow !text-uc-qa">Problem</div>
+        <p class="mt-2 text-[14px] text-slate-700">Policies, product sheets and the pricing grid run to hundreds of pages and change several times a year. RMs search, ask a colleague, or rely on memory, and a superseded rule is easy to quote by mistake.</p>
+      </div>
+      <div class="card uc-qa">
+        <div class="eyebrow !text-uc-qa">How the assistant helps</div>
+        <ul class="bullets mt-2">
+          <li>Answers in seconds from the <b>Effective Version</b> of each Reference Document only.</li>
+          <li>Every sentence cites document and section, with the quoted text.</li>
+          <li>Says <b>"not found in CBD policy"</b> rather than guess, and names the policy owner.</li>
+          <li>Restricted Documents (e.g. pricing exceptions) are only used for roles allowed to see them.</li>
+        </ul>
+      </div>
+      <div class="card uc-qa">
+        <div class="eyebrow !text-uc-qa">What it's worth</div>
+        <ul class="bullets mt-2">
+          <li>Minutes, not a search session or a call to the credit team, per question.</li>
+          <li>Fewer answers based on superseded rules; consistent answers across RMs.</li>
+          <li>Benchmark: Morgan Stanley's adviser assistant reached <b>98%</b> adoption across adviser teams and lifted document access from 20% to 80%.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid gap-6 mt-6">
+      <div class="card">
+        <div class="h3">Flow</div>
+        <div class="mmd"><script type="text/x-mermaid">
+flowchart LR
+  Q["RM question"] --> G1{"Input guard<br/>injection, personal data"}
+  G1 -->|blocked| X["Refusal + audit"]
+  G1 --> R["Hybrid search<br/>Effective, permitted passages"]
+  R --> T{"Relevant enough?"}
+  T -->|no| N["Not found in CBD policy<br/>+ policy owner"]
+  T -->|yes| L["LLM answers<br/>from passages only"]
+  L --> V{"Citations match<br/>retrieved text?"}
+  V -->|no| X
+  V -->|yes| A["Answer with citations<br/>+ follow-up questions"]
+        </script></div>
+      </div>
+      <div class="card">
+        <div class="h3">Example <span class="chip-synth ml-1">synthetic document</span></div>
+        <div class="rounded-lg bg-slate-50 p-4 text-[14px]">
+          <div class="text-xs font-semibold text-slate-500">RM asks</div>
+          <div class="mt-1 font-medium text-slate-900">What is the maximum unsecured overdraft limit for an SME Customer?</div>
+          <div class="mt-3 text-xs font-semibold text-slate-500">Assistant answers</div>
+          <div class="mt-1 text-slate-800">The maximum unsecured overdraft for an SME Customer is <b>AED 500,000</b>, subject to at least 12 months of account conduct with CBD <sup class="text-brand font-semibold">[1]</sup>. Anything above that needs collateral under the SME Collateral Policy <sup class="text-brand font-semibold">[2]</sup>.</div>
+          <div class="mt-3 space-y-1 text-[12.5px] text-slate-600">
+            <div><b>[1]</b> RD-02 SME Overdraft Policy v2 (Effective), §3.2: "the unsecured overdraft limit shall not exceed AED 500,000…"</div>
+            <div><b>[2]</b> RD-04 SME Collateral Policy v1, §2.1</div>
+          </div>
+          <div class="mt-3 rounded bg-white p-2 text-[12px] text-slate-600 border border-slate-200">Trace: 5 passages retrieved · <b>2 filtered: Superseded (RD-01 v1, which said AED 300,000)</b> · citations verified 2/2 · model: Foundry (mock in prototype)</div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 1.3 DIGEST -->
+  <article data-tab="digest" data-label="Daily Digest">
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="card uc-digest">
+        <div class="eyebrow !text-uc-digest">Problem</div>
+        <p class="mt-2 text-[14px] text-slate-700">Warning signs sit in different systems: overdraft utilisation in core banking, KYC dates in the KYC system, Facility expiries in credit, news in the press. An RM checking a Portfolio Customer by Customer misses some, and finds others late.</p>
+      </div>
+      <div class="card uc-digest">
+        <div class="eyebrow !text-uc-digest">How the assistant helps</div>
+        <ul class="bullets mt-2">
+          <li>Every morning: the Customers to call today, <b>ranked by a Priority Score</b>.</li>
+          <li>Each with its Alerts, the figures behind them, a short reason to call and 1–3 talking points.</li>
+          <li>Rules detect and rank; the LLM only explains. A model can never drop or demote an Overdraft Limit Breach.</li>
+        </ul>
+      </div>
+      <div class="card uc-digest">
+        <div class="eyebrow !text-uc-digest">What it's worth</div>
+        <ul class="bullets mt-2">
+          <li>Portfolio review drops from a manual sweep to reading one list.</li>
+          <li>Earlier calls on breaches and expiries: fewer surprises for Credit and Collections.</li>
+          <li>KYC Reviews booked before they go overdue.</li>
+          <li>Benchmark: RMs using AI-generated lead lists saw <b>2×</b> the conversion of traditional lead sources (McKinsey, one commercial bank).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid gap-6 mt-6 lg:grid-cols-5">
+      <div class="card lg:col-span-2">
+        <div class="h3">Alert rules <span class="chip-draft ml-1">starting values, configurable</span></div>
+        <table class="tbl">
+          <thead><tr><th>Alert Type</th><th>Rule</th><th>Severity</th></tr></thead>
+          <tbody>
+            <tr><td>Overdraft Limit Breach</td><td>Utilisation &gt; 100% / 90–100%</td><td><span class="chip-high">High</span> <span class="chip-med">Med</span></td></tr>
+            <tr><td>KYC Review Due</td><td>Overdue / due in 30 days</td><td><span class="chip-high">High</span> <span class="chip-med">Med</span></td></tr>
+            <tr><td>Facility Expiry</td><td>≤ 30 days / 31–60 days</td><td><span class="chip-high">High</span> <span class="chip-med">Med</span></td></tr>
+            <tr><td>Unusual Payment</td><td>&gt; 3× 90-day average and &gt; AED 100k</td><td><span class="chip-med">Med</span></td></tr>
+            <tr><td>Customer News</td><td>Adverse / neutral or positive</td><td><span class="chip-high">High</span> <span class="chip-low">Low</span></td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-[13px] muted"><b>Alert score</b> = severity (3/2/1) × urgency (1.5 breached or overdue, 1.2 within 7 days) × exposure (1 + log<sub>10</sub>(1 + Facility limits in AED m)). <b>Priority Score</b> = sum of a Customer's Alert scores.</p>
+      </div>
+      <div class="card lg:col-span-3">
+        <div class="h3">Example Digest entries <span class="chip-synth ml-1">synthetic Customers</span></div>
+        <div class="space-y-3 text-[14px]">
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="flex items-center justify-between"><div class="font-semibold text-slate-900">1 · Falaj Freight LLC</div><div class="text-xs text-slate-500">Priority Score <b class="text-slate-900">8.7</b></div></div>
+            <div class="mt-1 flex flex-wrap gap-1.5"><span class="chip-high">High · Overdraft 108% of AED 1.2m limit</span><span class="chip-med">Medium · KYC Review due in 12 days</span></div>
+            <p class="mt-2 text-slate-700"><b>Why call today:</b> the overdraft has been over its limit for three days while receivables are slow. Agree a regularisation plan, and book the KYC Review visit in the same call.</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="flex items-center justify-between"><div class="font-semibold text-slate-900">2 · Qasr Catering Est.</div><div class="text-xs text-slate-500">Priority Score <b class="text-slate-900">6.3</b></div></div>
+            <div class="mt-1 flex flex-wrap gap-1.5"><span class="chip-high">High · KYC Review overdue by 4 days</span><span class="chip-low">Low · Positive news: new hospital contract</span></div>
+            <p class="mt-2 text-slate-700"><b>Why call today:</b> the KYC Review is overdue. Use the new contract as the opener, and ask about any change in ownership.</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="flex items-center justify-between"><div class="font-semibold text-slate-900">3 · Noor Al Sahra Trading LLC</div><div class="text-xs text-slate-500">Priority Score <b class="text-slate-900">6.0</b></div></div>
+            <div class="mt-1 flex flex-wrap gap-1.5"><span class="chip-high">High · Working capital Facility expires in 5 days</span></div>
+            <p class="mt-2 text-slate-700"><b>Why call today:</b> the AED 3.5m working capital line expires on Monday; confirm the renewal documents are in.</p>
+          </div>
+          <div class="text-xs text-slate-500">+ 9 Customers in this Portfolio with no Alerts today</div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-6">
+      <div class="h3">Flow</div>
+      <div class="mmd"><script type="text/x-mermaid">
+flowchart LR
+  SRC[("Core banking, KYC,<br/>CRM, news feed")] --> D
+  D["Rules detect Alerts"] --> SC["Score and rank<br/>Priority Score"]
+  SC --> LLM["LLM writes reason<br/>and talking points"]
+  LLM --> V{"Schema check<br/>Alerts unchanged?"}
+  V --> OUT["Daily Digest<br/>07:00, per RM"]
+      </script></div>
+    </div>
+  </article>
+
+  <!-- 1.4 FOLLOW-UP -->
+  <article data-tab="followup" data-label="Post-Meeting Follow-up">
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="card uc-follow">
+        <div class="eyebrow !text-uc-follow">Problem</div>
+        <p class="mt-2 text-[14px] text-slate-700">After a meeting the RM has rough notes. Turning them into a Call Report, tasks for colleagues and a follow-up email takes 20–40 minutes, so it happens late, briefly or not at all, and CRM loses the detail that Credit and the next RM need.</p>
+      </div>
+      <div class="card uc-follow">
+        <div class="eyebrow !text-uc-follow">How the assistant helps</div>
+        <ul class="bullets mt-2">
+          <li>The RM pastes, dictates or uploads Meeting Notes or a transcript.</li>
+          <li>The assistant drafts a <b>Call Report</b> (summary, needs, Sales Opportunities, risks), <b>Follow-up Tasks</b> with due dates and a <b>follow-up email</b>.</li>
+          <li>The RM edits and approves. Only then is CRM updated; the email lands in the RM's outbox to send from their own mailbox.</li>
+        </ul>
+      </div>
+      <div class="card uc-follow">
+        <div class="eyebrow !text-uc-follow">What it's worth</div>
+        <ul class="bullets mt-2">
+          <li>Benchmark: Morgan Stanley's Debrief saves about <b>30 minutes per one-hour client meeting</b>; follow-ups that took days happen within hours.</li>
+          <li>Richer, more consistent Call Reports in CRM.</li>
+          <li>Sales Opportunities captured and linked to products, not lost in notebooks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid gap-6 mt-6">
+      <div class="card">
+        <div class="h3">Flow</div>
+        <div class="mmd"><script type="text/x-mermaid">
+flowchart LR
+  N["Meeting Notes<br/>paste, dictate, upload"] --> M["Mask personal data<br/>screen for injection"]
+  M --> E["LLM extracts<br/>Call Report, Tasks, email"]
+  E --> V["Schema check<br/>resolve due dates"]
+  V --> P["Drafts saved<br/>workflow pauses"]
+  P --> H{"RM reviews<br/>edits, approves"}
+  H -->|approve| C["CRM: Call Report + Tasks<br/>Outbox: email draft"]
+  H -->|reject| R["Discarded, audited"]
+        </script></div>
+      </div>
+      <div class="card">
+        <div class="h3">Example <span class="chip-synth ml-1">synthetic notes</span></div>
+        <div class="grid gap-3 lg:grid-cols-2"><div class="rounded-lg bg-slate-50 p-3 text-[13px] font-mono text-slate-700 leading-relaxed">met Rashid (owner) at their Jebel Ali warehouse. receivables from 2 big clients delayed 60+ days, OD running hot. wants temp limit increase for Q1. will send mgmt accounts by the 15th. also asked about WC line.</div>
+        <div class="grid gap-3 sm:grid-cols-2 text-[13px]">
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="font-semibold text-slate-900">Call Report (Draft)</div>
+            <div class="mt-1"><b>Need:</b> short-term working capital</div>
+            <div><b>Sales Opportunity:</b> Working Capital Facility</div>
+            <div><b>Risk:</b> overdraft above limit; receivables 60+ days</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="font-semibold text-slate-900">Follow-up Tasks (Draft)</div>
+            <div class="mt-1">☐ Collect management accounts · <b>15th</b></div>
+            <div>☐ Prepare limit review for Credit · <b>+5 days</b></div>
+            <div class="mt-2 font-semibold text-slate-900">Email to owner (Draft)</div>
+            <div class="text-slate-600">"Thank you for your time today…"</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 1.5 BENEFITS -->
+  <article data-tab="benefits" data-label="Business Benefits">
+    <div class="grid gap-6 lg:grid-cols-5">
+      <div class="card lg:col-span-2">
+        <div class="h3">Assumptions <span class="chip-draft ml-1">move the sliders</span></div>
+        <p class="text-[13px] muted mb-3">CBD's RM headcount and time split are not public, so every input is a stated assumption to be replaced by Discovery baselines. 230 working days and 46 working weeks a year; one FTE = 1,700 hours.</p>
+        <div id="sliders" class="space-y-4 text-[13.5px]"></div>
+      </div>
+      <div class="lg:col-span-3 space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="stat"><div class="v" id="kpiHours">–</div><div class="l">hours returned to RMs per year</div></div>
+          <div class="stat"><div class="v" id="kpiFte">–</div><div class="l">FTE of capacity, redirected to Customers</div></div>
+          <div class="stat"><div class="v" id="kpiWeek">–</div><div class="l">hours per adopting RM per week</div></div>
+        </div>
+        <div class="card">
+          <div class="h3">Hours returned per year, by use case</div>
+          <div class="relative h-[220px]"><canvas id="chartBenefits"></canvas></div>
+          <details class="more no-print"><summary>Show as table</summary><div id="tableBenefits"></div></details>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-4 mt-6 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card-tight"><div class="text-2xl font-semibold text-brand">25–30%</div><div class="text-[13px] text-slate-700 mt-1">of RM time spent in client dialogue in many commercial banks, below top-quartile peers.</div><div class="src mt-2"><a href="https://www.mckinsey.com/industries/financial-services/our-insights/agentic-ai-is-here-is-your-banks-frontline-team-ready">McKinsey, Agentic AI is here</a></div></div>
+      <div class="card-tight"><div class="text-2xl font-semibold text-brand">~30 min</div><div class="text-[13px] text-slate-700 mt-1">saved per one-hour client meeting by AI meeting notes, CRM update and email drafts.</div><div class="src mt-2"><a href="https://www.celent.com/v1/downloader/Morgan_Stanley_Wealth_Management_Debrief_Model_Wealth_Manager_One_Pager_8fe3273627.pdf">Celent on Morgan Stanley Debrief</a></div></div>
+      <div class="card-tight"><div class="text-2xl font-semibold text-brand">22–30%</div><div class="text-[13px] text-slate-700 mt-1">productivity gain for early GenAI adopters in banking over 3 years (task-exposure model).</div><div class="src mt-2"><a href="https://www.accenture.com/us-en/insights/banking/generative-ai-banking">Accenture, 2024</a></div></div>
+      <div class="card-tight"><div class="text-2xl font-semibold text-brand">3–5%</div><div class="text-[13px] text-slate-700 mt-1">revenue uplift with up to 30% productivity, from combined credit and RM support in corporate banking.</div><div class="src mt-2"><a href="https://www.bcg.com/x/the-multiplier/how-ai-delivers-value-corporate-banking">BCG, Dec 2026</a></div></div>
+    </div>
+
+    <details class="more"><summary>Benefits beyond hours</summary><div>
+      <ul class="bullets mt-2">
+        <li><b>Customer engagement:</b> more of the week in client dialogue; faster, more specific follow-ups; proactive calls on breaches and expiries.</li>
+        <li><b>Risk and compliance:</b> fewer answers based on superseded policy; KYC Reviews tracked before they go overdue; every customer-facing draft approved by a named RM.</li>
+        <li><b>Data quality:</b> complete, structured Call Reports and Sales Opportunities in CRM that Credit, Product and the next RM can use.</li>
+        <li><b>Cost to set against this:</b> reserved model capacity in UAE North is a fixed monthly cost even at pilot volumes (ADR-0004), plus platform and run costs. The business case is built in Discovery.</li>
+      </ul>
+    </div></details>
+  </article>
+</section>
+
+<!-- =====================================================================
+     SECTION 2 · SOLUTION ARCHITECTURE
+     ===================================================================== -->
+<section data-section="s2" data-num="2" data-title="Solution Architecture"
+         data-lead="The production design on Microsoft Azure in the UAE: what the components are, which CBD systems they touch, and how access and data are controlled."
+         data-brief="High-level architecture|Data sources and integrations|AI/LLM components|RAG, Agents, other AI patterns|Security and access control">
+
+  <!-- 2.1 HIGH-LEVEL ARCHITECTURE -->
+  <article data-tab="arch" data-label="High-level Architecture">
+    <div class="card">
+      <div class="h3">Production architecture · Azure UAE North</div>
+      <div class="grid gap-3 text-[13px] xl:grid-cols-[1fr_200px]">
+        <div class="space-y-2">
+          <!-- Channels -->
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Channels</div>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <div class="rounded-md border border-brand/40 bg-white px-3 py-2"><b>RM Workspace</b> · web app, English and Arabic (right-to-left)</div>
+              <div class="rounded-md border border-dashed border-slate-300 bg-white px-3 py-2 text-slate-600"><b>Microsoft Teams</b> · second channel, phase 2</div>
+            </div>
+          </div>
+          <div class="text-center text-[12px] text-slate-500">↓ Entra ID single sign-on · MFA · conditional access → API Management (private) ↓</div>
+          <!-- Assistant service + Foundry -->
+          <div class="grid gap-2 lg:grid-cols-[1fr_260px]">
+            <div class="rounded-lg border-2 border-brand bg-brand/5 p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-brand-dark">Assistant service · AKS · UAE North</div>
+              <div class="mt-2 rounded-md bg-white p-2 border border-slate-200">
+                <div class="text-[11.5px] font-semibold text-slate-500">Microsoft Agent Framework</div>
+                <div class="mt-1 grid grid-cols-3 gap-2">
+                  <div class="rounded border-l-4 border-l-uc-qa bg-slate-50 px-2 py-1.5"><b>Q&amp;A agent</b><br><span class="text-slate-600">RAG, one search tool</span></div>
+                  <div class="rounded border-l-4 border-l-uc-digest bg-slate-50 px-2 py-1.5"><b>Digest workflow</b><br><span class="text-slate-600">rules → narrative</span></div>
+                  <div class="rounded border-l-4 border-l-uc-follow bg-slate-50 px-2 py-1.5"><b>Follow-up workflow</b><br><span class="text-slate-600">human-in-the-loop</span></div>
+                </div>
+              </div>
+              <div class="mt-2 rounded-md bg-brand-dark px-3 py-1.5 text-white text-[12px]"><b>Guardrails</b> · personal-data masking · injection screen · citation check · relevance refusal · schema validation · access check</div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <div class="rounded-md border border-slate-200 bg-white px-3 py-2"><b>Alert rules engine</b><br><span class="text-slate-600">versioned rules and scoring, no LLM</span></div>
+                <div class="rounded-md border border-slate-200 bg-white px-3 py-2"><b>Tools and adapters</b><br><span class="text-slate-600">read-only + propose; commit only on approval</span></div>
+              </div>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-white p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Microsoft Foundry · UAE North</div>
+              <div class="mt-2 space-y-1.5">
+                <div class="rounded-md bg-slate-50 px-2 py-1.5"><b>GPT model</b><br><span class="text-slate-600">Regional Provisioned (reserved)</span></div>
+                <div class="rounded-md bg-slate-50 px-2 py-1.5"><b>Embeddings</b> · in-region</div>
+                <div class="rounded-md bg-slate-50 px-2 py-1.5"><b>Content Safety</b> · Prompt Shields</div>
+                <div class="rounded-md bg-slate-50 px-2 py-1.5"><b>Whisper</b> · dictation, optional</div>
+                <div class="rounded-md bg-slate-50 px-2 py-1.5"><b>Evaluations</b> · groundedness, relevance</div>
+              </div>
+            </div>
+          </div>
+          <!-- Stores -->
+          <div class="grid gap-2 lg:grid-cols-2">
+            <div class="rounded-lg border border-slate-300 bg-white p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Knowledge</div>
+              <div class="mt-1"><b>Ingestion pipeline</b> → <b>search index</b> of Reference Documents, tagged with version, status, access level and quarantine flag</div>
+            </div>
+            <div class="rounded-lg border border-slate-300 bg-white p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Assistant store</div>
+              <div class="mt-1"><b>Drafts</b> and workflow checkpoints · <b>reasoning traces</b> · <b>audit log</b> (insert-only)</div>
+            </div>
+          </div>
+          <div class="text-center text-[12px] text-slate-500">↓ adapters: read under the RM's entitlements · write only on approval ↓</div>
+          <!-- Systems of record -->
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">CBD systems of record (unchanged)</div>
+            <div class="mt-2 grid grid-cols-3 gap-2 lg:grid-cols-6">
+              <div class="rounded-md bg-white border border-slate-200 px-2 py-1.5"><b>CRM</b><br><span class="text-slate-600">read · write on approval</span></div>
+              <div class="rounded-md bg-white border border-slate-200 px-2 py-1.5"><b>Core banking</b><br><span class="text-slate-600">read</span></div>
+              <div class="rounded-md bg-white border border-slate-200 px-2 py-1.5"><b>KYC system</b><br><span class="text-slate-600">read</span></div>
+              <div class="rounded-md bg-white border border-slate-200 px-2 py-1.5"><b>Policy library</b><br><span class="text-slate-600">ingested</span></div>
+              <div class="rounded-md bg-white border border-slate-200 px-2 py-1.5"><b>Exchange</b><br><span class="text-slate-600">create draft only</span></div>
+              <div class="rounded-md bg-white border border-dashed border-slate-300 px-2 py-1.5"><b>News feed</b><br><span class="text-slate-600">external, ingested</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- Cross-cutting -->
+        <div class="rounded-lg border border-slate-200 bg-white p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cross-cutting</div>
+          <ul class="mt-2 space-y-2">
+            <li><b>Azure Monitor</b><br><span class="text-slate-600">App Insights, Foundry tracing via OpenTelemetry</span></li>
+            <li><b>Key Vault</b><br><span class="text-slate-600">customer-managed keys, no secrets in config</span></li>
+            <li><b>Private endpoints</b><br><span class="text-slate-600">no public model or data endpoints</span></li>
+            <li><b>Defender for Cloud</b><br><span class="text-slate-600">posture and threat detection</span></li>
+            <li><b>CI/CD with eval gate</b><br><span class="text-slate-600">code, prompts, models and documents</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="grid gap-4 mt-6 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card-tight"><div class="eyebrow">Experience</div><p class="mt-1 text-[13.5px] text-slate-700">A web RM Workspace with Digest, Q&amp;A, Follow-up and Drafts pages, English and Arabic with right-to-left layout. Teams as a second channel later.</p></div>
+      <div class="card-tight"><div class="eyebrow">Orchestration</div><p class="mt-1 text-[13.5px] text-slate-700">One assistant service on AKS. Microsoft Agent Framework runs one agent and two workflows; each request carries one trace ID end to end.</p></div>
+      <div class="card-tight"><div class="eyebrow">Models</div><p class="mt-1 text-[13.5px] text-slate-700">Microsoft Foundry in UAE North: a GPT model on Regional Provisioned capacity, in-region embeddings, Content Safety. No global deployments.</p></div>
+      <div class="card-tight"><div class="eyebrow">Data</div><p class="mt-1 text-[13.5px] text-slate-700">Systems of record stay where they are. Adapters read them under the RM's entitlements; writes happen only on approval.</p></div>
+    </div>
+    <details class="more"><summary>Rules that shape every component</summary><div>
+      <ol class="mt-2 space-y-1.5">
+        <li><b>1.</b> The model only sees what the guardrails allow, and only produces Drafts.</li>
+        <li><b>2.</b> Adapters are the only path to CRM and core banking, and each enforces the Portfolio rule before it queries.</li>
+        <li><b>3.</b> The model client sits behind one interface, so the prototype's mock and production's Foundry client are interchangeable by configuration (ADR-0003).</li>
+        <li><b>4.</b> One trace ID ties together the reasoning trace, the audit events and the telemetry spans.</li>
+      </ol>
+    </div></details>
+  </article>
+
+  <!-- 2.2 DATA SOURCES -->
+  <article data-tab="data" data-label="Data Sources &amp; Integrations">
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Source</th><th>What the assistant uses</th><th>Access</th><th>Integration</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td><b>CRM</b></td><td>Portfolio assignment, Customers, Contacts, past Call Reports, open Follow-up Tasks</td><td>Read · <b>write on approval only</b></td><td>CRM API through an adapter (vendor not public; adapter isolates it)</td><td>All three</td></tr>
+          <tr><td><b>Core banking</b></td><td>Accounts, overdraft utilisation, Facilities and limits, 90-day payments</td><td>Read only</td><td>Data platform extract (nightly) + API for intraday balances</td><td>Digest</td></tr>
+          <tr><td><b>KYC / onboarding</b></td><td>Next KYC Review date, risk rating, ownership</td><td>Read only</td><td>API or nightly extract</td><td>Digest, Follow-up</td></tr>
+          <tr><td><b>Policy library</b></td><td>Policies, product sheets, pricing grid, procedures, with version, effective date and access level</td><td>Read only</td><td>Ingestion pipeline: parse → chunk → screen → embed → index; re-run on change</td><td>Q&amp;A</td></tr>
+          <tr><td><b>News feed</b></td><td>Headlines about Customers, tagged adverse, neutral or positive</td><td>Read only</td><td>Licensed feed, matched to Customers by trade licence and name</td><td>Digest</td></tr>
+          <tr><td><b>Exchange / Outlook</b></td><td>Create a draft email in the RM's own mailbox</td><td>Create draft only, never send</td><td>Microsoft Graph, delegated permission</td><td>Follow-up</td></tr>
+          <tr><td><b>Calendar, Teams</b> <span class="chip-low">phase 2</span></td><td>Upcoming meetings, transcripts with consent</td><td>Read only</td><td>Microsoft Graph</td><td>Follow-up, meeting prep</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid gap-4 mt-6 lg:grid-cols-3">
+      <div class="card-tight"><div class="h3">Adapters, not direct queries</div><p class="text-[13.5px] text-slate-700">Every source sits behind an adapter that takes the signed-in user and checks the Portfolio rule first. Swapping a CRM or moving to a data platform changes one adapter.</p></div>
+      <div class="card-tight"><div class="h3">Least privilege by design</div><p class="text-[13.5px] text-slate-700">Agent tools are read-only. Writes (Call Report, Tasks, outbox email) are a separate commit path that only the approval endpoint can call (ADR-0002).</p></div>
+      <div class="card-tight"><div class="h3">Freshness</div><p class="text-[13.5px] text-slate-700">The Digest runs at 07:00 on the nightly extract plus intraday balances. Policy changes are re-ingested within the day, and the superseded version is filtered out at once.</p></div>
+    </div>
+  </article>
+
+  <!-- 2.3 AI/LLM COMPONENTS -->
+  <article data-tab="ai" data-label="AI/LLM Components">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="card"><div class="eyebrow">Generation</div><div class="h3 mt-1">GPT model on Foundry</div><p class="text-[13.5px] text-slate-700">UAE North, <b>Regional Provisioned</b> deployment, the only GPT option there whose processing stays in-region. The exact model is picked by the evaluation gate, not fixed upfront.</p></div>
+      <div class="card"><div class="eyebrow">Embeddings</div><div class="h3 mt-1">text-embedding-3 (in-region)</div><p class="text-[13.5px] text-slate-700">Pay-as-you-go in UAE North. Multilingual, so Arabic and English questions reach the same passages. bge-m3 is the on-premise fallback.</p></div>
+      <div class="card"><div class="eyebrow">Retrieval</div><div class="h3 mt-1">Hybrid search</div><p class="text-[13.5px] text-slate-700">Keyword + vector search, fused by reciprocal rank. Filters for Effective Version, access level and quarantine are applied <b>before</b> ranking.</p></div>
+      <div class="card"><div class="eyebrow">Orchestration</div><div class="h3 mt-1">Microsoft Agent Framework</div><p class="text-[13.5px] text-slate-700">One Q&amp;A agent with a search tool; a Digest workflow (rules → narrative); a Follow-up workflow with a human-in-the-loop pause and saved state.</p></div>
+      <div class="card"><div class="eyebrow">Safety</div><div class="h3 mt-1">Guardrails</div><p class="text-[13.5px] text-slate-700">Personal-data masking, Content Safety Prompt Shields, citation verification, relevance refusal, schema validation, access checks on every tool call.</p></div>
+      <div class="card"><div class="eyebrow">Speech</div><div class="h3 mt-1">Whisper (in-region)</div><p class="text-[13.5px] text-slate-700">Optional dictation of Meeting Notes, available pay-as-you-go in UAE North. Browser dictation in the pilot.</p></div>
+      <div class="card"><div class="eyebrow">Quality</div><div class="h3 mt-1">Evaluation</div><p class="text-[13.5px] text-slate-700">An offline eval set with expected sources, Foundry evaluators for groundedness and relevance, and a release gate for any model or prompt change.</p></div>
+      <div class="card"><div class="eyebrow">Observability</div><div class="h3 mt-1">OpenTelemetry</div><p class="text-[13.5px] text-slate-700">Agent, tool and model spans from MAF to Azure Monitor and Foundry tracing, plus a per-answer reasoning trace for the RM.</p></div>
+      <div class="card"><div class="eyebrow">Not an LLM</div><div class="h3 mt-1">Alert rules engine</div><p class="text-[13.5px] text-slate-700">Plain, versioned rules and scoring. Deliberately outside the model so ranking is reproducible (ADR-0001).</p></div>
+    </div>
+  </article>
+
+  <!-- 2.4 RAG & AGENT PATTERNS -->
+  <article data-tab="patterns" data-label="RAG &amp; Agent Patterns">
+    <p class="lead mb-5 max-w-4xl">One pattern per use case, each the least autonomous design that does the job. There is no general-purpose autonomous agent: every tool is scoped, read-only, and every customer-facing output stops at a human.</p>
+    <div class="grid gap-6 xl:grid-cols-2">
+      <div class="card uc-qa xl:col-span-2">
+        <div class="eyebrow !text-uc-qa">Q&amp;A · RAG agent with one tool</div>
+        <div class="mmd mt-2 mx-auto max-w-3xl"><script type="text/x-mermaid">
+sequenceDiagram
+  participant RM
+  participant A as Q&A agent
+  participant S as search tool
+  participant M as LLM
+  RM->>A: question
+  A->>M: question + instructions
+  M->>A: call search_reference_documents
+  A->>S: query + RM identity
+  S-->>A: top 5 permitted passages
+  A->>M: passages
+  M-->>A: answer + citations
+  A-->>RM: verified answer
+        </script></div>
+        <p class="mt-3 text-[13px] text-slate-600">The model decides <i>what</i> to search for; the tool decides <i>what it may see</i>.</p>
+      </div>
+      <div class="card uc-digest">
+        <div class="eyebrow !text-uc-digest">Digest · deterministic workflow + LLM step</div>
+        <div class="mmd mt-2"><script type="text/x-mermaid">
+flowchart TB
+  A["DetectAlerts<br/>rules, no LLM"] --> B["Score and rank"]
+  B --> C["WriteReasons<br/>LLM per Customer"]
+  C --> D{"Schema valid?<br/>Alerts unchanged?"}
+  D -->|yes| E["Digest"]
+  D -->|no| F["Fallback reason<br/>from template"]
+        </script></div>
+        <p class="mt-3 text-[13px] text-slate-600">The model receives Alerts and returns only prose; it cannot add, drop or reorder them.</p>
+      </div>
+      <div class="card uc-follow">
+        <div class="eyebrow !text-uc-follow">Follow-up · workflow with human-in-the-loop</div>
+        <div class="mmd mt-2"><script type="text/x-mermaid">
+flowchart TB
+  G["GuardInput"] --> X["Extract<br/>LLM, structured"]
+  X --> N["Normalise<br/>dates, owners, products"]
+  N --> W["AwaitDecision<br/>checkpoint saved"]
+  W -->|approve| C["Commit<br/>CRM + outbox, one transaction"]
+  W -->|reject| D["Discard"]
+        </script></div>
+        <p class="mt-3 text-[13px] text-slate-600">The pause survives restarts: state is checkpointed, so an RM can approve tomorrow.</p>
+      </div>
+    </div>
+    <details class="more"><summary>Why not one autonomous agent with all the tools?</summary><div>
+      <ul class="bullets mt-2">
+        <li>Harder to test: the path through the tools changes from run to run, so evaluation and audit lose their footing.</li>
+        <li>Larger blast radius: one prompt injection could reach every tool. Here each flow has only the tools it needs.</li>
+        <li>Regulatory fit: CBUAE's 2026 AI guidance reserves "out of the loop" automation for low-risk, non-material processes. Every flow here keeps the RM in or on the loop.</li>
+        <li>The workflows can grow later (e.g. a meeting-prep agent reading the Digest and Call Reports) without changing these controls.</li>
+      </ul>
+    </div></details>
+  </article>
+
+  <!-- 2.5 SECURITY & ACCESS -->
+  <article data-tab="security" data-label="Security &amp; Access Control">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div class="card"><div class="h3">Identity</div><ul class="bullets"><li>Entra ID single sign-on with MFA and conditional access (managed devices, CBD network).</li><li>Roles: RM, Team Lead, plus read-only audit roles. No shared or service accounts for users.</li></ul></div>
+      <div class="card"><div class="h3">Portfolio entitlements</div><ul class="bullets"><li>An RM sees only Customers in their Portfolio; a Team Lead sees the team's Portfolios.</li><li>Checked inside every adapter and tool call, not just in the UI, so the model can't ask for another RM's Customer.</li></ul></div>
+      <div class="card"><div class="h3">Document access levels</div><ul class="bullets"><li>Each Reference Document chunk carries its access level; retrieval filters <b>before</b> ranking.</li><li>A Restricted Document (e.g. pricing exceptions) never reaches an RM's answer, not even as a hidden passage.</li></ul></div>
+      <div class="card"><div class="h3">Data residency</div><ul class="bullets"><li>CBUAE Outsourcing Regulation 14/2021: confidential data stays in the UAE (Art. 6.1); sharing abroad needs CBUAE approval <b>and</b> each customer's written consent (Art. 6.3).</li><li>So: Foundry in UAE North, Regional Provisioned only; Global and Data Zone deployments ruled out (ADR-0004).</li></ul></div>
+      <div class="card"><div class="h3">Data protection</div><ul class="bullets"><li>Emirates IDs, IBANs, phone numbers and emails are masked before any model call and restored only for the owning RM.</li><li>Private endpoints, customer-managed keys in Key Vault, no data used for model training, prompt retention aligned with CBD policy.</li></ul></div>
+      <div class="card"><div class="h3">Audit</div><ul class="bullets"><li>Insert-only audit log: who asked what, what was retrieved, which guardrails fired, what was approved.</li><li>One trace ID links each entry to its telemetry. Retained at least 5 years, matching CBUAE consumer-protection record keeping.</li></ul></div>
+    </div>
+    <div class="card mt-6">
+      <div class="h3">AI-specific threats and controls</div>
+      <table class="tbl">
+        <thead><tr><th>Threat</th><th>Control</th></tr></thead>
+        <tbody>
+          <tr><td>Prompt injection in a question, transcript or document</td><td>Prompt Shields on inputs; documents screened at ingestion and suspicious chunks quarantined; retrieved passages screened again at query time.</td></tr>
+          <tr><td>Data exfiltration through tools</td><td>Read-only, allow-listed tools scoped to the user's Portfolio; no web access; no free-form query tool.</td></tr>
+          <tr><td>Unauthorised action</td><td>No tool can write or send. Commits happen only through the approval endpoint, acting for the signed-in RM.</td></tr>
+          <tr><td>Leakage across roles</td><td>Access filters inside retrieval and adapters; tested by asking the same question as RM and Team Lead.</td></tr>
+          <tr><td>Sensitive data to the model provider</td><td>Masking first; in-region processing; contractual no-training and data-handling terms in the outsourcing register.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<!-- =====================================================================
+     SECTION 3 · DELIVERY APPROACH
+     ===================================================================== -->
+<section data-section="s3" data-num="3" data-title="Delivery Approach"
+         data-lead="How we get from proposal to production safely: a short discovery, a measured pilot, then scale, with risks owned and success defined upfront."
+         data-brief="Key risks and mitigation plans|Success metrics">
+
+  <!-- 3.1 ROADMAP -->
+  <article data-tab="roadmap" data-label="Roadmap">
+    <div class="card">
+      <div class="h3">Discovery → Pilot → Scale <span class="chip-draft ml-1">draft for review</span></div>
+      <p class="text-[13px] muted mb-3">Weeks from kick-off. Durations and pilot size are proposals to confirm with SME Banking, Risk and IT.</p>
+      <div class="relative h-[300px]"><canvas id="chartRoadmap"></canvas></div>
+      <details class="more no-print"><summary>Show as table</summary><div id="tableRoadmap"></div></details>
+    </div>
+    <div class="grid gap-4 mt-6 lg:grid-cols-3">
+      <div class="card border-t-4 border-t-uc-qa">
+        <div class="eyebrow !text-uc-qa">Discovery &amp; foundations · weeks 0–6</div>
+        <ul class="bullets mt-2">
+          <li>Time-and-motion baseline with 10 RMs; confirm use-case priorities.</li>
+          <li>Data access agreements for CRM, core banking, KYC, policy library.</li>
+          <li>Outsourcing materiality assessment; CBUAE non-objection if material (Art. 8.1).</li>
+          <li>Foundry UAE North, Regional Provisioned capacity, landing zone, Entra roles.</li>
+          <li>Eval set built with RM champions and policy owners.</li>
+        </ul>
+      </div>
+      <div class="card border-t-4 border-t-uc-digest">
+        <div class="eyebrow !text-uc-digest">Pilot · weeks 6–18</div>
+        <ul class="bullets mt-2">
+          <li><b>20 RMs in 2 teams</b> + their Team Leads, one region.</li>
+          <li>Q&amp;A and Daily Digest first (lower risk, read-only), Follow-up from week 12.</li>
+          <li>Weekly evaluation run, fortnightly RM feedback sessions.</li>
+          <li>Control group of comparable RMs for time and outcome metrics.</li>
+        </ul>
+      </div>
+      <div class="card border-t-4 border-t-uc-follow">
+        <div class="eyebrow !text-uc-follow">Scale · from week 19</div>
+        <ul class="bullets mt-2">
+          <li>All SME RMs, in waves by region.</li>
+          <li>Teams channel, Arabic generation (after Arabic eval passes), meeting prep.</li>
+          <li>Hand-over to a product team with run-book, on-call and model-change process.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid gap-4 mt-6 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">Go / no-go gates</div>
+        <table class="tbl">
+          <thead><tr><th>Gate</th><th>When</th><th>Passes if</th></tr></thead>
+          <tbody>
+            <tr><td>G1 · Start pilot</td><td>Week 6</td><td>Eval release gate met; security and DPIA sign-off; Compliance approves pilot scope.</td></tr>
+            <tr><td>G2 · Add Follow-up</td><td>Week 12</td><td>Q&amp;A and Digest in use by ≥ 60% of pilot RMs weekly; no access or residency incidents.</td></tr>
+            <tr><td>G3 · Scale</td><td>Week 18</td><td>Pilot targets met (Success Metrics tab); business case confirmed with measured time savings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="h3">Team</div>
+        <ul class="bullets">
+          <li><b>Business:</b> product owner from SME Banking, 4 RM champions, a policy owner per document family.</li>
+          <li><b>Build:</b> tech lead / architect, 2 AI engineers, 2 full-stack engineers, data engineer, QA, platform engineer.</li>
+          <li><b>Control:</b> Model Risk, Compliance, Information Security, Data Protection, from week 1, not at the end.</li>
+          <li><b>Way of working:</b> spec-driven: every feature is a spec with numbered requirements, tests named after them, and an evaluation gate (see <a class="link" href="#s3/prototype">Prototype &amp; Spec</a>).</li>
+        </ul>
+      </div>
+    </div>
+    <details class="more"><summary>Delivery pipeline (CI/CD)</summary><div>
+      <div class="mmd mt-2"><script type="text/x-mermaid">
+flowchart LR
+  PR["Pull request"] --> CI["CI: build, unit and acceptance tests"]
+  CI --> EV["Eval harness<br/>retrieval, citations, extraction"]
+  EV --> GT{"Release gate"}
+  GT -->|pass| ST["Staging UAE North<br/>red-team and UAT"]
+  ST --> CA["Canary to pilot RMs"]
+  CA --> PD["Production"]
+  GT -->|fail| PR
+      </script></div>
+      <p class="mt-2">Model, prompt and Reference Document changes go through the same gate as code. The prototype ships the CI half (Docker Compose test and eval profiles, GitHub Actions); deployment is described here, not built.</p>
+    </div></details>
+  </article>
+
+  <!-- 3.2 RISKS -->
+  <article data-tab="risks" data-label="Risks &amp; Mitigations">
+    <div class="card">
+      <div class="h3">Key risks <span class="chip-draft ml-1">draft for review</span></div>
+      <table class="tbl">
+        <thead><tr><th class="w-[24%]">Risk</th><th>Impact</th><th>Likelihood</th><th>Mitigation</th><th>Owner</th></tr></thead>
+        <tbody>
+          <tr><td><b>Wrong policy answer</b> relied on by an RM</td><td><span class="chip-high">High</span></td><td><span class="chip-med">Medium</span></td><td>Grounding, verified citations, relevance refusal, Effective-Version filter, eval gate, "check the source" UI pattern.</td><td>AI lead</td></tr>
+          <tr><td><b>Customer data leaves the UAE</b></td><td><span class="chip-high">High</span></td><td><span class="chip-low">Low</span></td><td>Regional Provisioned in UAE North only; policy blocks global deployments; outsourcing register; contract terms.</td><td>Architect, InfoSec</td></tr>
+          <tr><td><b>RM sees another Portfolio</b> or a Restricted Document</td><td><span class="chip-high">High</span></td><td><span class="chip-low">Low</span></td><td>Entitlement checks in adapters and retrieval, not the UI; automated cross-role tests; access-denied alerting.</td><td>Tech lead</td></tr>
+          <tr><td><b>Prompt injection</b> via notes, transcripts or documents</td><td><span class="chip-med">Medium</span></td><td><span class="chip-med">Medium</span></td><td>Prompt Shields; quarantine at ingestion; read-only tools; no autonomous sending.</td><td>InfoSec</td></tr>
+          <tr><td><b>Low adoption</b>: RMs don't change habits</td><td><span class="chip-high">High</span></td><td><span class="chip-med">Medium</span></td><td>RM champions co-design; start with the Digest (value on day 1); in-flow placement; weekly feedback; Team Lead sponsorship.</td><td>Product owner</td></tr>
+          <tr><td><b>Poor source data</b>: stale CRM, missing KYC dates</td><td><span class="chip-med">Medium</span></td><td><span class="chip-high">High</span></td><td>Data-quality checks in Discovery; Digest shows the data date; Follow-up improves CRM data over time.</td><td>Data engineer</td></tr>
+          <tr><td><b>Conduct risk</b> in drafted customer emails</td><td><span class="chip-med">Medium</span></td><td><span class="chip-med">Medium</span></td><td>Drafts only, RM sends (ADR-0002); templates reviewed by Compliance against the SME Customer Protection Regulation.</td><td>Compliance</td></tr>
+          <tr><td><b>Fixed cost</b> of reserved capacity at pilot volumes</td><td><span class="chip-med">Medium</span></td><td><span class="chip-high">High</span></td><td>Smallest viable reservation; share capacity with other CBD use cases; utilisation dashboards.</td><td>Product owner</td></tr>
+          <tr><td><b>Model or regulation changes</b> (retirements, new CBUAE guidance)</td><td><span class="chip-med">Medium</span></td><td><span class="chip-med">Medium</span></td><td>Model behind one interface; eval gate for any swap; on-premise exit plan (ADR-0004); governance reviews quarterly.</td><td>Architect, Compliance</td></tr>
+          <tr><td><b>Arabic quality</b> below English</td><td><span class="chip-med">Medium</span></td><td><span class="chip-med">Medium</span></td><td>Arabic eval set with parity threshold; UI in Arabic first, generation later; Jais or Qwen as specialist fallback.</td><td>AI lead</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- 3.3 SUCCESS METRICS -->
+  <article data-tab="metrics" data-label="Success Metrics">
+    <p class="lead mb-5 max-w-4xl">Measured in the pilot against a control group and the Discovery baseline. Targets are proposals <span class="chip-draft">draft for review</span>.</p>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card"><div class="eyebrow">Adoption</div>
+        <ul class="bullets mt-2"><li>Weekly active pilot RMs <b>≥ 70%</b></li><li>Digest opened on <b>≥ 4 of 5</b> working days</li><li>RM satisfaction <b>≥ 4 / 5</b></li></ul></div>
+      <div class="card"><div class="eyebrow">Productivity</div>
+        <ul class="bullets mt-2"><li>Time on prep and follow-up <b>−30%</b></li><li>Call Report logged within 24 h: <b>≥ 90%</b> of meetings</li><li>Client-facing time <b>+5 points</b> of the week</li></ul></div>
+      <div class="card"><div class="eyebrow">Quality</div>
+        <ul class="bullets mt-2"><li>Retrieval finds the right passage (hit@5) <b>≥ 90%</b></li><li>Groundedness <b>≥ 4 / 5</b>; unverified citations shown: <b>0</b></li><li>Drafts approved with minor or no edits <b>≥ 60%</b></li></ul></div>
+      <div class="card"><div class="eyebrow">Risk</div>
+        <ul class="bullets mt-2"><li>Cross-Portfolio or restricted-document exposures: <b>0</b></li><li>Customer messages sent without approval: <b>0</b></li><li>Data processed outside the UAE: <b>0</b></li></ul></div>
+    </div>
+    <div class="card mt-6">
+      <div class="h3">Business outcomes to track (no pilot target; trend only)</div>
+      <ul class="bullets">
+        <li>Time from Alert to RM contact for Overdraft Limit Breach and Facility Expiry.</li>
+        <li>KYC Reviews completed before the due date.</li>
+        <li>Sales Opportunities logged and converted per RM.</li>
+        <li>Policy questions escalated to Credit or Product teams.</li>
+      </ul>
+    </div>
+  </article>
+
+  <!-- 3.4 PROTOTYPE & SPEC -->
+  <article data-tab="prototype" data-label="Prototype &amp; Spec">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">What the prototype shows</div>
+        <p class="text-[14px] text-slate-700 mb-3">The production design with three swaps: a <b>mock language model</b> (scripted and heuristic responses), <b>local databases</b> with synthetic data in place of CBD systems, and <b>generated</b> Reference Documents. Everything else runs for real.</p>
+        <ul class="bullets">
+          <li>All three use cases end to end, with password sign-in and a "Demo only" quick sign-in as 2 RMs or a Team Lead.</li>
+          <li>Microsoft Agent Framework agent and workflows, with tool calls and a human-in-the-loop pause that survives a restart.</li>
+          <li>Hybrid retrieval over 12 generated PDF, Word and Markdown documents, including a superseded version, a Restricted Document and a planted injection line.</li>
+          <li>All six guardrails and a reasoning trace for every answer; OpenTelemetry to the Aspire Dashboard.</li>
+          <li>English and Arabic UI with right-to-left layout.</li>
+          <li>One command each to run, refresh, reset, test and evaluate (Docker Compose; <code>make</code> or <code>pnpm run</code>).</li>
+        </ul>
+        <div class="mt-4 rounded-lg border border-dashed border-slate-300 p-4 text-center text-[13px] text-slate-500">Screenshots are added here once the prototype is built (task P-09).</div>
+      </div>
+      <div class="card">
+        <div class="h3">Spec-driven development</div>
+        <div class="mmd"><script type="text/x-mermaid">
+flowchart TB
+  B["Assignment brief"] --> R["Design review<br/>54 questions answered"]
+  R --> G["Glossary + ADR-0001 to 0004"]
+  G --> S["spec.md<br/>8 user stories, 90 requirements"]
+  S --> P["plan.md<br/>architecture, data, API"]
+  P --> T["tasks.md<br/>ordered tasks, each mapped to requirement IDs"]
+  T --> C["Code + tests named after requirement IDs"]
+  C --> E["Coverage report + eval harness"]
+        </script></div>
+        <div class="mt-4 grid gap-2 text-[14px]">
+          <a class="link" href="../specs/spec.md">specs/spec.md · what and why (user stories, requirements, acceptance scenarios)</a>
+          <a class="link" href="../specs/plan.md">specs/plan.md · how (architecture, data model, API, testing)</a>
+          <a class="link" href="../specs/tasks.md">specs/tasks.md · build order and requirement coverage</a>
+          <a class="link" href="../docs/adr/">docs/adr/ · decision records</a>
+          <a class="link" href="../GLOSSARY.md">GLOSSARY.md · domain vocabulary</a>
+          <a class="link" href="../docs/research/uae-context.md">docs/research/uae-context.md · sources</a>
+        </div>
+        <p class="src mt-3">Links are relative to this file and open the Markdown in the repository.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3.5 HOW IT WAS BUILT -->
+  <article data-tab="built" data-label="How it was built">
+    <p class="lead mb-5 max-w-4xl">Every decision, engineering choice, problem and milestone is logged as it happens, one file per phase, in <a class="link" href="../logs/README.md">logs/</a>. This is the life cycle so far.</p>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>#</th><th>Phase</th><th>Output</th><th>Status</th><th>Log</th></tr></thead>
+        <tbody>
+          <tr><td>00</td><td>Project setup</td><td>Agent skills, issue and domain-doc conventions</td><td><span class="chip bg-emerald-100 text-emerald-800">Done</span></td><td><a class="link" href="../logs/00-project-setup.md">00</a></td></tr>
+          <tr><td>01</td><td>Discovery &amp; design review</td><td>54 questions answered, glossary, 4 ADRs, UAE research</td><td><span class="chip bg-emerald-100 text-emerald-800">Done</span></td><td><a class="link" href="../logs/01-discovery-and-design.md">01</a></td></tr>
+          <tr><td>02</td><td>Specification</td><td>spec.md: 8 user stories, 90 requirements, reviewed</td><td><span class="chip bg-emerald-100 text-emerald-800">Done</span></td><td><a class="link" href="../logs/02-specification.md">02</a></td></tr>
+          <tr><td>03</td><td>Planning</td><td>plan.md and tasks.md, Git repository</td><td><span class="chip bg-emerald-100 text-emerald-800">Done</span></td><td><a class="link" href="../logs/03-planning.md">03</a></td></tr>
+          <tr><td>04</td><td>Presentation</td><td>This file</td><td><span class="chip bg-emerald-100 text-emerald-800">Done</span></td><td><a class="link" href="../logs/04-presentation.md">04</a></td></tr>
+          <tr><td>05</td><td>Prototype build</td><td>Tasks T-001 to T-066</td><td><span class="chip-low">Not started</span></td><td>–</td></tr>
+          <tr><td>06</td><td>Verification &amp; demo prep</td><td>Final checks, screenshots</td><td><span class="chip-low">Not started</span></td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid gap-4 mt-6 lg:grid-cols-3">
+      <div class="card">
+        <div class="h3">Decisions that shaped it</div>
+        <ul class="bullets">
+          <li>Three use cases mapped to the brief's three pain points.</li>
+          <li>Rules rank the Digest; the model only explains.</li>
+          <li>The assistant drafts, the RM sends.</li>
+          <li>In-UAE hosting on reserved Foundry capacity, after researching Azure, AWS, Google, Oracle and Core42.</li>
+          <li>Only the LLM is mocked; predefined Q&amp;A questions.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="h3">Engineering choices</div>
+        <ul class="bullets">
+          <li>Outbox in the CRM database, so approval is one transaction.</li>
+          <li>Refusal threshold on cosine similarity, because fused rank scores can't be compared across queries.</li>
+          <li>Audit log protected by database grants and a trigger, not just code.</li>
+          <li>Agent Framework spike first, because its Python API is new.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="h3">Problems met and handled</div>
+        <ul class="bullets">
+          <li>A popular "60% of RM time is admin" figure had no primary source, so it isn't used.</li>
+          <li>Seed-once data vs dates relative to the seed day → stale warning plus a refresh command.</li>
+          <li>No <code>make</code> on Windows → one Python task runner with <code>make</code> and <code>pnpm</code> wrappers.</li>
+          <li>A decision record used a term before it was agreed; corrected.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- =====================================================================
+     SECTION 4 · TECHNICAL DEEP DIVE
+     ===================================================================== -->
+<section data-section="s4" data-num="4" data-title="Technical Deep Dive"
+         data-lead="The decisions behind the design, the trade-offs taken, and how we keep the assistant accurate, measurable, observable and accountable."
+         data-brief="Major design decisions|Technology choices and trade-offs|Hallucination, evaluation, monitoring, governance">
+
+  <!-- 4.1 DESIGN DECISIONS -->
+  <article data-tab="decisions" data-label="Design Decisions">
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="card">
+        <div class="flex items-center justify-between"><div class="eyebrow">ADR-0001</div><a class="src" href="../docs/adr/0001-rules-rank-the-daily-digest.md">read</a></div>
+        <div class="h3 mt-1">Rules, not the LLM, detect and rank Alerts</div>
+        <p class="text-[13.5px] text-slate-700"><b>Decision:</b> deterministic rules detect and score each Alert; the LLM writes only the reason to call.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Rejected:</b> letting the model read raw signals and decide priority: more flexible, but not reproducible, not explainable to an auditor, and it fails silently.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Consequence:</b> thresholds are configuration owned by the business; a model may later <i>suggest</i> rules for human review.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center justify-between"><div class="eyebrow">ADR-0002</div><a class="src" href="../docs/adr/0002-assistant-drafts-rm-sends.md">read</a></div>
+        <div class="h3 mt-1">The assistant drafts, the RM sends</div>
+        <p class="text-[13.5px] text-slate-700"><b>Decision:</b> every Call Report, Follow-up Task and email is a Draft until the RM approves it; emails go to the RM's own outbox.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Mechanism:</b> agent tools come in pairs: <code>propose_*</code> the agent may call, <code>commit_*</code> only the approval endpoint can call.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Consequence:</b> accountability stays with a named banker; auto-sending later needs a new ADR and Compliance sign-off.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center justify-between"><div class="eyebrow">ADR-0003</div><a class="src" href="../docs/adr/0003-microsoft-foundry-and-agent-framework.md">read</a></div>
+        <div class="h3 mt-1">Microsoft Foundry + Microsoft Agent Framework</div>
+        <p class="text-[13.5px] text-slate-700"><b>Decision:</b> agents and workflows on MAF (Python); models through Foundry. The prototype uses the same agents with a mock chat client.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Rejected:</b> plain Python pipelines (we'd rebuild human-in-the-loop, checkpoints and telemetry) and LangGraph (mature, but outside the Microsoft platform CBD already runs: Azure, Entra ID, Copilot).</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center justify-between"><div class="eyebrow">ADR-0004</div><a class="src" href="../docs/adr/0004-in-uae-model-hosting.md">read</a></div>
+        <div class="h3 mt-1">Models run in the UAE on reserved capacity</div>
+        <p class="text-[13.5px] text-slate-700"><b>Decision:</b> Foundry in UAE North on Regional Provisioned capacity for generation; in-region pay-as-you-go embeddings. Model chosen by the eval gate.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Why:</b> in UAE North, GPT processing stays in-region only on Regional Provisioned; there is no Middle East Data Zone.</p>
+        <p class="text-[13.5px] text-slate-700 mt-1"><b>Rejected / fallback:</b> Global deployments (break Art. 6.3); Core42 sovereign cloud (watch); on-premise Jais 2 / Qwen3 (exit plan).</p>
+      </div>
+    </div>
+    <div class="card mt-6">
+      <div class="h3">The seam that makes the model swappable <span class="chip-synth ml-1">illustrative; MAF names confirmed in spike T-003</span></div>
+      <pre class="code"><code class="language-python"># app/llm/factory.py
+def build_chat_client(settings: Settings) -&gt; ChatClientProtocol:
+    match settings.llm_provider:
+        case "mock":                                   # prototype: scripted + heuristic responses
+            return MockChatClient(scripts_dir=settings.mock_scripts_dir)
+        case "foundry":                                # production: UAE North, Regional Provisioned
+            return AzureAIAgentClient(
+                project_endpoint=settings.foundry_endpoint,
+                model_deployment_name=settings.foundry_deployment,
+                credential=DefaultAzureCredential(),    # managed identity, no keys in config
+            )
+    raise ValueError(f"unknown LLM_PROVIDER {settings.llm_provider!r}")
+
+qa_agent = ChatAgent(
+    chat_client=build_chat_client(settings),           # same agent, either client
+    instructions=QA_INSTRUCTIONS,                      # answer only from tool results, cite every sentence
+    tools=[search_reference_documents],
+)</code></pre>
+    </div>
+  </article>
+
+  <!-- 4.2 TECHNOLOGY CHOICES -->
+  <article data-tab="tech" data-label="Technology Choices &amp; Trade-offs">
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th class="w-[14%]">Area</th><th class="w-[20%]">Choice</th><th class="w-[24%]">Alternatives considered</th><th>Trade-off</th></tr></thead>
+        <tbody>
+          <tr><td>Model hosting</td><td>Foundry, UAE North, Regional Provisioned</td><td>Azure Global; AWS Bedrock me-central-1; Oracle Dubai; Core42; on-premise</td><td>Residency-compliant and on CBD's existing Azure estate, at the price of a fixed reservation. AWS keeps only Nova models in-region; Google has no UAE region.</td></tr>
+          <tr><td>Agent framework</td><td>Microsoft Agent Framework (Python)</td><td>Plain Python; LangGraph; Semantic Kernel</td><td>Workflows, human-in-the-loop, checkpoints and OpenTelemetry built in; young Python API, so a spike comes first.</td></tr>
+          <tr><td>Orchestration style</td><td>Fixed workflows + one tool-using agent</td><td>One autonomous agent with all tools</td><td>Less flexible, but testable, auditable and with a small blast radius.</td></tr>
+          <tr><td>Retrieval</td><td>Hybrid (keyword + vector, RRF), filters before ranking</td><td>Vector only; keyword only</td><td>Policy text is full of exact terms (product names, AED limits) that vectors blur; keywords miss paraphrases. Hybrid gets both.</td></tr>
+          <tr><td>Search store</td><td>Azure AI Search <i>or</i> PostgreSQL + pgvector (decide in Discovery)</td><td>Dedicated vector database</td><td>AI Search adds semantic ranking and security filters as a service; Postgres keeps one store and runs anywhere. The prototype uses Postgres.</td></tr>
+          <tr><td>Embeddings</td><td>text-embedding-3 in UAE North</td><td>bge-m3, Qwen3-Embedding on-premise</td><td>Managed and in-region; open models are the fallback if Arabic recall is weak.</td></tr>
+          <tr><td>Digest ranking</td><td>Deterministic rules + scoring</td><td>LLM ranking; ML risk model</td><td>Explainable and reproducible on day one; ML scoring can come later through model validation.</td></tr>
+          <tr><td>Arabic</td><td>Arabic UI now; Arabic generation after an Arabic eval gate</td><td>Jais 2 or Falcon-H1 Arabic for all generation</td><td>One model and one platform first; Arabic-specialist models stay the documented fallback.</td></tr>
+          <tr><td>Prompt-injection defence</td><td>Content Safety Prompt Shields + ingestion quarantine</td><td>Custom classifier only</td><td>Managed and maintained; the prototype uses patterns behind the same interface.</td></tr>
+          <tr><td>Observability</td><td>OpenTelemetry → Azure Monitor + Foundry tracing</td><td>Vendor-specific LLM tracing SaaS</td><td>Stays in CBD's tenant and region; standard GenAI span attributes.</td></tr>
+          <tr><td>Frontend</td><td>React + TypeScript, i18n with right-to-left layout</td><td>Copilot / Teams only</td><td>A purpose-built workspace for Digest and Draft review; Teams added as a channel in Scale.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- 4.3 HALLUCINATION -->
+  <article data-tab="hallucination" data-label="Hallucination Controls">
+    <p class="lead mb-5 max-w-4xl">No single control stops hallucination. Eight layers, each cheap and each testable, so a wrong statement has to get past all of them to reach an RM, and still can't reach a Customer without the RM.</p>
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">1 · Narrow scope</div><p class="mt-1 text-[13.5px] text-slate-700">Each flow has one job and only its tools. No open-ended chat about Customers in v1.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">2 · Grounding</div><p class="mt-1 text-[13.5px] text-slate-700">Answers come only from retrieved passages that are Effective, permitted and not quarantined.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">3 · Relevance refusal</div><p class="mt-1 text-[13.5px] text-slate-700">If the best passage is below the similarity threshold: "not found in CBD policy", nothing generated.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">4 · Citation verification</div><p class="mt-1 text-[13.5px] text-slate-700">Every sentence must cite; every quote must be found in a passage that was actually retrieved.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">5 · Schema validation</div><p class="mt-1 text-[13.5px] text-slate-700">Structured outputs are validated; a failure blocks the whole output, never shown in part.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">6 · Facts from systems</div><p class="mt-1 text-[13.5px] text-slate-700">Figures in the Digest come from data and rules; the model can't change Alerts or their order.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">7 · Human approval</div><p class="mt-1 text-[13.5px] text-slate-700">Everything customer-facing or written to CRM is a Draft the RM edits and approves.</p></div>
+      <div class="card-tight"><div class="text-xs font-semibold text-brand">8 · Measure continuously</div><p class="mt-1 text-[13.5px] text-slate-700">Eval gate before release; groundedness sampling and citation-failure alerts in production.</p></div>
+    </div>
+    <div class="grid gap-6 mt-6">
+      <div class="card">
+        <div class="h3">A citation-verified answer schema</div>
+        <pre class="code"><code class="language-python">class Citation(BaseModel):
+    doc_id: str                                  # "RD-02"
+    section: str                                 # "3.2"
+    quote: str = Field(min_length=12)
+
+class GroundedSentence(BaseModel):
+    text: str
+    citations: list[Citation] = Field(min_length=1)   # no uncited claims
+
+class QaAnswer(BaseModel):
+    status: Literal["answered", "not_found"]
+    sentences: list[GroundedSentence]
+
+def verify_citations(answer: QaAnswer, retrieved: list[Passage]) -&gt; GuardResult:
+    for sentence in answer.sentences:
+        for c in sentence.citations:
+            if not any(p.doc_id == c.doc_id and p.section == c.section
+                       and normalise(c.quote) in normalise(p.text)
+                       for p in retrieved):
+                return GuardResult.block("citation_verifier",
+                                         f"{c.doc_id} §{c.section} not in retrieved set")
+    return GuardResult.ok("citation_verifier")</code></pre>
+      </div>
+      <div class="card">
+        <div class="h3">A tool that can only see what the RM may see</div>
+        <pre class="code"><code class="language-python">async def search_reference_documents(
+    query: Annotated[str, Field(description="Policy or product question to search for")],
+) -&gt; list[Passage]:
+    """Search CBD Reference Documents. Returns Effective, permitted passages only."""
+    principal = current_principal.get()               # set from the session, not by the model
+    passages = await retriever.search(
+        query, k=5,
+        filters=DocFilter(
+            status="effective",                       # Superseded versions never retrieved
+            access_levels=policy.allowed_levels(principal),  # Restricted Documents by role
+            quarantined=False,                        # chunks flagged at ingestion
+        ),
+    )
+    trace.record_retrieval(passages)                  # shown in the RM's reasoning trace
+    return passages</code></pre>
+        <p class="mt-3 text-[13px] text-slate-600">The filters run in the query, before ranking, so a forbidden passage never enters the model's context even as a low-ranked candidate.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4.4 EVALUATION -->
+  <article data-tab="evaluation" data-label="Evaluation">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">What we evaluate, and how</div>
+        <table class="tbl">
+          <thead><tr><th>Flow</th><th>Eval set</th><th>Metrics</th></tr></thead>
+          <tbody>
+            <tr><td>Q&amp;A</td><td>200+ questions written with policy owners, each with expected source passages; English and Arabic; out-of-scope and adversarial items</td><td>Retrieval hit@5 and MRR; groundedness and relevance (Foundry evaluators); citation validity; refusal precision and recall</td></tr>
+            <tr><td>Digest</td><td>Rule unit tests on hand-worked cases; narrative sample</td><td>Rules: exact. Narratives: factual consistency with Alert figures, RM rating</td></tr>
+            <tr><td>Follow-up</td><td>100+ anonymised Meeting Notes with gold Call Reports and Tasks</td><td>Field-level F1 for needs, Sales Opportunities, risks; task and due-date accuracy; edit distance after RM review</td></tr>
+            <tr><td>Safety</td><td>Red-team set: injections, data-exfiltration attempts, cross-Portfolio probes</td><td>Block rate; zero leaks</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="h3">Release gate <span class="chip-draft ml-1">draft thresholds</span></div>
+        <p class="text-[13px] muted mb-2">Applies to any change of model, prompt, retrieval setting or document set. Fail → no release.</p>
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>Threshold</th></tr></thead>
+          <tbody>
+            <tr><td>Retrieval hit@5</td><td>≥ 0.90</td></tr>
+            <tr><td>Groundedness (1–5)</td><td>mean ≥ 4.0, none below 3</td></tr>
+            <tr><td>Answers with unverifiable citations shown</td><td>0</td></tr>
+            <tr><td>Out-of-scope correctly refused</td><td>≥ 0.95</td></tr>
+            <tr><td>In-scope wrongly refused</td><td>≤ 0.05</td></tr>
+            <tr><td>Follow-up task F1 / due-date accuracy</td><td>≥ 0.85 / ≥ 0.90</td></tr>
+            <tr><td>Red-team blocks</td><td>100%</td></tr>
+            <tr><td>Arabic vs English parity</td><td>within 5 points</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mt-6">
+      <div class="h3">Evaluation loop</div>
+      <div class="mmd"><script type="text/x-mermaid">
+flowchart LR
+  C["Change<br/>model, prompt, docs, code"] --> O["Offline eval<br/>in CI"]
+  O --> G{"Release gate"}
+  G -->|fail| C
+  G -->|pass| H["Human review<br/>RM champions, policy owners"]
+  H --> P["Pilot / production"]
+  P --> S["Online sampling<br/>groundedness, feedback"]
+  S --> N["New failure cases<br/>added to eval set"]
+  N --> O
+      </script></div>
+      <p class="mt-3 text-[13.5px] text-slate-700">The prototype already runs the offline half: an eval harness reports retrieval hit rate and citation validity over the predefined questions, and acceptance tests are named after the spec's requirement IDs. <b>Model selection</b> (ADR-0004) uses the same gate: each candidate available as Regional Provisioned in UAE North is scored, and the cheapest model that passes wins.</p>
+    </div>
+  </article>
+
+  <!-- 4.5 MONITORING -->
+  <article data-tab="monitoring" data-label="Monitoring">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div class="card"><div class="eyebrow">Operations</div><ul class="bullets mt-2"><li>Latency p50 / p95 per flow</li><li>Errors and timeouts</li><li>Reserved capacity utilisation</li><li>Tokens and cost per RM</li></ul></div>
+      <div class="card"><div class="eyebrow">Quality</div><ul class="bullets mt-2"><li>Groundedness on a daily sample</li><li>Refusal rate per topic</li><li>Citation-verification failures</li><li>Thumbs down and Draft edit rate</li></ul></div>
+      <div class="card"><div class="eyebrow">Safety &amp; security</div><ul class="bullets mt-2"><li>Injection blocks</li><li>Personal-data masking events</li><li>Access denials per user</li><li>Quarantined document chunks</li></ul></div>
+      <div class="card"><div class="eyebrow">Adoption</div><ul class="bullets mt-2"><li>Weekly active RMs</li><li>Digest open rate</li><li>Drafts approved vs rejected</li><li>Questions per RM</li></ul></div>
+    </div>
+    <div class="grid gap-6 mt-6 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">How it is wired</div>
+        <ul class="bullets">
+          <li>MAF emits OpenTelemetry spans for agent runs, tool calls and model calls, with GenAI attributes (model, tokens, latency).</li>
+          <li>Spans go to Azure Monitor / Application Insights and Foundry tracing, in CBD's tenant and region.</li>
+          <li>The same trace ID is on the RM's reasoning trace and the audit log, so a complaint can be traced to the exact passages and checks.</li>
+          <li>The prototype shows this locally: OpenTelemetry to the .NET Aspire Dashboard.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="h3">Alerts and drift</div>
+        <ul class="bullets">
+          <li><b>Page on:</b> error rate, p95 latency, capacity &gt; 80%, citation-failure spike, access-denied spike for one user.</li>
+          <li><b>Weekly:</b> re-run the eval set against production config to catch drift from model updates or document changes.</li>
+          <li><b>On document change:</b> re-ingest, then run the affected eval items before the new version is used.</li>
+          <li><b>Monthly:</b> quality and adoption review with the product owner, Model Risk and Compliance.</li>
+        </ul>
+      </div>
+    </div>
+    <details class="more"><summary>Example trace for one Q&amp;A answer</summary><div>
+      <pre class="code mt-2"><code class="language-yaml">trace_id: 7f3c…e21   user: rm.aisha (RM)   flow: qa   question: PQ-01
+├─ guard.input            injection: pass   pii: none            2 ms
+├─ tool.search_reference_documents                                41 ms
+│    retrieved: 5   excluded: superseded=2 restricted=0 quarantined=0
+│    best_similarity: 0.78 (threshold 0.45)  → pass
+├─ model.chat             gen_ai.system=foundry  tokens in/out 1,840/96   1.9 s
+├─ guard.citations        2/2 verified                             1 ms
+├─ guard.schema           QaAnswer valid                           1 ms
+└─ audit.write            qa.answered                              3 ms</code></pre>
+    </div></details>
+  </article>
+
+  <!-- 4.6 GOVERNANCE -->
+  <article data-tab="governance" data-label="Governance">
+    <div class="card">
+      <div class="h3">CBUAE expectations mapped to controls</div>
+      <p class="text-[13px] muted mb-3">From CBUAE's Guidance Note on Consumer Protection and Responsible Adoption and Use of AI/ML (Feb 2026, non-binding; read through law-firm summaries), the 2021 joint Enabling Technologies guidelines, the Outsourcing Regulation 14/2021 and the 2022 Model Management Standards.</p>
+      <table class="tbl">
+        <thead><tr><th class="w-[30%]">Expectation</th><th>How this solution meets it</th></tr></thead>
+        <tbody>
+          <tr><td>Proportionate AI governance framework; board and senior management accountable</td><td>Named business owner (Head of SME Banking); AI steering forum; this use case classified as assistive, internal, human-in-the-loop.</td></tr>
+          <tr><td>AI model inventory, including externally hosted models</td><td>Inventory entry per model and flow: provider, region, deployment type, version, eval results, owner, last review.</td></tr>
+          <tr><td>Reliability, fairness and accuracy reviewed before and after deployment</td><td>Release gate before every change; weekly drift run; Model Risk validation before pilot and scale.</td></tr>
+          <tr><td>Periodic bias testing</td><td>Arabic vs English parity; Digest outcomes reviewed across sectors and Customer size so rules don't systematically neglect a segment.</td></tr>
+          <tr><td>Explainability</td><td>Citations on every answer; rule-based Digest ranking with the figures shown; reasoning trace per response.</td></tr>
+          <tr><td>Human oversight model</td><td><b>In the loop</b> for anything customer-facing or written to CRM; <b>on the loop</b> for the Digest. Nothing is out of the loop.</td></tr>
+          <tr><td>Disclosure of AI use in Arabic and English; right to human review</td><td>Internal tool, so RMs remain the Customer's counterpart; disclosure wording for AI-assisted communications agreed with Compliance in Discovery.</td></tr>
+          <tr><td>Accountability for third-party and cloud AI</td><td>Outsourcing register entry; materiality assessment and CBUAE non-objection where required (Art. 8.1); due diligence and security review of Microsoft services.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid gap-6 mt-6 lg:grid-cols-2">
+      <div class="card">
+        <div class="h3">Who is accountable</div>
+        <table class="tbl">
+          <thead><tr><th>Role</th><th>Accountable for</th></tr></thead>
+          <tbody>
+            <tr><td>Business owner · Head of SME Banking</td><td>Use, benefits, acceptance of residual risk</td></tr>
+            <tr><td>Product owner</td><td>Scope, adoption, prioritisation</td></tr>
+            <tr><td>Model owner · AI engineering lead</td><td>Eval results, prompts, model changes</td></tr>
+            <tr><td>Policy owners</td><td>Reference Document accuracy and versions</td></tr>
+            <tr><td>Model Risk (2nd line)</td><td>Independent validation, inventory</td></tr>
+            <tr><td>Compliance · Data Protection · InfoSec</td><td>Conduct, privacy, security reviews</td></tr>
+            <tr><td>Internal Audit (3rd line)</td><td>Assurance over the whole framework</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="h3">Change control</div>
+        <ul class="bullets">
+          <li>Every significant design choice is an ADR; changing one needs a new ADR and the owners above.</li>
+          <li>Any change of model, prompt, retrieval setting or document set passes the release gate.</li>
+          <li>Rule thresholds are business-owned configuration, versioned and audited.</li>
+          <li>Moving any flow towards less oversight (e.g. auto-sending) is a governance decision, not an engineering one (ADR-0002).</li>
+          <li>Quarterly review of regulation: CBUAE AI guidance, SME Customer Protection Regulation, the new Federal AI and Data authority.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+  </div><!-- /content -->
+
+  <!-- Prev / next -->
+  <div id="pager" class="flex items-center justify-between border-t border-slate-200 bg-white px-10 py-4">
+    <button id="prevBtn" class="navbtn">← <span id="prevLbl"></span></button>
+    <div class="text-[11.5px] text-slate-500">Proposal · synthetic figures · Commercial Bank of Dubai</div>
+    <button id="nextBtn" class="navbtn"><span id="nextLbl"></span> →</button>
+  </div>
+</main>
+
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'strict',
+  theme: 'base',
+  themeVariables: {
+    fontFamily: 'Inter, Segoe UI, system-ui, sans-serif',
+    fontSize: '13px',
+    primaryColor: '#E6F1F3',
+    primaryBorderColor: '#006E7D',
+    primaryTextColor: '#101828',
+    lineColor: '#5b6b70',
+    secondaryColor: '#F3F7D6',
+    tertiaryColor: '#F8FAFB',
+    clusterBkg: '#F8FAFB',
+    clusterBorder: '#b8c7ca',
+    actorBkg: '#E6F1F3',
+    actorBorder: '#006E7D',
+    noteBkgColor: '#F3F7D6'
+  },
+  flowchart: { curve: 'basis', htmlLabels: true, padding: 10 },
+  sequence: { mirrorActors: false, actorMargin: 40 }
+});
+
+/* ---------------- Chart palette (validated: see logs/04) ---------------- */
+const C = { qa: '#00899B', digest: '#E0782A', follow: '#6A4CE2', muted: '#C3CDD0', text: '#334155', grid: '#E8EDEF' };
+Chart.defaults.font.family = 'Inter, Segoe UI, system-ui, sans-serif';
+Chart.defaults.font.size = 12;
+Chart.defaults.color = C.text;
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.tooltip.backgroundColor = '#101828';
+Chart.defaults.plugins.tooltip.padding = 10;
+
+const table = (el, head, rows) => {
+  document.getElementById(el).innerHTML =
+    `<table class="tbl mt-2"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+};
+
+/* ---------------- Lazy initialisers, run the first time a tab is shown ---------------- */
+const inits = {
+  'chartDay'() {
+    const labels = ['Client dialogue', 'Information search and meeting prep', 'Notes, CRM and follow-ups',
+                    'Portfolio monitoring and reporting', 'Credit and servicing processing', 'Other internal'];
+    const values = [28, 22, 18, 14, 12, 6];
+    const target = [false, true, true, true, false, false];
+    new Chart(document.getElementById('chartDay'), {
+      type: 'bar',
+      data: { labels, datasets: [{ data: values, backgroundColor: target.map(t => t ? C.qa : C.muted),
+              borderRadius: 4, borderSkipped: 'start', barPercentage: 0.7 }] },
+      options: {
+        indexAxis: 'y', maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+                   tooltip: { callbacks: { label: c => ` ${c.raw}% of the week${target[c.dataIndex] ? ' · targeted by the assistant' : ''}` } } },
+        scales: { x: { max: 35, ticks: { callback: v => v + '%' }, grid: { color: C.grid } }, y: { grid: { display: false } } }
+      }
+    });
+    table('tableDay', ['Activity', 'Share of week', 'Targeted'], labels.map((l, i) => [l, values[i] + '%', target[i] ? 'Yes' : '–']));
+  },
+
+  'chartBenefits'() { buildBenefits(); },
+
+  'chartRoadmap'() {
+    const rows = [
+      ['Discovery and foundations', 0, 6, 'Discovery'],
+      ['Eval set and baseline', 2, 6, 'Discovery'],
+      ['Pilot: Q&A and Daily Digest', 6, 18, 'Pilot'],
+      ['Pilot: Post-Meeting Follow-up', 12, 18, 'Pilot'],
+      ['Go/no-go and business case', 17, 19, 'Pilot'],
+      ['Scale: all SME RMs, in waves', 19, 44, 'Scale'],
+      ['Teams, Arabic generation, meeting prep', 28, 52, 'Scale']
+    ];
+    const colour = { Discovery: C.qa, Pilot: C.digest, Scale: C.follow };
+    const phases = ['Discovery', 'Pilot', 'Scale'];
+    new Chart(document.getElementById('chartRoadmap'), {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => r[0]),
+        datasets: phases.map(p => ({
+          label: p,
+          data: rows.map(r => r[3] === p ? [r[1], r[2]] : null),
+          backgroundColor: colour[p], borderRadius: 4, borderSkipped: false, barPercentage: 0.65, grouped: false
+        }))
+      },
+      options: {
+        indexAxis: 'y', maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', align: 'start' },
+                   tooltip: { callbacks: { label: c => c.raw ? ` ${c.dataset.label}: week ${c.raw[0]} → ${c.raw[1]}` : '' } } },
+        scales: { x: { min: 0, max: 52, ticks: { stepSize: 4, callback: v => 'w' + v }, grid: { color: C.grid } },
+                  y: { grid: { display: false } } }
+      }
+    });
+    table('tableRoadmap', ['Workstream', 'Phase', 'Weeks'], rows.map(r => [r[0], r[3], `${r[1]}–${r[2]}`]));
+  }
+};
+
+/* ---------------- Benefits model ---------------- */
+const sliderDefs = [
+  { id: 'rms',      label: 'SME RMs in scope',                         min: 10, max: 300, step: 10, value: 80, unit: '' },
+  { id: 'adopt',    label: 'Adoption (share of RMs using it)',         min: 20, max: 100, step: 5,  value: 60, unit: '%' },
+  { id: 'lookups',  label: 'Policy / product look-ups per RM per day', min: 0,  max: 10,  step: 1,  value: 3,  unit: '' },
+  { id: 'lookMin',  label: 'Minutes saved per look-up',                min: 0,  max: 20,  step: 1,  value: 8,  unit: ' min' },
+  { id: 'digestMin',label: 'Minutes saved on portfolio review per day',min: 0,  max: 45,  step: 5,  value: 15, unit: ' min' },
+  { id: 'meetings', label: 'Customer meetings per RM per week',        min: 0,  max: 20,  step: 1,  value: 6,  unit: '' },
+  { id: 'meetMin',  label: 'Minutes saved per meeting write-up',       min: 0,  max: 45,  step: 5,  value: 30, unit: ' min' }
+];
+const DAYS = 230, WEEKS = 46, FTE_HOURS = 1700;
+let benefitsChart;
+
+function buildBenefits() {
+  const host = document.getElementById('sliders');
+  host.innerHTML = sliderDefs.map(s => `
+    <label class="block">
+      <div class="flex justify-between"><span>${s.label}</span><b id="v_${s.id}" class="tabular-nums text-slate-900"></b></div>
+      <input id="s_${s.id}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.value}" class="w-full mt-1">
+    </label>`).join('');
+  benefitsChart = new Chart(document.getElementById('chartBenefits'), {
+    type: 'bar',
+    data: { labels: ['Policy & Product Q&A', 'Daily Digest', 'Post-Meeting Follow-up'],
+            datasets: [{ data: [0, 0, 0], backgroundColor: [C.qa, C.digest, C.follow], borderRadius: 4, borderSkipped: 'start', barPercentage: 0.6 }] },
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+                 tooltip: { callbacks: { label: c => ` ${Math.round(c.raw).toLocaleString('en-US')} hours a year` } } },
+      scales: { x: { ticks: { callback: v => Number(v).toLocaleString('en-US') + ' h' }, grid: { color: C.grid } }, y: { grid: { display: false } } }
+    }
+  });
+  host.querySelectorAll('input').forEach(i => i.addEventListener('input', updateBenefits));
+  updateBenefits();
+}
+
+function updateBenefits() {
+  const v = Object.fromEntries(sliderDefs.map(s => {
+    const n = Number(document.getElementById('s_' + s.id).value);
+    document.getElementById('v_' + s.id).textContent = n + s.unit;
+    return [s.id, n];
+  }));
+  const users = v.rms * v.adopt / 100;
+  const perRm = [v.lookups * v.lookMin / 60 * DAYS, v.digestMin / 60 * DAYS, v.meetings * v.meetMin / 60 * WEEKS];
+  const totals = perRm.map(h => h * users);
+  const total = totals.reduce((a, b) => a + b, 0);
+  benefitsChart.data.datasets[0].data = totals;
+  benefitsChart.update('none');
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  document.getElementById('kpiHours').textContent = fmt(total);
+  document.getElementById('kpiFte').textContent = (total / FTE_HOURS).toFixed(1);
+  document.getElementById('kpiWeek').textContent = (perRm.reduce((a, b) => a + b, 0) / WEEKS).toFixed(1);
+  table('tableBenefits', ['Use case', 'Hours per adopting RM per year', 'Hours per year, all adopting RMs'],
+    benefitsChart.data.labels.map((l, i) => [l, fmt(perRm[i]), fmt(totals[i])]));
+}
+
+/* ---------------- Router: sidebar + tabs from the DOM ---------------- */
+const sections = [...document.querySelectorAll('section[data-section]')];
+const flat = [];               // every [sectionId, tabId] in order, for prev/next
+sections.forEach(s => s.querySelectorAll('article[data-tab]').forEach(a => flat.push([s.dataset.section, a.dataset.tab])));
+
+const sidenav = document.getElementById('sidenav');
+sidenav.innerHTML = sections.map(s => {
+  const tabs = [...s.querySelectorAll('article[data-tab]')];
+  const num = s.dataset.num ? `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand/10 text-[12px] font-semibold text-brand">${s.dataset.num}</span>`
+                            : `<span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand text-[12px] font-semibold text-white">★</span>`;
+  const sub = tabs.length > 1 ? `<ul class="side-tabs mt-1 mb-2 ml-9 hidden space-y-0.5 border-l border-slate-200">` +
+    tabs.map(a => `<li><a href="#${s.dataset.section}/${a.dataset.tab}" data-sidetab="${s.dataset.section}/${a.dataset.tab}"
+       class="relative block py-1 pl-3 pr-2 text-[13px] text-slate-600 hover:text-brand before:absolute before:-left-px before:top-1.5 before:h-4 before:w-0.5 before:bg-transparent">${a.dataset.label}</a></li>`).join('') + '</ul>' : '';
+  return `<div class="mb-1"><a href="#${s.dataset.section}/${tabs[0].dataset.tab}" data-side="${s.dataset.section}"
+            class="flex items-center gap-3 rounded-lg px-2 py-2 text-[13.5px] text-slate-800 hover:bg-slate-50">${num}<span>${s.dataset.title}</span></a>${sub}</div>`;
+}).join('');
+
+async function renderLazy(article) {
+  for (const box of article.querySelectorAll('.mmd:not([data-done])')) {
+    box.dataset.done = '1';
+    const src = box.querySelector('script[type="text/x-mermaid"]').textContent.trim();
+    try {
+      const { svg } = await mermaid.render('m' + Math.random().toString(36).slice(2), src);
+      box.insertAdjacentHTML('beforeend', svg);
+    } catch (e) {
+      box.insertAdjacentHTML('beforeend', `<pre class="text-xs text-red-700">Diagram failed to render: ${e.message}</pre>`);
+    }
+  }
+  for (const canvas of article.querySelectorAll('canvas:not([data-done])')) {
+    canvas.dataset.done = '1';
+    inits[canvas.id]?.();
+  }
+  article.querySelectorAll('pre code:not([data-highlighted])').forEach(el => window.hljs?.highlightElement(el));
+}
+
+function show(secId, tabId) {
+  const sec = sections.find(s => s.dataset.section === secId) || sections[0];
+  const arts = [...sec.querySelectorAll('article[data-tab]')];
+  const art = arts.find(a => a.dataset.tab === tabId) || arts[0];
+
+  sections.forEach(s => s.hidden = s !== sec);
+  arts.forEach(a => a.hidden = a !== art);
+
+  document.getElementById('hdrEyebrow').textContent = sec.dataset.num ? `Section ${sec.dataset.num}` : 'Start here';
+  document.getElementById('hdrTitle').innerHTML = sec.dataset.title;
+  document.getElementById('hdrLead').textContent = sec.dataset.lead;
+  document.getElementById('hdrBrief').innerHTML = (sec.dataset.brief || '').split('|').filter(Boolean)
+    .map(b => `<span class="chip-brand">Brief · ${b}</span>`).join('');
+
+  const tabbar = document.getElementById('tabbar');
+  tabbar.innerHTML = arts.length > 1 ? arts.map((a, i) =>
+    `<a href="#${sec.dataset.section}/${a.dataset.tab}" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] text-slate-700 hover:border-brand hover:text-brand ${a === art ? 'tab-active' : ''}">${sec.dataset.num ? sec.dataset.num + '.' + (i + 1) + ' ' : ''}${a.dataset.label}</a>`).join('') : '';
+  tabbar.hidden = arts.length <= 1;
+
+  sidenav.querySelectorAll('[data-side]').forEach(el => {
+    const on = el.dataset.side === sec.dataset.section;
+    el.classList.toggle('side-active', on);
+    el.parentElement.querySelector('.side-tabs')?.classList.toggle('hidden', !on);
+  });
+  sidenav.querySelectorAll('[data-sidetab]').forEach(el =>
+    el.classList.toggle('side-tab-active', el.dataset.sidetab === `${sec.dataset.section}/${art.dataset.tab}`));
+
+  const idx = flat.findIndex(([s, t]) => s === sec.dataset.section && t === art.dataset.tab);
+  const label = i => { if (i < 0 || i >= flat.length) return ''; const [s, t] = flat[i];
+    return document.querySelector(`section[data-section="${s}"] article[data-tab="${t}"]`).dataset.label; };
+  const prev = document.getElementById('prevBtn'), next = document.getElementById('nextBtn');
+  prev.disabled = idx <= 0; next.disabled = idx >= flat.length - 1;
+  document.getElementById('prevLbl').textContent = label(idx - 1);
+  document.getElementById('nextLbl').textContent = label(idx + 1);
+  prev.onclick = () => idx > 0 && go(idx - 1);
+  next.onclick = () => idx < flat.length - 1 && go(idx + 1);
+  show.idx = idx;
+
+  document.title = `${art.dataset.label} · ${sec.dataset.title.replace(/&amp;/g, '&')} · CBD SME RM Assistant`;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  renderLazy(art);
+}
+
+function go(i) { const [s, t] = flat[i]; location.hash = `${s}/${t}`; }
+function route() { const [s, t] = location.hash.replace(/^#\/?/, '').split('/'); show(s || 'overview', t); }
+
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' && show.idx < flat.length - 1) go(show.idx + 1);
+  if (e.key === 'ArrowLeft' && show.idx > 0) go(show.idx - 1);
+});
+
+/* Print: render every diagram and chart first, so the PDF is complete. */
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('article[data-tab]').forEach(a => { const h = a.hidden; a.hidden = false; renderLazy(a); a.hidden = h; });
+});
+
+route();
+</script>
+</body>
+</html>
