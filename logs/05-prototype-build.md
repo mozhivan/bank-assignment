@@ -118,97 +118,102 @@ All five behaviours work, so FR-036 and FR-120 can be built on MAF as planned. T
 
 A script appended the T-002 entries with Python's Windows default encoding (cp1252), so their `·` characters weren't UTF-8, and the next edit failed. The T-003 commit therefore went out without these entries. The file was repaired by decoding only the invalid bytes as cp1252, and the entries were added in a follow-up commit. File edits now go through UTF-8-only tools.
 
-### 2026-12-09 Â· CHOICE Â· Backend images are built on Debian trixie, with the venv in /opt/venv
-**By:** Claude Â· **Refs:** T-004, plan Â§9.1, [`Dockerfile`](../prototype/backend/Dockerfile)
+### 2026-12-09 · CHOICE · Backend images are built on Debian trixie, with the venv in /opt/venv
+**By:** Claude · **Refs:** T-004, plan §9.1, [`Dockerfile`](../prototype/backend/Dockerfile)
 
 uv 0.13.13 no longer publishes `bookworm` images, so `base` is `ghcr.io/astral-sh/uv:0.13.13-python3.12-trixie-slim` and `runtime` is `python:3.12-slim-trixie`, the same Debian and Python. `base` installs only the locked dependencies, `models` downloads the fastembed model into `/models` in its own layer, and `runtime` copies both, runs as a non-root user and sets `HF_HUB_OFFLINE=1`. `test` adds the `dev` group (pytest, pytest-asyncio, httpx) and the tests. `uv.lock` was made with the same uv image, so nothing needs uv on the host. The runtime image is 1.12 GB, most of it onnxruntime and the model.
 
-### 2026-12-09 Â· CHOICE Â· The app is built by a factory; settings default to .env.example
-**By:** Claude Â· **Refs:** T-004, [`app/main.py`](../prototype/backend/app/main.py), [`app/config.py`](../prototype/backend/app/config.py)
+### 2026-12-09 · CHOICE · The app is built by a factory; settings default to .env.example
+**By:** Claude · **Refs:** T-004, [`app/main.py`](../prototype/backend/app/main.py), [`app/config.py`](../prototype/backend/app/config.py)
 
 Uvicorn runs `app.main:create_app --factory`, so importing the app has no side effects and tests can build their own. `Settings` defaults match `.env.example`; Compose passes `.env` only if it exists. `DATABASE_SUFFIX=_test` points all four engines at the test twins (for T-007), and an empty `OTEL_EXPORTER_OTLP_ENDPOINT` turns export off. MAF's `configure_otel_providers` sets up the OpenTelemetry providers, so FastAPI, SQLAlchemy and MAF spans share one exporter.
 
-### 2026-12-09 Â· CHOICE Â· /api/health answers 503 "degraded" when a database is down
-**By:** Claude Â· **Refs:** T-004, plan Â§7
+### 2026-12-09 · CHOICE · /api/health answers 503 "degraded" when a database is down
+**By:** Claude · **Refs:** T-004, plan §7
 
 It checks the four databases in parallel with `SELECT 1` as `app_rw` (3 s timeout each) and returns `{status, databases: {name: "ok" | "error: <type>"}}`. Errors from every route use `{error: {code, message, trace_id}}`; an unhandled exception returns `internal_error` with no detail, and the detail goes to the log. Health requests are traced like any other, which gives the dashboard check something to find; Compose has no health check on `backend`, so they don't flood it.
 
-### 2026-12-09 Â· OPEN Â· The API docs page loads Swagger UI from a CDN
-**By:** Claude Â· **Refs:** T-004, NFR-001
+### 2026-12-09 · OPEN · The API docs page loads Swagger UI from a CDN
+**By:** Claude · **Refs:** T-004, NFR-001
 
 FastAPI's `/api/docs` pulls Swagger UI's JavaScript and CSS from `cdn.jsdelivr.net`, so with no network the page is blank. The backend itself makes no outbound calls, and the product UI doesn't use this page; it's a developer aid. If the offline demo (T-066) should include it, the assets can be served locally. Left as is for now.
 
-### 2026-12-09 Â· MILESTONE Â· T-004 done: backend skeleton
-**By:** Claude Â· **Refs:** T-004
+### 2026-12-09 · MILESTONE · T-004 done: backend skeleton
+**By:** Claude · **Refs:** T-004
 
 `/api/health` reports `crm`, `core_banking`, `knowledge` and `assistant` OK. The request and its SQLAlchemy queries appear as a trace for `rm-assistant-backend` in the Aspire Dashboard, under the same trace ID the 404 error body returned. With `--network none` the image starts, embeds English and Arabic with the baked-in model (384 dimensions) and answers health with 503 and every database unreachable. The `up` URL for API docs is now `/api/docs`.
 
-### 2026-12-09 Â· CHOICE Â· Models per database; initial migrations generated from them, then reviewed
-**By:** Claude Â· **Refs:** T-005, plan Â§6, [`app/db/models/`](../prototype/backend/app/db/models/), [`migrations/`](../prototype/backend/migrations/)
+### 2026-12-09 · CHOICE · Models per database; initial migrations generated from them, then reviewed
+**By:** Claude · **Refs:** T-005, plan §6, [`app/db/models/`](../prototype/backend/app/db/models/), [`migrations/`](../prototype/backend/migrations/)
 
-Each store has its own `DeclarativeBase` in `app/db/models/<db>.py`, so no model can point at another database (NFR-005). Each Alembic environment (`alembic -n <db>`) shares one `migrations/_env.py` and runs as `job_admin`. The `0001_initial` revisions were autogenerated from the models, then edited by hand to add the grants, the audit trigger and the pgvector import. Additions to plan Â§6: `workflow_checkpoints.workflow_name`, because MAF's `CheckpointStorage` lists checkpoints by workflow name (T-003); `sessions.id` is text, the 256-bit session ID of plan Â§5.1 rather than a UUID; `draft_edits` and `ingestion_items` get an `id` too; `CHECK` constraints on the enumerated columns; `audit_events.user_id` has no foreign key, because failed sign-ins name users that don't exist. Full-text search uses the `english` configuration, since generated content is in English (FR-111).
+Each store has its own `DeclarativeBase` in `app/db/models/<db>.py`, so no model can point at another database (NFR-005). Each Alembic environment (`alembic -n <db>`) shares one `migrations/_env.py` and runs as `job_admin`. The `0001_initial` revisions were autogenerated from the models, then edited by hand to add the grants, the audit trigger and the pgvector import. Additions to plan §6: `workflow_checkpoints.workflow_name`, because MAF's `CheckpointStorage` lists checkpoints by workflow name (T-003); `sessions.id` is text, the 256-bit session ID of plan §5.1 rather than a UUID; `draft_edits` and `ingestion_items` get an `id` too; `CHECK` constraints on the enumerated columns; `audit_events.user_id` has no foreign key, because failed sign-ins name users that don't exist. Full-text search uses the `english` configuration, since generated content is in English (FR-111).
 
-### 2026-12-09 Â· CHOICE Â· app_rw gets only the grants its routes need
-**By:** Claude Â· **Refs:** T-005, plan Â§5.7, Â§5.9, NFR-005
+### 2026-12-09 · CHOICE · app_rw gets only the grants its routes need
+**By:** Claude · **Refs:** T-005, plan §5.7, §5.9, NFR-005
 
 `crm`: `SELECT` on every table, `INSERT` only on `call_reports`, `follow_up_tasks` and `outbox_emails`, which an approved follow-up commits. `core_banking` and `knowledge`: `SELECT` only, since the seed and ingestion jobs write as `job_admin`. `assistant`: `SELECT` on `users` and `seed_state`; full DML on `sessions`, `drafts`, `draft_edits`, `workflow_checkpoints`, `traces` and `digest_cache`; `SELECT, INSERT` on `eval_runs` and `audit_events`. A later migration that adds a table grants its own privileges through `migrations/_grants.py`.
 
-### 2026-12-09 Â· CHOICE Â· The audit trigger also stops the owner; only TRUNCATE gets past it
-**By:** Claude Â· **Refs:** T-005, FR-061, plan Â§5.9
+### 2026-12-09 · CHOICE · The audit trigger also stops the owner; only TRUNCATE gets past it
+**By:** Claude · **Refs:** T-005, FR-061, plan §5.9
 
-`app_rw` has no `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`, and a row trigger rejects `UPDATE` and `DELETE` for every role, `job_admin` included. `TRUNCATE`, which fires no row trigger, stays possible for the owner only: the T-007 test fixtures need it to clean the `*_test` databases, and `reset` drops the databases anyway (the exception plan Â§5.9 allows). Alternative considered: a statement trigger on `TRUNCATE` too, rejected because the fixtures would then have to disable it.
+`app_rw` has no `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`, and a row trigger rejects `UPDATE` and `DELETE` for every role, `job_admin` included. `TRUNCATE`, which fires no row trigger, stays possible for the owner only: the T-007 test fixtures need it to clean the `*_test` databases, and `reset` drops the databases anyway (the exception plan §5.9 allows). Alternative considered: a statement trigger on `TRUNCATE` too, rejected because the fixtures would then have to disable it.
 
-### 2026-12-09 Â· MILESTONE Â· T-005 done: migrations, grants and the insert-only audit table
-**By:** Claude Â· **Refs:** T-005
+### 2026-12-09 · MILESTONE · T-005 done: migrations, grants and the insert-only audit table
+**By:** Claude · **Refs:** T-005
 
 `python -m jobs.migrate` applied `0001` to all four databases, then reported all four up to date on a second run; with `DATABASE_SUFFIX=_test` it did the same for the twins, and `alembic downgrade base` followed by a new migrate worked there. As `app_rw`, `INSERT` into `audit_events` works and `UPDATE`, `DELETE` and `TRUNCATE` are refused; as `job_admin`, `UPDATE` and `DELETE` are refused by the trigger. `app_rw` also can't write to `knowledge` or to `assistant.users`.
 
-### 2026-12-09 Â· CHOICE Â· Frontend on the current majors: Vite 8, React 19, TypeScript 7, Tailwind 4
-**By:** Claude Â· **Refs:** T-006, plan Â§2, Â§8, [`package.json`](../prototype/frontend/package.json)
+### 2026-12-09 · CHOICE · Frontend on the current majors: Vite 8, React 19, TypeScript 7, Tailwind 4
+**By:** Claude · **Refs:** T-006, plan §2, §8, [`package.json`](../prototype/frontend/package.json)
 
 Latest stable at build time: Vite 8.4, React 19.3, TypeScript 7.0 (the native compiler, which drops `baseUrl`, so the `@/*` alias is a plain `paths` entry), Tailwind 4.3 through `@tailwindcss/vite`, react-router 8.5, TanStack Query 5, i18next 27 with react-i18next 18, and shadcn/ui components (button, badge, dropdown menu) on `radix-ui`. pnpm 12.28.0 through Corepack, the same pin as the root. Inter and Noto Sans Arabic come from `@fontsource`, so fonts are bundled. The bundle is 528 kB of JavaScript (168 kB gzipped); Vite warns above 500 kB, which is left alone until the real pages exist.
 
-### 2026-12-09 Â· PROBLEM Â· The shadcn CLI installed an unrelated npm package named `cn`
-**By:** Claude Â· **Refs:** T-006
+### 2026-12-09 · PROBLEM · The shadcn CLI installed an unrelated npm package named `cn`
+**By:** Claude · **Refs:** T-006
 
 `shadcn add` resolved the `utils` alias to the bare module `cn` and added that package from npm, instead of importing `cn` from `@/lib/utils`. The package was removed and the three components now import `@/lib/utils`; `pnpm-lock.yaml` has no trace of it. Later `shadcn add` runs need the same check.
 
-### 2026-12-09 Â· CHOICE Â· CBD's logo is downloaded once and committed
-**By:** Claude Â· **Refs:** T-006, NFR-001, NFR-007, [`docs/research/uae-context.md`](../docs/research/uae-context.md)
+### 2026-12-09 · CHOICE · CBD's logo is downloaded once and committed
+**By:** Claude · **Refs:** T-006, NFR-001, NFR-007, [`docs/research/uae-context.md`](../docs/research/uae-context.md)
 
 The SVG from the URL in the brand research is stored at `public/brand/cbd-logo.svg` (5.9 kB). It was checked for scripts and external references first; it has neither. The theme maps CBD teal `#006E7D`, dark teal `#034142` and lime `#C0DF16` onto the shadcn CSS variables. The language choice is kept in `localStorage` under `rm-assistant.language`.
 
-### 2026-12-09 Â· CHOICE Â· nginx streams the API unbuffered and lets the backend reject large uploads
-**By:** Claude Â· **Refs:** T-006, plan Â§8, FR-031, [`nginx.conf`](../prototype/frontend/nginx.conf)
+### 2026-12-09 · CHOICE · nginx streams the API unbuffered and lets the backend reject large uploads
+**By:** Claude · **Refs:** T-006, plan §8, FR-031, [`nginx.conf`](../prototype/frontend/nginx.conf)
 
 `/api/` is proxied with `proxy_buffering off`, so Q&A tokens over SSE arrive as they're sent, and with `client_max_body_size 1m`, so an upload over 800 KB still reaches the backend and gets its own error message rather than nginx's. Other paths fall back to `index.html` for client-side routes. The Dockerfile's `test` stage runs `pnpm run test`, which T-007 defines.
 
-### 2026-12-09 Â· CHOICE Â· The network-tab check was automated with headless Chromium
-**By:** Claude Â· **Refs:** T-006, NFR-001, FR-110
+### 2026-12-09 · CHOICE · The network-tab check was automated with headless Chromium
+**By:** Claude · **Refs:** T-006, NFR-001, FR-110
 
-In place of looking at a browser's network tab by hand, a Playwright script (`mcr.microsoft.com/playwright/python:v1.65.3-noble`, on the Compose network) loaded the shell, recorded every request, switched to Arabic and reloaded. It found 21 requests, all to the frontend itself. In Arabic, `<html>` has `lang="ar" dir="rtl"`, the logo and the first navigation item move from x = 16 to the right edge (x â‰ˆ 1150 of 1280), and the choice survives the reload. The check is a one-off; T-066 repeats it by hand.
+In place of looking at a browser's network tab by hand, a Playwright script (`mcr.microsoft.com/playwright/python:v1.65.3-noble`, on the Compose network) loaded the shell, recorded every request, switched to Arabic and reloaded. It found 21 requests, all to the frontend itself. In Arabic, `<html>` has `lang="ar" dir="rtl"`, the logo and the first navigation item move from x = 16 to the right edge (x ≈ 1150 of 1280), and the choice survives the reload. The check is a one-off; T-066 repeats it by hand.
 
-### 2026-12-09 Â· MILESTONE Â· T-006 done: frontend skeleton
-**By:** Claude Â· **Refs:** T-006
+### 2026-12-09 · MILESTONE · T-006 done: frontend skeleton
+**By:** Claude · **Refs:** T-006
 
-`make up` now also builds and starts `frontend`, which serves the shell at `:8080`: CBD logo, the six navigation entries from plan Â§8 as placeholders, the "Prototype: synthetic data" badge, the language switch, the user-menu placeholder and a link to the telemetry dashboard. `/api` reaches the backend through nginx, and no request leaves the stack.
+`make up` now also builds and starts `frontend`, which serves the shell at `:8080`: CBD logo, the six navigation entries from plan §8 as placeholders, the "Prototype: synthetic data" badge, the language switch, the user-menu placeholder and a link to the telemetry dashboard. `/api` reaches the backend through nginx, and no request leaves the stack.
 
-### 2026-12-09 Â· CHOICE Â· The coverage matrix scans test names and runs on the host
-**By:** Claude Â· **Refs:** T-007, FR-130, SC-005, plan Â§11, [`coverage_matrix.py`](../prototype/backend/tests/coverage_matrix.py)
+### 2026-12-09 · CHOICE · The coverage matrix scans test names and runs on the host
+**By:** Claude · **Refs:** T-007, FR-130, SC-005, plan §11, [`coverage_matrix.py`](../prototype/backend/tests/coverage_matrix.py)
 
 It reads the IDs **defined** in `spec.md` (list items that start with a bold `AS-`, `FR-`, `NFR-` or `SC-` ID; mentions in running text don't count), and the IDs named by tests: Python `def test_AS_1_1a_...` / `test_FR_024_...`, and Vitest `it`/`test`/`describe` titles such as `"FR-131: ..."`. A requirement is covered when a test names it; whether that test passes is what the suites report. AS-4.1(c) dictation gets its own manual row next to AS-4.1, and AS-8.5 is manual. It uses only the standard library, so `scripts/dev.py test` runs it with the host's Python after both suites, as CI will; `--strict` (exit 1 if anything is missing) is there for T-062. Alternative considered: a pytest plugin, rejected because it can't see the frontend's tests.
 
-### 2026-12-09 Â· CHOICE Â· Demo usernames: rm.aisha, rm.omar and tl.layla
-**By:** Claude Â· **Refs:** T-007, spec Â§3, [`seed/identities.py`](../prototype/backend/seed/identities.py)
+### 2026-12-09 · CHOICE · Demo usernames: rm.aisha, rm.omar and tl.layla
+**By:** Claude · **Refs:** T-007, spec §3, [`seed/identities.py`](../prototype/backend/seed/identities.py)
 
-The test fixtures need the identities before the seed job (T-010) exists, so they are defined once in `seed/identities.py`: RM A `rm.aisha` (the name the presentation's trace example already uses), RM B `rm.omar` and Team Lead `tl.layla`, all fictitious. T-010 seeds from the same module. The `sign_in` fixtures call `POST /api/auth/login` from plan Â§5.1, so they work from T-030 on; nothing uses them yet.
+The test fixtures need the identities before the seed job (T-010) exists, so they are defined once in `seed/identities.py`: RM A `rm.aisha` (the name the presentation's trace example already uses), RM B `rm.omar` and Team Lead `tl.layla`, all fictitious. T-010 seeds from the same module. The `sign_in` fixtures call `POST /api/auth/login` from plan §5.1, so they work from T-030 on; nothing uses them yet.
 
-### 2026-12-09 Â· CHOICE Â· Each backend test starts from empty test databases
-**By:** Claude Â· **Refs:** T-007, plan Â§11, [`tests/conftest.py`](../prototype/backend/tests/conftest.py)
+### 2026-12-09 · CHOICE · Each backend test starts from empty test databases
+**By:** Claude · **Refs:** T-007, plan §11, [`tests/conftest.py`](../prototype/backend/tests/conftest.py)
 
 `conftest.py` sets `DATABASE_SUFFIX=_test` before the settings load and refuses to run otherwise. Pending migrations are applied once per session; before each test that uses the app, every table but `alembic_version` in the four test databases is truncated as `job_admin`, the only role allowed to empty the audit log. The client is httpx over ASGI. With telemetry export off, the app now installs an in-process tracer provider, so every response still carries a trace ID (NFR-006). `make test` builds both test images first, so it always tests the current code.
 
-### 2026-12-09 Â· MILESTONE Â· T-007 done: test harness and coverage report
-**By:** Claude Â· **Refs:** T-007
+### 2026-12-09 · MILESTONE · T-007 done: test harness and coverage report
+**By:** Claude · **Refs:** T-007
 
 `python scripts/dev.py test` (the target behind `make test` and `pnpm run test`) ran 8 backend tests (3 placeholder API tests against the test databases and 5 unit tests of the matrix parser) and 2 frontend placeholder tests, all passing, then printed the matrix: 0 covered, 2 manual (AS-4.1c, AS-8.5) and 136 missing (46 AS, 74 FR, 9 NFR, 7 SC). No placeholder test names a requirement.
+
+### 2026-12-09 · CHOICE · Swagger UI is baked into the backend image
+**By:** Claude · **Refs:** T-004, NFR-001, SC-007, [`app/api/docs.py`](../prototype/backend/app/api/docs.py)
+
+This resolves the earlier OPEN "The API docs page loads Swagger UI from a CDN", found again in the run review: `make up` prints the docs URL, so an offline demo could open a blank page. A `swagger` build stage downloads `swagger-ui-dist` 5.36.0 from npm, checks it against the registry's published sha512 integrity, and keeps the bundle, the stylesheet, the favicon and the licence. The app serves them under `/api/docs/assets` and points its docs page there. Checked with `--network none`: the page references only local paths, and all four load. Run outside the image, the app falls back to FastAPI's default page. Alternative considered: the `swagger-ui-bundle` PyPI package, rejected as unmaintained since 2023.

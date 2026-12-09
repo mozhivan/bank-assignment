@@ -22,6 +22,25 @@ ARG EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 ENV FASTEMBED_CACHE_PATH=/models
 RUN /opt/venv/bin/python -c "import sys; from fastembed import TextEmbedding; TextEmbedding(sys.argv[1])" "$EMBEDDING_MODEL"
 
+# --- swagger: Swagger UI for /api/docs, from npm at build time and checked against its
+# published integrity hash, so the docs page loads nothing from a CDN (NFR-001)
+FROM base AS swagger
+ARG SWAGGER_UI_VERSION=5.36.0
+ARG SWAGGER_UI_INTEGRITY=sha512-Lt6/Kb0gXmLdiabLhvso4VdJP9V7qJWB0zh0gzeXUV3+CMOTzMmvpJRSXN7EAjfwixwmoi9ezDbLHiexC7lA9A==
+RUN python - <<'EOF'
+import base64, hashlib, io, os, tarfile, urllib.request
+version, integrity = os.environ["SWAGGER_UI_VERSION"], os.environ["SWAGGER_UI_INTEGRITY"]
+url = f"https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-{version}.tgz"
+data = urllib.request.urlopen(url, timeout=60).read()
+actual = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
+assert actual == integrity, f"swagger-ui-dist {version}: integrity mismatch"
+os.makedirs("/swagger-ui")
+with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+    for name in ("swagger-ui-bundle.js", "swagger-ui.css", "favicon-32x32.png", "LICENSE"):
+        with open(f"/swagger-ui/{name}", "wb") as out:
+            out.write(tar.extractfile(f"package/{name}").read())
+EOF
+
 # --- runtime: the API server
 FROM ${PYTHON_IMAGE} AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
@@ -33,6 +52,7 @@ RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=base /opt/venv /opt/venv
 COPY --from=models --chown=app:app /models /models
+COPY --from=swagger /swagger-ui /app/static/swagger-ui
 COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations

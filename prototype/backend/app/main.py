@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health
+from app.api import docs, health
 from app.config import Settings, get_settings
 from app.db.engines import Databases
 from app.errors import install_error_handlers
@@ -31,8 +31,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="SME RM Assistant API",
         version="0.1.0",
-        docs_url="/api/docs",
-        openapi_url="/api/openapi.json",
+        # Swagger UI from the image when it's there (NFR-001), else FastAPI's CDN-based page.
+        docs_url=None if docs.local_swagger_ui_available() else docs.DOCS_URL,
+        openapi_url=docs.OPENAPI_URL,
         redoc_url=None,
         lifespan=lifespan,
     )
@@ -40,6 +41,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.databases = databases
 
     install_error_handlers(app)
+    if docs.local_swagger_ui_available():
+        docs.install_docs(app)
     app.include_router(health.router, prefix="/api")
     setup_telemetry(app, settings, databases)
     return app
