@@ -225,6 +225,22 @@ async def test_FR_042_a_batch_is_committed_exactly_once_and_a_half_done_batch_is
     assert len(await fetch(settings, "crm", "SELECT id FROM outbox_emails WHERE batch_id = :b", b=second["batch_id"])) == 1
 
 
+async def test_FR_042_FR_043_a_decision_on_a_batch_already_in_the_crm_finishes_it_as_approved(
+    app, client_as_rm_a, seeded, settings
+):
+    """The process stopped between the CRM commit and marking the Drafts, and the RM decides again
+    before any restart: the batch can't be rejected, and approving finishes it without writing twice."""
+    from app.agents.followup_workflow import commit_batch
+
+    batch = (await start_followup(client_as_rm_a, seeded)).json()
+    await commit_batch(app.state.databases, await principal_of(app, seeded, RM_A), batch["batch_id"])
+
+    rejected = await client_as_rm_a.post(f"/api/drafts/{batch['batch_id']}/reject")
+    assert rejected.status_code == 409
+    assert (await client_as_rm_a.get(f"/api/drafts/{batch['batch_id']}")).json()["status"] == "approved"
+    assert len(await fetch(settings, "crm", "SELECT id FROM call_reports WHERE batch_id = :b", b=batch["batch_id"])) == 1
+
+
 # Every route that changes state. Adding one means deciding here whether it can reach the CRM.
 WRITE_ROUTES = {
     ("POST", "/api/auth/login"), ("POST", "/api/auth/demo-login"), ("POST", "/api/auth/logout"),

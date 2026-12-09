@@ -2,7 +2,8 @@
 
 An RM reads and decides their own batches; a Team Lead reads the team's but never decides
 (`AccessPolicy.can_decide_draft`). A decision is taken under a lock on the batch, so two at once
-can't both act: the second finds it decided and gets 409.
+can't both act: the second finds it decided and gets 409. A batch the CRM already holds (a commit
+that stopped before marking its Drafts) is finished as approved, never rejected.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from app.auth.principal import CurrentPrincipal, Principal
 from app.db.engines import Databases
 from app.errors import ApiError
 from app.followup.drafts import Batch, list_batches, load_batch, save_edits, validated_changes
+from app.followup.reconcile import finish_committed
 from app.guardrails.access import refuse
 
 router = APIRouter(tags=["drafts"])
@@ -99,6 +101,14 @@ async def _decide(databases: Databases, principal: Principal, batch_id: uuid.UUI
             raise await refuse(databases, principal, f"batch:{batch_id}", "approve" if approved else "reject")
         if current.status != "pending":
             raise ApiError(409, "already_decided", f"These Drafts were already {current.status}.")
+        if committed := await CrmAdapter(databases).committed_batches([batch_id]):
+            # The CRM has it: a commit stopped before marking the Drafts. Finish it; it can't be undone.
+            await finish_committed(databases, batch_id, committed[batch_id])
+            if not approved:
+                raise ApiError(409, "already_decided", "These Drafts were already approved.")
+            decided = await load_batch(databases, batch_id)
+            assert decided is not None
+            return await batch_view(databases, principal, decided)
         if approved and edits:
             drafts = {d.id: d for d in current.drafts}
             if unknown := [str(e.draft_id) for e in edits if e.draft_id not in drafts]:
