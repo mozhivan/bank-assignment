@@ -100,7 +100,7 @@ class OutboxEmail(Base):
 
 class NewsItem(Base):
     __tablename__ = "news_items"
-    __table_args__ = (CheckConstraint("tone IN ('positive', 'neutral', 'negative')", name="tone_valid"),)
+    __table_args__ = (CheckConstraint("tone IN ('adverse', 'neutral', 'positive')", name="tone_valid"),)
     id: Mapped[uuid.UUID] = uuid_pk()
     customer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("customers.id"), index=True)
     published_on: Mapped[date] = mapped_column(Date)

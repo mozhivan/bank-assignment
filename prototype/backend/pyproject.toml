@@ -11,6 +11,8 @@ dependencies = [
     "asyncpg>=0.32.0",
     "alembic>=1.20.1",
     "pgvector>=0.5.1",
+    "argon2-cffi>=25.1.0",
+    "faker>=40.69.0",
     # Pinned exactly: spike T-003 proved this version's API (docs/research/maf-python-api.md).
     "agent-framework-core==1.27.0",
     "fastembed>=0.9.1",

@@ -6,7 +6,7 @@
 
 **Blocked by:** 04 (T-005)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -20,5 +20,5 @@
 
 ## Acceptance criteria
 
-- [ ] A unit test seeds twice with the same seed day and gets identical rows.
-- [ ] A test on the seeded data confirms the §7.1 distribution.
+- [x] A unit test seeds twice with the same seed day and gets identical rows.
+- [x] A test on the seeded data confirms the §7.1 distribution.

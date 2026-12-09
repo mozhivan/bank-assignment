@@ -4,7 +4,7 @@
 
 **Delivers:** FR-102, FR-104, FR-105, FR-140, FR-141, AS-8.1, AS-8.1a, AS-8.2, AS-8.2a, AS-8.2b
 
-**Blocked by:** 07 (T-010)
+**Blocked by:** 07 (T-010), 10 (T-021), 11 (T-022). The last two were added in run 2: bootstrap and reset run document generation and ingestion.
 
 **Status:** ready-for-agent
 
