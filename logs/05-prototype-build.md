@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 and T-031 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -426,3 +426,18 @@ The data set for 9 December 2026 is built once per test session and loaded befor
 **By:** Claude · **Refs:** T-030
 
 Nine acceptance tests cover AS-1.1, AS-1.1a, AS-1.1b (wrong password and unknown user), AS-1.1c, AS-1.1d (an app built with quick sign-in off), AS-1.5, FR-001 and FR-007's idle expiry. On the dev stack through nginx: config, password sign-in with the cookie flags, `/me` and sign-out all work. 76 backend tests pass.
+
+### 2026-12-09 · CHOICE · The Portfolio check sits in the adapters, which audit their own refusals
+**By:** Claude · **Refs:** T-031, FR-002, FR-003, NFR-005, [`adapters/base.py`](../prototype/backend/app/adapters/base.py), [`access/policy.py`](../prototype/backend/app/access/policy.py)
+
+`AccessPolicy` is pure (three static checks on a `Principal`). The adapters enforce it: every read method passes its Customer IDs to `require_customers` before any query, which audits an `access_denied` event and raises `AccessDenied`. The refusal is recorded wherever the call came from, the API or (later) an agent tool, and an exception handler turns it into `403 forbidden` with no data. An ID out of scope is refused whether or not it exists, so a refusal says nothing about the Customer. The Principal holds the in-scope RM IDs and Customer IDs, resolved once per request by `CrmAdapter.scope_of`, the one CRM read that takes no Principal, because it is what builds one. `/customers?rm_id=` lets a Team Lead narrow the list to one RM (AS-1.4); an RM naming anyone else is refused. Adapters return frozen Pydantic records, never ORM rows.
+
+### 2026-12-09 · CHOICE · Adapter methods: overdraft positions are the overdraft Facility; KnowledgeAdapter wraps the retriever
+**By:** Claude · **Refs:** T-031, plan §5.2, [`adapters/`](../prototype/backend/app/adapters/)
+
+The data has no balances apart from Facilities, so `overdraft_positions` returns each Customer's `overdraft` Facility (limit and drawn amount) and takes no `as_of`; T-040 can add one if a rule needs it. `payments(principal, ids, since)` joins transactions to accounts inside `core_banking`. `KnowledgeAdapter.retrieve(principal, query)` calls the T-023 retriever with the levels `allowed_access_levels` gives; `passage()` refuses and audits a passage of a document the Principal may not see, as if it didn't exist; `documents()` gives only ID, title and access level for those. `search_fts`/`search_vector` stay inside the retriever rather than becoming adapter methods.
+
+### 2026-12-09 · MILESTONE · T-031 done: access policy and adapters
+**By:** Claude · **Refs:** T-031
+
+`/customers` and `/customers/{id}` are served through the CRM adapter. Eight acceptance tests: RM A sees only their Portfolio; every RM B Customer (and an unknown ID) is refused through the API with a 403 and no data, and audited with the trace ID; nine adapter calls with an RM B Customer are each refused and audited; a Team Lead sees both Portfolios and can narrow to one RM; adapters return only in-scope data; the knowledge adapter keeps RD-10 from an RM; and each store is its own database. Three unit tests cover the policy, including FR-005. 87 backend tests pass.

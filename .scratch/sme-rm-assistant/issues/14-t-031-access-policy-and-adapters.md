@@ -6,7 +6,7 @@
 
 **Blocked by:** 13 (T-030)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] RM A can't reach any of RM B's Customers through the API or an adapter call, each refusal is audited with no data returned, and a Team Lead can see both Portfolios.
+- [x] RM A can't reach any of RM B's Customers through the API or an adapter call, each refusal is audited with no data returned, and a Team Lead can see both Portfolios.

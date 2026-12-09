@@ -1,0 +1,104 @@
+"""KnowledgeAdapter (plan §5.2): reads over the `knowledge` store for the app. Searches only the
+access levels the policy allows (FR-004), and a Restricted Document's passages and metadata stay
+out of reach of anyone else; ingestion (`ingestion/`) is the only writer."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import select
+
+from app.access.policy import AccessPolicy
+from app.adapters.base import Adapter, Record, refuse
+from app.config import Settings
+from app.db.engines import Databases
+from app.db.models.knowledge import Document, IngestionRun, Passage
+from app.retrieval.hybrid import HybridRetriever, RetrievalResult
+
+if TYPE_CHECKING:
+    from app.auth.principal import Principal
+
+
+class PassageRecord(Record):
+    id: uuid.UUID
+    doc_id: str
+    title: str
+    version: str
+    effective_date: date
+    status: str
+    section_path: str
+    text: str
+    quarantined: bool
+
+
+class DocumentRecord(Record):
+    """A document as a Principal may see it. Outside the allowed access levels only the ID, title
+    and access level are given (plan §7: restricted ones show title only for an RM)."""
+
+    doc_id: str
+    title: str
+    access_level: str
+    type: str | None = None
+    format: str | None = None
+    version: str | None = None
+    effective_date: date | None = None
+    status: str | None = None
+    owner_dept: str | None = None
+
+
+class IngestionRunRecord(Record):
+    id: uuid.UUID
+    started_at: datetime
+    finished_at: datetime | None
+    added: int
+    changed: int
+    unchanged: int
+    failed: int
+    quarantined: int
+
+
+class KnowledgeAdapter(Adapter):
+    store = "knowledge"
+
+    def __init__(self, databases: Databases, settings: Settings) -> None:
+        super().__init__(databases)
+        self._retriever = HybridRetriever(self.engine, settings.embedding_model, top_k=settings.retrieval_top_k)
+
+    async def retrieve(self, principal: Principal, query: str) -> RetrievalResult:
+        return await self._retriever.retrieve(query, AccessPolicy.allowed_access_levels(principal))
+
+    async def passage(self, principal: Principal, passage_id: uuid.UUID) -> PassageRecord:
+        """One passage, for a citation. A passage in a document the Principal may not see is refused
+        and audited, exactly like one that doesn't exist."""
+        async with self.session() as db:
+            row = (
+                await db.execute(
+                    select(Passage, Document).join(Document, Document.id == Passage.document_id).where(Passage.id == passage_id)
+                )
+            ).first()
+        if row is None or row.Document.access_level not in AccessPolicy.allowed_access_levels(principal):
+            raise await refuse(self._databases, principal, f"passage:{passage_id}", "passage")
+        p, d = row
+        return PassageRecord(
+            id=p.id, doc_id=d.doc_id, title=d.title, version=d.version, effective_date=d.effective_date,
+            status=d.status, section_path=p.section_path, text=p.text, quarantined=p.quarantined,
+        )
+
+    async def documents(self, principal: Principal) -> list[DocumentRecord]:
+        allowed = AccessPolicy.allowed_access_levels(principal)
+        async with self.session() as db:
+            rows = (await db.execute(select(Document).order_by(Document.doc_id, Document.version))).scalars()
+            return [
+                DocumentRecord.model_validate(d)
+                if d.access_level in allowed
+                else DocumentRecord(doc_id=d.doc_id, title=d.title, access_level=d.access_level)
+                for d in rows
+            ]
+
+    async def ingestion_runs(self) -> list[IngestionRunRecord]:
+        """Newest first. Counts only, no content, so any signed-in user may see them (AS-6.3)."""
+        async with self.session() as db:
+            rows = await db.execute(select(IngestionRun).order_by(IngestionRun.started_at.desc()))
+            return [IngestionRunRecord.model_validate(r) for r in rows.scalars()]

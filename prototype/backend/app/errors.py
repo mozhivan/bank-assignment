@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.access.policy import AccessDenied
 from app.tracing.otel import current_trace_id
 
 logger = logging.getLogger(__name__)
@@ -43,6 +44,11 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
         return error_response(exc.status_code, exc.code, exc.message)
+
+    @app.exception_handler(AccessDenied)
+    async def _access_denied(_: Request, exc: AccessDenied) -> JSONResponse:
+        # Already audited where it was raised (app/adapters/base.py). No data about the target.
+        return error_response(403, "forbidden", "You don't have access to this.")
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
