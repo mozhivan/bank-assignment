@@ -166,14 +166,14 @@ describe("Post-Meeting Follow-up", () => {
     await userEvent.type(subject, "LCs, as discussed");
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
 
-    expect(await screen.findByText(/^Approved 9 December 2026/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Approved by Aisha Al Mansoori, 9 December 2026/)).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST" && c.path.endsWith("/approve"))?.body).toEqual({
       edits: [{ draft_id: emailDraft.id, changes: { subject: "LCs, as discussed" } }],
     });
     expect(screen.getByLabelText("Subject")).toHaveAttribute("readonly");
     expect(screen.queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
 
-    await userEvent.click(within(screen.getByText(/^Approved 9 December 2026/)).getByRole("link", { name: "Outbox" }));
+    await userEvent.click(within(screen.getByText(/^Approved by /)).getByRole("link", { name: "Outbox" }));
     const email = await screen.findByRole("article", { name: "LCs, as discussed" });
     expect(email).toHaveTextContent(`To: ${contact.name} <${contact.email}>`);
     expect(email).toHaveTextContent("Approved 9 December 2026");
@@ -188,7 +188,7 @@ describe("Post-Meeting Follow-up", () => {
     expect(calls.some((c) => c.method === "POST")).toBe(false);
     await userEvent.click(within(screen.getByRole("group", { name: "Confirm rejection" })).getByRole("button", { name: "Reject Drafts" }));
 
-    expect(await screen.findByText(/Nothing was written to the CRM or the outbox\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Rejected by Aisha Al Mansoori, .*Nothing was written to the CRM or the outbox\./)).toBeInTheDocument();
     expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual([`/drafts/${batch.batch_id}/reject`]);
     expect(screen.getByText("Rejected")).toBeInTheDocument();
   });

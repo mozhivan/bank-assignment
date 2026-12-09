@@ -206,8 +206,8 @@
       "rejected": "Rejected"
     },
     "readOnly": "You can read these Drafts. Only {{name}} can approve or reject them.",
-    "approvedNote": "Approved {{date}}. The Call Report and Follow-up Tasks are in the CRM, and the email is in the",
-    "rejectedNote": "Rejected {{date}}. Nothing was written to the CRM or the outbox.",
+    "approvedNote": "Approved by {{name}}, {{date}}. The Call Report and Follow-up Tasks are in the CRM, and the email is in the",
+    "rejectedNote": "Rejected by {{name}}, {{date}}. Nothing was written to the CRM or the outbox.",
     "callReport": "Draft Call Report",
     "summary": "Summary",
     "needs": "Customer needs",
