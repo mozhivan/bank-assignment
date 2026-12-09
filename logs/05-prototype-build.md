@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23): T-040 to T-045 done; end-of-run review next.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -660,3 +660,18 @@ Three warm runs of `POST /api/followup` on the dev stack took 3.8 s (MN-1), 3.6 
 **By:** Claude · **Refs:** T-045
 
 Five acceptance tests cover AS-6.1 (all 12 documents with metadata matching their source content and passage counts matching the store), AS-6.2 (RD-10 by title only for an RM), AS-6.3 (two runs with their counts, for both roles), a failed document shown with its reason, and the need to sign in. `python scripts/dev.py test`: 274 backend and 2 frontend tests pass; the coverage matrix has a test for every spec ID run 4 delivers.
+
+### 2026-12-09 · MILESTONE · Run 4 reviewed: two Spec findings and four Standards findings, all fixed
+**By:** Claude · **Refs:** T-040 to T-045, review of `1dbfdab..e46dd29`
+
+**Spec:**
+- FR-035 asks the email for "the meeting summary and the agreed next steps". The heuristic email had the next steps but no summary; it now lists the Customer's needs under "We discussed:", addressed to the reader, never the risks (`7c29e33`).
+- FR-042/FR-043: if the process stopped between the CRM commit and marking the Drafts, and the RM decided again before a restart, approving failed (the run's latest checkpoint had already used its pending request) and rejecting would have marked Rejected a batch the CRM holds. A decision now checks the CRM first and finishes such a batch as approved; a reject gets 409. New test (`e46dd29`).
+
+**Standards:**
+- The rule for whose Drafts or outbox a list shows was written out twice; it is `AccessPolicy.owners_in_view` now. A function-local import and an untyped RM ID in the Follow-up steps were tidied (`0538380`).
+- `MiddlewareFailure` was imported from a private module although the package exports it (`73a6e5c`).
+- The heuristic extractor looked each product up twice, once with a type-ignore; it keeps the first lookup (`7c29e33`).
+- Plan §7's API table gained the two routes it didn't list, `GET /followup/samples` and `GET /drafts/{batch}`.
+
+Checked and fine: every spec ID on the six tickets' Delivers lines has a test; no agent tool can write (the only tool is the read-only search); the CRM role is insert-only on the three tables the commit writes; user-facing text uses the glossary's terms. 275 backend tests pass.

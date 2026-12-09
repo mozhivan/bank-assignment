@@ -415,7 +415,9 @@ All routes are under `/api`. JSON unless marked SSE. Every route except `auth/*`
 | GET | `/qa/passages/{id}` | Cited passage (access-checked) | AS-3.2 |
 | POST | `/followup` | Start a run → Drafts | US-4 |
 | POST | `/followup/upload` | Transcript file (≤ 800 KB, `.txt`/`.vtt`) → text | FR-031 |
+| GET | `/followup/samples` | The three sample Meeting Notes, from the files their hashes come from | FR-032 |
 | GET | `/drafts?status=pending` | Pending batches (an RM sees their own; a Team Lead sees the team's, read-only) | AS-4.6, AS-4.8 |
+| GET | `/drafts/{batch}` | One batch's Drafts, with whether the caller may decide | AS-4.6, AS-4.8 |
 | POST | `/drafts/{batch}/approve` | Approve with edits | FR-042 |
 | POST | `/drafts/{batch}/reject` | Reject | FR-043 |
 | GET | `/outbox` | Approved emails | FR-045 |
