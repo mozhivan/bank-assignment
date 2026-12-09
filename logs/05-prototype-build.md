@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-003 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
+**Status:** In progress. T-001 to T-004 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -117,3 +117,28 @@ All five behaviours work, so FR-036 and FR-120 can be built on MAF as planned. T
 **By:** Claude · **Refs:** T-002, T-003
 
 A script appended the T-002 entries with Python's Windows default encoding (cp1252), so their `·` characters weren't UTF-8, and the next edit failed. The T-003 commit therefore went out without these entries. The file was repaired by decoding only the invalid bytes as cp1252, and the entries were added in a follow-up commit. File edits now go through UTF-8-only tools.
+
+### 2026-12-09 Â· CHOICE Â· Backend images are built on Debian trixie, with the venv in /opt/venv
+**By:** Claude Â· **Refs:** T-004, plan Â§9.1, [`Dockerfile`](../prototype/backend/Dockerfile)
+
+uv 0.13.13 no longer publishes `bookworm` images, so `base` is `ghcr.io/astral-sh/uv:0.13.13-python3.12-trixie-slim` and `runtime` is `python:3.12-slim-trixie`, the same Debian and Python. `base` installs only the locked dependencies, `models` downloads the fastembed model into `/models` in its own layer, and `runtime` copies both, runs as a non-root user and sets `HF_HUB_OFFLINE=1`. `test` adds the `dev` group (pytest, pytest-asyncio, httpx) and the tests. `uv.lock` was made with the same uv image, so nothing needs uv on the host. The runtime image is 1.12 GB, most of it onnxruntime and the model.
+
+### 2026-12-09 Â· CHOICE Â· The app is built by a factory; settings default to .env.example
+**By:** Claude Â· **Refs:** T-004, [`app/main.py`](../prototype/backend/app/main.py), [`app/config.py`](../prototype/backend/app/config.py)
+
+Uvicorn runs `app.main:create_app --factory`, so importing the app has no side effects and tests can build their own. `Settings` defaults match `.env.example`; Compose passes `.env` only if it exists. `DATABASE_SUFFIX=_test` points all four engines at the test twins (for T-007), and an empty `OTEL_EXPORTER_OTLP_ENDPOINT` turns export off. MAF's `configure_otel_providers` sets up the OpenTelemetry providers, so FastAPI, SQLAlchemy and MAF spans share one exporter.
+
+### 2026-12-09 Â· CHOICE Â· /api/health answers 503 "degraded" when a database is down
+**By:** Claude Â· **Refs:** T-004, plan Â§7
+
+It checks the four databases in parallel with `SELECT 1` as `app_rw` (3 s timeout each) and returns `{status, databases: {name: "ok" | "error: <type>"}}`. Errors from every route use `{error: {code, message, trace_id}}`; an unhandled exception returns `internal_error` with no detail, and the detail goes to the log. Health requests are traced like any other, which gives the dashboard check something to find; Compose has no health check on `backend`, so they don't flood it.
+
+### 2026-12-09 Â· OPEN Â· The API docs page loads Swagger UI from a CDN
+**By:** Claude Â· **Refs:** T-004, NFR-001
+
+FastAPI's `/api/docs` pulls Swagger UI's JavaScript and CSS from `cdn.jsdelivr.net`, so with no network the page is blank. The backend itself makes no outbound calls, and the product UI doesn't use this page; it's a developer aid. If the offline demo (T-066) should include it, the assets can be served locally. Left as is for now.
+
+### 2026-12-09 Â· MILESTONE Â· T-004 done: backend skeleton
+**By:** Claude Â· **Refs:** T-004
+
+`/api/health` reports `crm`, `core_banking`, `knowledge` and `assistant` OK. The request and its SQLAlchemy queries appear as a trace for `rm-assistant-backend` in the Aspire Dashboard, under the same trace ID the 404 error body returned. With `--network none` the image starts, embeds English and Arabic with the baked-in model (384 dimensions) and answers health with 503 and every database unreachable. The `up` URL for API docs is now `/api/docs`.

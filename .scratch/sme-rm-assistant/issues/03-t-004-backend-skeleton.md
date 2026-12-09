@@ -6,7 +6,7 @@
 
 **Blocked by:** 01 (T-002), 02 (T-003)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -17,4 +17,4 @@
 
 ## Acceptance criteria
 
-- [ ] `/api/health` reports all four databases OK, a request appears as a trace in the Aspire Dashboard, and the image runs with networking disabled.
+- [x] `/api/health` reports all four databases OK, a request appears as a trace in the Aspire Dashboard, and the image runs with networking disabled.

@@ -1,0 +1,46 @@
+"""FastAPI application: routers under /api, one engine per database, telemetry, error shape.
+
+Served as a factory (`uvicorn app.main:create_app --factory`), so importing this module has no
+side effects and tests build their own app.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api import health
+from app.config import Settings, get_settings
+from app.db.engines import Databases
+from app.errors import install_error_handlers
+from app.tracing.otel import setup_telemetry, shutdown_telemetry
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    databases = Databases(settings)  # engines connect lazily, on first use
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        await databases.dispose()
+        shutdown_telemetry()
+
+    app = FastAPI(
+        title="SME RM Assistant API",
+        version="0.1.0",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
+        lifespan=lifespan,
+    )
+    app.state.settings = settings
+    app.state.databases = databases
+
+    install_error_handlers(app)
+    app.include_router(health.router, prefix="/api")
+    setup_telemetry(app, settings, databases)
+    return app
+

@@ -44,5 +44,26 @@ services:
       - "18888:18888"
       - "18889:18889"
 
+  # FastAPI on :8000 (plan §7). Settings default to .env.example; .env overrides them.
+  backend:
+    build:
+      context: ./prototype/backend
+      target: runtime
+    image: rm-assistant-backend:local
+    profiles: [app]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aspire-dashboard:
+        condition: service_started
+
 volumes:
   pgdata:

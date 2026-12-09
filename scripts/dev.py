@@ -25,7 +25,7 @@ ALL_PROFILES = ("app", "seed", "ingest", "test", "eval")
 
 URLS = (
     ("RM Assistant", "http://localhost:8080"),
-    ("API docs", "http://localhost:8000/docs"),
+    ("API docs", "http://localhost:8000/api/docs"),
     ("Telemetry (Aspire Dashboard)", "http://localhost:18888"),
 )
 
