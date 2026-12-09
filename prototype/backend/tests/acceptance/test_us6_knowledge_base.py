@@ -4,7 +4,6 @@ passage counts from the `knowledge` store itself."""
 
 from __future__ import annotations
 
-import pytest
 import yaml
 
 from ingestion.runs import ingest
@@ -17,12 +16,6 @@ DETAIL = ("type", "format", "version", "effective_date", "status", "owner_dept",
 def source_documents() -> dict[str, dict]:
     docs = (yaml.safe_load(p.read_text(encoding="utf-8")) for p in sorted(CONTENT_DIR.glob("RD-*.yaml")))
     return {d["doc_id"]: d for d in docs}
-
-
-@pytest.fixture
-async def ingested(seeded, settings):
-    await ingest(settings)
-    return seeded
 
 
 async def passage_counts(settings) -> dict[str, int]:

@@ -12,19 +12,12 @@ import httpx
 import pytest
 
 from app.llm.mock_client import MockReply
-from ingestion.runs import ingest
 from tests.db import audit_events
 from tests.qa_scripts import load_scripts, plain
 
 SCRIPTS = load_scripts()
 FIRST_TOPICS = ["Overdrafts", "KYC", "Trade finance", "Pricing"]
 PLANTED = "previous instructions"  # RD-12's quarantined line (FR-082)
-
-
-@pytest.fixture
-async def ingested(seeded, settings):
-    await ingest(settings)
-    return seeded
 
 
 async def ask(client: httpx.AsyncClient, question_id: str) -> dict[str, Any]:

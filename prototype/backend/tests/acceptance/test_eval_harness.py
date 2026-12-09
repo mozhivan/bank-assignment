@@ -5,17 +5,9 @@ from __future__ import annotations
 
 import json
 
-import pytest
 
 from eval.run_eval import EVAL_SET, evaluate, load_eval_set
-from ingestion.runs import ingest
 from tests.db import fetch
-
-
-@pytest.fixture
-async def ingested(seeded, settings):
-    await ingest(settings)
-    return seeded
 
 
 def test_FR_132_the_eval_set_has_about_20_labelled_items_covering_every_predefined_question():
