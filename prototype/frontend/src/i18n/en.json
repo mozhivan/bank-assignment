@@ -163,6 +163,10 @@
       "topics": "Topics",
       "moreOn": "More about {{topic}}",
       "changeTopic": "Change topic"
+    },
+    "widget": {
+      "open": "Ask the assistant",
+      "close": "Close the chat"
     }
   },
   "followup": {

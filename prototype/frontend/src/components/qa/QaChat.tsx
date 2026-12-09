@@ -1,26 +1,33 @@
 import { Bot, ListTree } from "lucide-react";
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AnswerStream } from "@/components/qa/AnswerStream";
 import { useQuestionLabel, useTopicName } from "@/components/qa/labels";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
-import { useAnswer, type Answer, type Catalogue, type Question, type Topic } from "@/lib/qa";
+import { useQaConversation, type Step } from "@/components/qa/conversation";
+import { type Answer, type Catalogue, type Question } from "@/lib/qa";
 import { cn } from "@/lib/utils";
 
-/** What the RM chose, in order. A question's answer is null while it is the live one. */
-type Step = { kind: "topic"; topic: Topic } | { kind: "menu" } | { kind: "question"; question: Question; topic: Topic; answer: Answer | null };
+type Props = {
+  catalogue: Catalogue;
+  onShowTrace: (traceId: string) => void;
+  /** `page` on the Q&A page; `widget` in the compact panel the corner button opens on other pages. */
+  variant?: "page" | "widget";
+  /** Puts focus on the first suggested reply when the chat appears (the widget, as it opens). */
+  autoFocus?: boolean;
+};
 
 /** Policy and product Q&A as a chat (AS-3.1, FR-020). The assistant offers the topics, then the
  *  chosen topic's questions, then each answer's follow-ups; the RM replies only by choosing one,
- *  so there is no free-text input (FR-021). Earlier messages stay in the conversation. */
-export function QaChat({ catalogue, onShowTrace }: { catalogue: Catalogue; onShowTrace: (traceId: string) => void }) {
+ *  so there is no free-text input (FR-021). Earlier messages stay in the conversation, which the
+ *  page and the widget share (`QaConversationProvider`). */
+export function QaChat({ catalogue, onShowTrace, variant = "page", autoFocus = false }: Props) {
   const { t } = useTranslation();
   const label = useQuestionLabel();
   const topicName = useTopicName();
-  const { answer, ask } = useAnswer();
-  const [steps, setSteps] = useState<Step[]>([]);
+  const { steps, setSteps, answer, ask } = useQaConversation();
   const log = useRef<HTMLDivElement>(null);
   const repliesRef = useRef<HTMLDivElement>(null);
   const keepFocus = useRef(false);
@@ -44,6 +51,10 @@ export function QaChat({ catalogue, onShowTrace }: { catalogue: Catalogue; onSho
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [steps.length, answer.text, answer.status]);
+
+  useEffect(() => {
+    if (autoFocus) repliesRef.current?.querySelector("button")?.focus();
+  }, [autoFocus]);
 
   // The button just chosen has gone: move focus to the new replies, unless the RM went elsewhere meanwhile.
   useEffect(() => {
@@ -105,8 +116,13 @@ export function QaChat({ catalogue, onShowTrace }: { catalogue: Catalogue; onSho
   }
 
   return (
-    <div className="flex h-[min(72vh,52rem)] min-h-[26rem] flex-col overflow-hidden rounded-lg border bg-muted/40">
-      <div ref={log} role="log" aria-label={t("qa.chat.conversation")} className="flex-1 overflow-y-auto p-4">
+    <div
+      className={cn(
+        "flex flex-col overflow-hidden bg-muted/40",
+        variant === "page" ? "h-[min(72vh,52rem)] min-h-[26rem] rounded-lg border" : "h-[min(60vh,34rem)]",
+      )}
+    >
+      <div ref={log} role="log" aria-label={t("qa.chat.conversation")} className={cn("flex-1 overflow-y-auto", variant === "page" ? "p-4" : "p-3")}>
         <ol className="space-y-3">
           <Message from="assistant">{t("qa.chat.greeting")}</Message>
           {steps.map((step, i) => (
@@ -135,7 +151,12 @@ export function QaChat({ catalogue, onShowTrace }: { catalogue: Catalogue; onSho
           ))}
         </ol>
       </div>
-      <div ref={repliesRef} role="group" aria-label={t("qa.chat.replies")} className="space-y-3 border-t bg-background/70 p-3 empty:hidden">
+      <div
+        ref={repliesRef}
+        role="group"
+        aria-label={t("qa.chat.replies")}
+        className={cn("space-y-3 border-t bg-background/70 p-3 empty:hidden", variant === "widget" && "max-h-44 overflow-y-auto")}
+      >
         {replies}
       </div>
     </div>

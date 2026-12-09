@@ -104,7 +104,7 @@ Priorities: **P1** is needed for the demo; **P2** strengthens it. Each story can
 
 **Independent test:** run each predefined question as each role. Check the citations, the refusal, the injection block, the version filter and the role filter.
 
-- **AS-3.1** Given I am on the Q&A page, when it loads, then the assistant opens a chat by offering the topics of the predefined questions (§8). When I choose a topic, it offers that topic's questions, and choosing one asks it. Choices are made from the offered options only: there is no free-text input.
+- **AS-3.1** Given I am on the Q&A page, or I open the chat widget from any other page, when it loads, then the assistant opens a chat by offering the topics of the predefined questions (§8). When I choose a topic, it offers that topic's questions, and choosing one asks it. Choices are made from the offered options only: there is no free-text input.
 - **AS-3.2** Given I click a predefined question, when the answer appears, then it streams in, every factual sentence carries a citation marker, and each citation opens the cited passage with its Reference Document title, section, version and effective date.
 - **AS-3.3** Given an answer, when it finishes, then 1–3 follow-up questions linked to it are offered.
 - **AS-3.4** Given the question about lending to cryptocurrency exchanges (PQ-12), when it is asked, then the assistant answers "not found in CBD policy" with no invented content, and the trace shows retrieval scores below the threshold.
@@ -194,7 +194,7 @@ Priorities: **P1** is needed for the demo; **P2** strengthens it. Each story can
 
 ### 5.3 Policy & Product Q&A
 
-- **FR-020** The Q&A page is a chat. It offers the predefined question catalogue (§8) one step at a time: first the topics, then the chosen topic's questions, then, after each answer, its follow-up questions and a way back to the topics.
+- **FR-020** The Q&A page is a chat. It offers the predefined question catalogue (§8) one step at a time: first the topics, then the chosen topic's questions, then, after each answer, its follow-up questions and a way back to the topics. The chat is also a widget on every other page, opened by a button in the bottom corner on the reading-end side; the Q&A page and the widget share one conversation for the session.
 - **FR-021** There is no free-text question input.
 - **FR-022** For every question asked, the following run for real:
   1. input guardrails

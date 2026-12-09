@@ -1055,3 +1055,38 @@ None of these blocks the demo:
 - **Email domains:** Contact email domains are cut at 24 characters (`gulfpearlfoodstufftradin.example`).
 - **Not found answer:** the title "Not found in CBD policy" is repeated at the start of its own text.
 - **Arabic Knowledge Base:** the document type column (Policy, Product Sheet, Pricing…) is not translated.
+
+### 2026-12-10 · DECISION · The Q&A chat becomes a half-width page and a corner widget on every other page
+**By:** User · **Refs:** ticket 47, AS-3.1, FR-020
+
+The user asked for a smaller chat with a button in the bottom-right corner that opens it. They chose:
+- **Every other page:** the button opens a widget. No info block is needed.
+- **The Q&A page:** a page variant of the chat, half the page width and centred, also with no info block.
+
+Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
+
+### 2026-12-10 · CHOICE · One conversation shared by the page and the widget, with the widget fetching only once opened
+**By:** Claude · **Refs:** ticket 47, FR-020, FR-110
+
+**Shared conversation:** `QaConversationProvider` in the app shell holds the chosen steps and the live answer stream. The Q&A page and the widget show the same conversation, and an answer keeps streaming while the RM moves between pages. A full page reload starts a new conversation, as before.
+
+**Widget (`QaWidget`):**
+- It isn't rendered on `/qa`, and it fetches the catalogue only once first opened.
+- It is a non-modal dialog, 26rem wide and at most 60% of the window high, and its suggested replies scroll.
+- Logical `end-*` utilities put it bottom-right in English and bottom-left in Arabic.
+- Opening it moves focus to the first suggested reply; closing it returns focus to the button.
+
+**Q&A page:** the page variant is `lg:w-1/2`, centred, and full width on narrow screens.
+
+### 2026-12-10 · PROBLEM · Frontend tests time out under parallel load, and a stray Prettier run
+**By:** Claude · **Refs:** ticket 47
+
+**Timeouts:** the full local Vitest run failed three or four long tests (AS-2.1, AS-3.1, AS-4.1) with timeouts while two Docker stacks were running. AS-4.1 fails the same way without this change, and all of them pass alone or with `--maxWorkers=2` (67 of 67). This is load, not a regression. CI and the test container are the reference.
+
+**Prettier:** an `npx prettier` call downloaded Prettier, which this repo doesn't use, and rewrapped five files to 80 columns. The two files it touched but I hadn't edited were restored from git, and my own edits were reapplied in the repo's style.
+
+### 2026-12-10 · MILESTONE · Ticket 47 done: chat widget and compact Q&A page
+**By:** Claude · **Refs:** ticket 47, AS-3.1, FR-020
+
+`src/__tests__/qa-widget.test.tsx` covers the three criteria. In Chrome, the widget answered with citations on the Digest page, the Q&A page continued its conversation, and in Arabic the widget sat bottom-left.
+
