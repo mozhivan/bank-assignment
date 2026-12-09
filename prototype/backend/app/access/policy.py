@@ -38,6 +38,13 @@ class AccessPolicy:
         return frozenset({STANDARD, RESTRICTED}) if principal.role == "team_lead" else frozenset({STANDARD})
 
     @staticmethod
+    def can_see_records_of(principal: Principal, owner_id: uuid.UUID | None) -> bool:
+        """Traces and Drafts: an RM sees their own; a Team Lead also those of the team's RMs."""
+        if owner_id is None:
+            return False
+        return owner_id == principal.user_id or (principal.role == "team_lead" and owner_id in principal.rm_ids)
+
+    @staticmethod
     def can_decide_draft(principal: Principal, owner_id: uuid.UUID) -> bool:
         """Only the RM who owns a Draft approves or rejects it (FR-005); a Team Lead only views."""
         return principal.role == "rm" and principal.user_id == owner_id

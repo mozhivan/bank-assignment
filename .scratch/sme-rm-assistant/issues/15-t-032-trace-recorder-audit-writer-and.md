@@ -6,7 +6,7 @@
 
 **Blocked by:** 03 (T-004), 04 (T-005)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] A test request produces a saved trace, an audit row and a dashboard trace that all share one ID.
+- [x] A test request produces a saved trace, an audit row and a dashboard trace that all share one ID.

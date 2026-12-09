@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 and T-031 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-032 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -441,3 +441,18 @@ The data has no balances apart from Facilities, so `overdraft_positions` returns
 **By:** Claude · **Refs:** T-031
 
 `/customers` and `/customers/{id}` are served through the CRM adapter. Eight acceptance tests: RM A sees only their Portfolio; every RM B Customer (and an unknown ID) is refused through the API with a 403 and no data, and audited with the trace ID; nine adapter calls with an RM B Customer are each refused and audited; a Team Lead sees both Portfolios and can narrow to one RM; adapters return only in-scope data; the knowledge adapter keeps RD-10 from an RM; and each store is its own database. Three unit tests cover the policy, including FR-005. 87 backend tests pass.
+
+### 2026-12-09 · CHOICE · A use case opts into a trace with `recording(...)`; every step is also a span
+**By:** Claude · **Refs:** T-032, FR-060, FR-062, NFR-006, AS-5.1, AS-5.2, [`tracing/recorder.py`](../prototype/backend/app/tracing/recorder.py)
+
+Plan §5.9 says "per request", but only assistant responses need a trace (FR-060), and a streamed Q&A answer ends after its handler returns. So a use case wraps its work in `async with recording(databases, kind, user_id)`, which opens an `assistant <kind>` span, puts the `TraceRecorder` in a context variable, and saves the trace when the block ends, even if it failed. A failed save is logged and doesn't fail the response. The trace ID is that span's OpenTelemetry trace ID, which inside a request is the request's, and the same ID the audit writer and error bodies use. `recorder.step(kind, name)` times a step, numbers it in starting order and opens a `<kind> <name>` span, so the dashboard shows the trace drawer's steps under the same trace (AS-5.2); `recorder.add(...)` records one that has no timing of its own. A step has the plan's fields plus `detail` for structured extras (scores, filter reasons, the mock label). Masking what goes into the summaries is T-033's job.
+
+### 2026-12-09 · CHOICE · A trace is shown to its owner and the owner's Team Lead
+**By:** Claude · **Refs:** T-032, FR-060, [`api/traces.py`](../prototype/backend/app/api/traces.py), [`access/policy.py`](../prototype/backend/app/access/policy.py)
+
+Plan §5.9 says "subject to access checks" without the rule. `AccessPolicy.can_see_records_of` applies the Portfolio rule's shape to records: an RM sees their own, and a Team Lead also those of the team's RMs. Drafts (T-044) will use the same rule for viewing. Anyone else, or an unknown ID, gets a 403 that is audited as `access_denied` on `trace:<id>`.
+
+### 2026-12-09 · MILESTONE · T-032 done: trace recorder, audit writer and trace API
+**By:** Claude · **Refs:** T-032
+
+Acceptance tests use a probe route that records a step and an audit event: the saved trace, the audit row and the exported spans (the request's and the step's) share the request's trace ID; only the owner and their Team Lead may read it; audit rows carry identity, action, outcome and time. On the dev stack, one probe request (audit action `trace_check`, trace kind `probe`) produced the trace and the audit row in Postgres and, under the same ID in the Aspire Dashboard's telemetry API, the `POST /api/probe`, `assistant probe` and `input question` spans. 91 backend tests pass.

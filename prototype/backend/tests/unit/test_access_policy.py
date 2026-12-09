@@ -42,3 +42,15 @@ def test_FR_005_only_the_owning_rm_may_decide_a_draft():
     lead_owned = principal("team_lead", set())
     assert not AccessPolicy.can_decide_draft(LEAD, owner_id=RM_A.user_id)
     assert not AccessPolicy.can_decide_draft(lead_owned, owner_id=lead_owned.user_id)
+
+
+def test_FR_060_traces_and_drafts_are_shown_to_their_owner_and_the_owners_team_lead():
+    lead = Principal(
+        user_id=uuid.uuid4(), username="tl.x", display_name="tl", role="team_lead", team_id=TEAM,
+        rm_ids=frozenset({RM_A.user_id}), portfolio_customer_ids=frozenset(),
+    )
+    assert AccessPolicy.can_see_records_of(RM_A, RM_A.user_id)
+    assert not AccessPolicy.can_see_records_of(RM_B, RM_A.user_id)
+    assert AccessPolicy.can_see_records_of(lead, RM_A.user_id) and AccessPolicy.can_see_records_of(lead, lead.user_id)
+    assert not AccessPolicy.can_see_records_of(lead, RM_B.user_id)  # not in this lead's team
+    assert not AccessPolicy.can_see_records_of(RM_A, None)
