@@ -3,10 +3,8 @@ import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
-import { QaChat } from "@/components/qa/QaChat";
-import { TraceDrawer } from "@/components/trace/TraceDrawer";
+import { QaChatPanel } from "@/components/qa/QaChatPanel";
 import { Button } from "@/components/ui/button";
-import { useCatalogue } from "@/lib/qa";
 
 /** The Q&A chat on every page but the Q&A page itself (FR-020): a round button in the bottom
  *  corner on the reading-end side opens a compact panel above it. Logical `end-*` utilities put
@@ -53,7 +51,8 @@ function Widget() {
               <X aria-hidden="true" />
             </Button>
           </header>
-          <WidgetChat />
+          {/* Mounted on opening, so the catalogue is fetched only once the widget is first opened. */}
+          <QaChatPanel variant="widget" autoFocus />
         </section>
       )}
       <button
@@ -67,21 +66,6 @@ function Widget() {
       >
         {open ? <X className="size-6" aria-hidden="true" /> : <MessageCircle className="size-6" aria-hidden="true" />}
       </button>
-    </>
-  );
-}
-
-/** The catalogue is fetched only once the widget is first opened. */
-function WidgetChat() {
-  const { t } = useTranslation();
-  const catalogue = useCatalogue();
-  const [traceId, setTraceId] = useState<string | null>(null);
-  return (
-    <>
-      {catalogue.isPending && <p role="status" className="p-4 text-sm text-muted-foreground">{t("auth.loading")}</p>}
-      {catalogue.isError && <p role="alert" className="p-4 text-sm text-destructive">{t("error.generic")}</p>}
-      {catalogue.data && <QaChat catalogue={catalogue.data} onShowTrace={setTraceId} variant="widget" autoFocus />}
-      <TraceDrawer traceId={traceId} onClose={() => setTraceId(null)} />
     </>
   );
 }
