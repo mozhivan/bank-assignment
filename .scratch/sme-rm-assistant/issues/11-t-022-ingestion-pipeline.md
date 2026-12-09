@@ -6,7 +6,7 @@
 
 **Blocked by:** 10 (T-021), 03 (T-004), 04 (T-005)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,8 +15,8 @@
 
 ## Acceptance criteria
 
-- [ ] Ingesting from empty gives 12 documents (RD-01 Superseded) with passages and embeddings.
-- [ ] A second run reports "12 unchanged".
-- [ ] Editing one file re-ingests only that file.
-- [ ] A corrupt test file is recorded as failed while the others still succeed.
-- [ ] RD-12's planted line is quarantined.
+- [x] Ingesting from empty gives 12 documents (RD-01 Superseded) with passages and embeddings.
+- [x] A second run reports "12 unchanged".
+- [x] Editing one file re-ingests only that file.
+- [x] A corrupt test file is recorded as failed while the others still succeed.
+- [x] RD-12's planted line is quarantined.

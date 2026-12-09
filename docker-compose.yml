@@ -80,6 +80,21 @@ services:
       - ./prototype/docgen:/app/docgen
     command: ["python", "-m", "docgen.generate"]
 
+  # `make ingest`: ingests new and changed Reference Documents from the image's docgen/output.
+  ingest:
+    build: *backend-build
+    image: rm-assistant-backend:local
+    profiles: [ingest]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "-m", "jobs.ingest"]
+
   # nginx on :8080: the built SPA, with /api proxied to the backend (plan §8).
   frontend:
     build:

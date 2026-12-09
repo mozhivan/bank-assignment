@@ -62,6 +62,11 @@ class Passage(Base):
     __table_args__ = (
         UniqueConstraint("document_id", "seq", name="uq_passages_document_seq"),
         Index("ix_passages_tsv", "tsv", postgresql_using="gin"),
+        # Cosine distance (`<=>`), as the retriever queries it (plan §5.4).
+        Index(
+            "ix_passages_embedding", "embedding", postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
     )
     id: Mapped[uuid.UUID] = uuid_pk()
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))

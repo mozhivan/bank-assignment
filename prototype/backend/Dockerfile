@@ -57,6 +57,7 @@ COPY alembic.ini ./
 COPY app ./app
 COPY migrations ./migrations
 COPY jobs ./jobs
+COPY ingestion ./ingestion
 # prototype/docgen arrives as the named build context "docgen" (docker-compose.yml).
 COPY --from=docgen . ./docgen
 USER app

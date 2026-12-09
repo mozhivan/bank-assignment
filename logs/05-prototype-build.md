@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-020 and T-021 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-020, T-021 and T-022 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -312,3 +312,33 @@ Because generation is byte-identical, `test_FR_075_committed_output_matches_the_
 **By:** Claude · **Refs:** T-021
 
 `make docs` writes 5 PDFs, 4 DOCX and 3 Markdown files to `prototype/docgen/output/` (committed). Two runs give the same SHA-256 for every file. Page 1 of RD-02 (rendered with poppler) and RD-09 (opened and converted by LibreOffice) show the banner, the header notice and the metadata table. Seven new tests; 33 backend tests pass.
+
+### 2026-12-09 · MILESTONE · Run 2 resumed after the usage limit
+**By:** Claude · **Refs:** run 2 (tickets 07–12)
+
+Run 2 stopped after T-021 when the usage limit was reached, and resumed from the repo state: tickets 07, 09 and 10 done, run start `01ef14d`. Next: 11, 08, 12, then the review.
+
+### 2026-12-09 · CHOICE · Injection and personal-data detection start in `app/guardrails/`, detect-only
+**By:** Claude · **Refs:** T-022, T-033, FR-050, FR-051, FR-082, [`injection.py`](../prototype/backend/app/guardrails/injection.py), [`pii.py`](../prototype/backend/app/guardrails/pii.py)
+
+Plan §5.10 has ingestion scan with `InjectionScreen` and `PiiMasker`, which T-033 owns. Ingestion only needs detection, so `InjectionScreen.scan` (four instruction-override pattern families) and `detect_pii` (Emirates ID, IBAN, UAE phone, email) are built now where T-033 expects them; T-033 adds masking with typed placeholders, blocking, audit and trace steps on top. A passage is quarantined for injection (FR-082) and, following plan §5.10's "flagged passages", for personal data too: a policy document has no business holding any. No generated document trips the personal-data check.
+
+### 2026-12-09 · CHOICE · Parsing: headings and paragraphs rebuilt per format, checked against the content files
+**By:** Claude · **Refs:** T-022, FR-080, [`parse.py`](../prototype/backend/ingestion/parse.py)
+
+PDF: pypdf page text, without the notice and footer lines; numbered lines (`3. Overdraft limits`) are headings, and wrapped lines are rejoined into paragraphs that end at a sentence end or a bullet. DOCX: `iter_inner_content()` walks paragraphs and tables in order, with `Heading n` styles as the path. Markdown: front matter for metadata, markdown-it tokens for `##` headings, paragraphs, list items and table rows. Table rows become `cell | cell` lines, as in the content files. A unit test parses every generated file and finds each sentence, bullet and table cell of the content in the matching section. `section_path` is the heading itself (joined with ` > ` for nested headings), so the scripted citations' `section` matches it exactly; an acceptance test checks that every scripted quote is in an unquarantined passage of its cited section after ingestion (plan §11).
+
+### 2026-12-09 · CHOICE · Ingestion rules: hash decides unchanged, (doc ID, version) decides changed, metadata status is kept
+**By:** Claude · **Refs:** T-022, FR-081, FR-083, FR-084, [`index.py`](../prototype/backend/ingestion/index.py), [`runs.py`](../prototype/backend/ingestion/runs.py)
+
+A file whose SHA-256 is already stored is unchanged. Otherwise it's parsed: an existing (doc ID, version) is replaced with its passages (changed); a new one is added. After the run, every version but the newest of each doc ID becomes Superseded, comparing versions as numbers. RD-01 and RD-02 have different IDs in spec §7.2, so RD-01 is Superseded from its own metadata, which ingestion keeps. Each file is one transaction, so a failure leaves nothing half-written; a failed file is recorded with its reason and the job still exits 0. With no header block, metadata comes from the filename with access Restricted, so an unknown file fails closed. What gets embedded is title, heading and text together. `make ingest` also applies pending migrations first, so it works before bootstrap (T-011) exists. Files removed from `docgen/output/` are not deleted from the index; nothing in the spec asks for it.
+
+### 2026-12-09 · PROBLEM · The HNSW index of plan §5.10 was missing
+**By:** Claude · **Refs:** T-022, T-005, plan §5.10
+
+The T-005 schema had the GIN index for full-text search but no vector index. Migration `knowledge/0002` adds `ix_passages_embedding` (HNSW, `vector_cosine_ops`, matching the retriever's `<=>`), and the model declares it.
+
+### 2026-12-09 · MILESTONE · T-022 done: ingestion pipeline
+**By:** Claude · **Refs:** T-022
+
+`make ingest` on the dev database: 12 added and 1 passage quarantined in 3.0 s, then `0 added, 0 changed, 12 unchanged`. Fifteen new tests (7 unit, 8 acceptance) cover every Done-when item: 12 documents with RD-01 Superseded and 384-dimension embeddings, a second run with 12 unchanged, one edited file changed alone, a new version superseding the old, a corrupt PDF recorded as failed while 12 others succeed, RD-12's Q6 quarantined and nothing else, and `--if-empty`. 48 backend tests pass.
