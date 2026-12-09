@@ -263,9 +263,9 @@ def _measure_up(cold: bool) -> float | None:
 
 
 def cmd_timings(args: list[str]) -> int:
-    """`timings [--cold] [--calls N]`: start-up and latency against NFR-003 and NFR-004."""
+    """`timings [--cold]`: start-up and latency against NFR-003 and NFR-004, over 10 calls each."""
     cold = "--cold" in args
-    calls = int(args[args.index("--calls") + 1]) if "--calls" in args else 10
+    calls = 10
     if DRY_RUN:
         return 0
     measures = []
