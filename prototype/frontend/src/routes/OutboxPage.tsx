@@ -1,19 +1,14 @@
 import { Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
 
-import { useCurrentUser } from "@/lib/auth";
+import { RmPicker, useChosenRm } from "@/components/RmPicker";
 import { useOutbox } from "@/lib/followup";
 import { formatDateTime } from "@/lib/format";
 
 /** Approved emails with recipient, subject, body and approval time (FR-045). Nothing is sent. */
 export function OutboxPage() {
   const { t } = useTranslation();
-  const me = useCurrentUser();
-  const [params, setParams] = useSearchParams();
-  const isLead = me.user.role === "team_lead";
-  const rmId = isLead ? (me.team_members.find((m) => m.id === params.get("rm"))?.id ?? null) : null;
-  const outbox = useOutbox(rmId);
+  const outbox = useOutbox(useChosenRm());
 
   return (
     <section className="space-y-4">
@@ -22,19 +17,7 @@ export function OutboxPage() {
           <h1 className="text-2xl font-semibold text-brand-dark">{t("nav.outbox")}</h1>
           <p className="text-sm text-muted-foreground">{t("outbox.neverSent")}</p>
         </div>
-        {isLead && (
-          <label className="ms-auto flex items-center gap-2 text-sm">
-            {t("drafts.rm")}
-            <select className="h-9 rounded-md border bg-background px-2" value={rmId ?? ""} onChange={(e) => setParams(e.target.value ? { rm: e.target.value } : {}, { replace: true })}>
-              <option value="">{t("drafts.wholeTeam")}</option>
-              {me.team_members.map((m) => (
-                <option key={m.id} value={m.id} translate="no">
-                  {m.display_name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <RmPicker label={t("drafts.rm")} />
       </div>
       {outbox.isPending && <p role="status" className="text-muted-foreground">{t("auth.loading")}</p>}
       {outbox.isError && <p role="alert" className="text-destructive">{t("error.generic")}</p>}

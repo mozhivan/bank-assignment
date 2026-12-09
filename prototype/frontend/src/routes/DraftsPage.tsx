@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 
+import { DraftStatusBadge } from "@/components/followup/DraftStatusBadge";
+import { RmPicker, useChosenRm } from "@/components/RmPicker";
+
 import { useCurrentUser } from "@/lib/auth";
 import { useBatches, type DraftStatus } from "@/lib/followup";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { STATUS_STYLE } from "@/routes/DraftReviewPage";
 
 const STATUSES: DraftStatus[] = ["pending", "approved", "rejected"];
 
@@ -16,8 +18,7 @@ export function DraftsPage() {
   const [params, setParams] = useSearchParams();
   const status = (STATUSES.find((s) => s === params.get("status")) ?? "pending") as DraftStatus;
   const isLead = me.user.role === "team_lead";
-  const rmId = isLead ? (me.team_members.find((m) => m.id === params.get("rm"))?.id ?? null) : null;
-  const batches = useBatches(status, rmId);
+  const batches = useBatches(status, useChosenRm());
   const ownerName = (id: string) => (id === me.user.id ? me.user.display_name : (me.team_members.find((m) => m.id === id)?.display_name ?? ""));
   const choose = (change: Record<string, string>) => setParams({ ...Object.fromEntries(params), ...change }, { replace: true });
 
@@ -38,19 +39,7 @@ export function DraftsPage() {
             </button>
           ))}
         </div>
-        {isLead && (
-          <label className="ms-auto flex items-center gap-2 text-sm">
-            {t("drafts.rm")}
-            <select className="h-9 rounded-md border bg-background px-2" value={rmId ?? ""} onChange={(e) => choose({ rm: e.target.value })}>
-              <option value="">{t("drafts.wholeTeam")}</option>
-              {me.team_members.map((m) => (
-                <option key={m.id} value={m.id} translate="no">
-                  {m.display_name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <RmPicker label={t("drafts.rm")} />
       </div>
 
       {batches.isPending && <p role="status" className="text-muted-foreground">{t("auth.loading")}</p>}
@@ -66,7 +55,7 @@ export function DraftsPage() {
               <span className="text-xs text-muted-foreground" dir="ltr">{b.customer.code}</span>
               {isLead && <span className="text-sm text-muted-foreground">{ownerName(b.owner_id)}</span>}
               <span className="ms-auto text-sm text-muted-foreground">{formatDateTime(b.created_at)}</span>
-              <span className={cn("rounded-full border px-2 py-0.5 text-xs", STATUS_STYLE[b.status])}>{t(`drafts.status.${b.status}`)}</span>
+              <DraftStatusBadge status={b.status} />
             </li>
           ))}
         </ul>
