@@ -1,8 +1,8 @@
 # Commit plan: initial history
 
-Status: proposed, waiting for the user's approval. Nothing is committed yet.
+Status: done 2026-12-09. All 11 commits made on `main`.
 
-The repository is local (`git init -b main`). The planned GitHub name is **`bank-assignment`**; no remote is set up yet because the GitHub CLI (`gh`) is not installed.
+The repository is local (`git init -b main`). It is pushed to the private GitHub repository `mozhivan/bank-assignment` (`origin`).
 
 All files already exist in their final state, so each file goes into exactly one commit. The commits follow the order the work was done, so the history reads like the project's life cycle. Format: [`docs/agents/commits.md`](../../docs/agents/commits.md).
 

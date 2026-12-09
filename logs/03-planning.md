@@ -101,7 +101,17 @@ The user asked for a Git repository named `bank-assignment` and a commit format:
 
 The scope in `type(scope): description` is a task ID from `tasks.md` when there is one (`feat(T-021): ...`), otherwise a short area name. No commit body: explanations go in `logs/` or an ADR. `.gitattributes` stores all text files with LF, because some files on disk have CRLF endings and plan risk R-5 needs LF for the `Makefile` in WSL.
 
-### 2026-12-09 · BLOCKER · No GitHub remote yet
+### 2026-12-09 · BLOCKER · No GitHub remote yet *(resolved, see below)*
 **By:** Claude
 
 The GitHub CLI (`gh`) is not installed, so the `bank-assignment` repository exists only locally. A remote needs either `gh` or a repository the user creates on github.com.
+
+### 2026-12-09 · MILESTONE · Initial history committed
+**By:** Claude · **Refs:** `git log` (58b6500 to 93cbcfa)
+
+The 11 planned commits are on `main`, and the working tree was clean afterwards. This entry and the plan's status line go in the next commit.
+
+### 2026-12-09 · DECISION · Private GitHub repository created
+**By:** User · **Refs:** `origin` = github.com/mozhivan/bank-assignment
+
+The user asked for the repository on GitHub. The GitHub CLI turned out to be installed but missing from the shell's PATH (`C:\Program Files\GitHub CLI\gh.exe`), and was already signed in. The repository was created as **private**, because it carries CBD branding and should not be public without the user deciding so. `main` is pushed and tracks `origin/main`.
