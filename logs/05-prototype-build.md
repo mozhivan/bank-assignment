@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-063 and T-065 done; T-064 waiting on its first CI run.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38): T-060 to T-065 done; T-066 is the user's manual verification.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -959,4 +959,31 @@ Two claims in the first draft were wrong and were corrected before commit: uploa
 **By:** Claude · **Refs:** T-065, SC-001, NFR-007
 
 From a fresh copy, the README's `up` reached a healthy app in 82 s, on fresh volumes with images rebuilt without the build cache. A literal fresh clone, with and without the network, is the user's check in T-066.
+
+### 2026-12-09 · CHOICE · CI builds through Bake with the Actions cache, and keeps the reports
+**By:** Claude · **Refs:** T-064, FR-142, plan §13
+
+`.github/workflows/ci.yml` runs on every push and pull request, read-only, in one job:
+1. Check out.
+2. Set up Buildx.
+3. Build `tests-backend`, `tests-frontend` and `eval` with `docker/bake-action`, which reads the Compose file directly (targets, tags and the `docgen` context) and keeps layers in the GitHub Actions cache.
+4. Run `make test`, then `make eval`, each through `tee` with `pipefail`, so a failure still fails the job.
+5. Upload `test-report.txt`, `eval-report.txt` and `eval/report.json` even when a step fails.
+6. Run `make down`.
+
+The eval job runs as the image's user (uid 10001) and writes into the checkout, so the workflow opens that folder for writing first. A newer push to the same branch cancels a run still in progress.
+
+actionlint (`rhysd/actionlint` in Docker) reports nothing. `tests/unit/test_ci_workflow.py` (FR-142) pins the triggers, the order build, test, eval, the `pipefail`, and the always-on upload; the test container mounts `.github` read-only for it.
+
+### 2026-12-09 · PROBLEM · The first CI run was cancelled, and the actions targeted Node 20
+**By:** Claude · **Refs:** T-064, FR-142
+
+- **Cancelled:** run 48390525476 (`d853087`) was cancelled by the workflow's own concurrency rule when T-065 was pushed two minutes later. Its image build had passed.
+- **Passed:** run 48391028186 (`3cc9569`) passed in 5m 37s: 302 backend tests and the frontend tests, the coverage matrix at 135 covered, 3 manual and 0 missing, and the eval passing SC-004 at 0.475. The reports artifact holds all three files.
+- **Node 20:** GitHub warned that `checkout@v4`, `upload-artifact@v4`, `setup-buildx-action@v3` and `bake-action@v6` target the deprecated Node 20. They are now `checkout@v7`, `upload-artifact@v7`, `setup-buildx-action@v4` and `bake-action@v7`, the latest majors on 2026-12-09. bake-action v7's inputs (`source`, `files`, `targets`, `load`, `set`) are unchanged.
+
+### 2026-12-09 · MILESTONE · T-064 done: CI workflow
+**By:** Claude · **Refs:** T-064, FR-142
+
+CI is active on `origin` and green. FR-142 is covered.
 
