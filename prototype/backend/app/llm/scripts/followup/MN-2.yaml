@@ -1,0 +1,47 @@
+id: MN-2
+title: Logistics company with high overdraft utilisation
+profile: Logistics company, high overdraft utilisation
+notes: |
+  Call with Khalid (owner).
+  Business is steady but receivables from two large freight customers are delayed by 60+ days.
+  Because of that the overdraft has been above its limit for most of this month.
+  Khalid asked for a temporary limit increase of about AED 300k for 3 months to cover salaries and fuel.
+  I explained we would rather look at a working capital facility, repaid as receivables come in. He is interested.
+  He promised to send the management accounts by the 15th.
+  I need to prepare a limit review for credit next week, with the receivables ageing.
+notes_sha256: 57124a405bab3958f0f21b10f644a908d5f72f60f7cd3e255b44cbfbb7156947
+extraction:
+  call_report:
+    summary: >-
+      Khalid, the owner, said receivables from two large freight customers are more than 60 days late, which has
+      kept the overdraft above its limit. He asked for a temporary limit increase; we discussed a Working Capital
+      Facility instead.
+    customer_needs:
+      - Working capital to bridge receivables delayed by more than 60 days
+      - About AED 300,000 for 3 months to cover salaries and fuel
+    sales_opportunities:
+      - product_hint: Working Capital Facility
+        description: A revolving Working Capital Facility, repaid as receivables are collected, instead of a temporary overdraft increase
+    risks:
+      - Overdraft utilisation above its limit for most of the month
+      - Receivables from two large customers delayed by more than 60 days
+  tasks:
+    - description: Collect the management accounts
+      due_text: by the 15th
+      owner_hint: RM
+    - description: Prepare the limit review for credit, with the receivables ageing
+      due_text: next week
+      owner_hint: RM
+  email:
+    subject: Funding while your receivables come in
+    body: |
+      Dear {contact_name},
+
+      Thank you for the call. As discussed, a Working Capital Facility, repaid as your receivables are collected, may suit you better than a temporary increase in your overdraft limit.
+
+      Next steps:
+      - Please send us your management accounts by the 15th.
+      - Once we have them, we will come back to you on the Facility.
+
+      Kind regards,
+      {rm_name}

@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-042 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-043 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -598,3 +598,23 @@ I wrote the Arabic labels for the 14 questions and 8 topics myself. They are for
 **By:** Claude · **Refs:** T-042
 
 `GET /api/qa/questions`, `POST /api/qa/ask` (SSE) and `GET /api/qa/passages/{id}` work. The mock gained its `qa` script. Twelve acceptance tests cover AS-3.1 to AS-3.8, FR-024, FR-026, FR-027, FR-061 for questions, FR-082 (RD-12's planted line never reaches an answer or trace) and SC-003 (all 14 questions for both roles: answers cite exactly their expected sources and quotes, PQ-12 is not found and PQ-13 is blocked). An altered quote, a citation of the Superseded v1 and one of a passage that wasn't retrieved are each blocked and audited. 213 backend tests pass.
+
+### 2026-12-09 · CHOICE · Follow-up extraction is built as three steps and tested at its service seam until T-044
+**By:** Claude · **Refs:** T-043, T-044, AS-4.2, AS-4.3, AS-4.7, plan §5.5, §11, [`agents/followup_extract.py`](../prototype/backend/app/agents/followup_extract.py)
+
+T-043 delivers extraction, and `POST /followup` comes with T-044's workflow. So the plan's `GuardInput`, `Extract` and `Normalise` executors are written as three functions (`guard_input`, `extract`, `normalise`) that T-044 wraps as workflow executors, plus `extract_followup`, which runs them in order. The AS-4.2, AS-4.3 and AS-4.7 tests call `extract_followup` inside a recorded trace with a resolved Principal, which is exactly how the workflow will call it, and read the saved trace. What this misses until T-044: the HTTP request, Draft storage and the pause. T-044 adds the HTTP tests. The upload and sample endpoints are tested through the API now.
+
+### 2026-12-09 · CHOICE · How the Follow-up heuristics read notes and dates
+**By:** Claude · **Refs:** T-043, FR-032 to FR-035, AS-4.3, [`llm/heuristics.py`](../prototype/backend/app/llm/heuristics.py), [`followup/products.py`](../prototype/backend/app/followup/products.py)
+
+- **Dates:** a phrase pattern finds the due text in a sentence, and `dateparser` resolves it against the meeting date with future dates preferred, so "Thursday" and "next Friday" both mean the next one after the meeting, and "15 Jan" in December is next January. dateparser can't read "end of (this/next) week/month", so there are rules for those; the week ends on Friday, the last UAE working day. A date that falls on a Saturday or Sunday moves to the Monday. A task with no date gets a week after the meeting and is flagged `due_date_from_notes: false`, so the UI can point it out.
+- **Sentences:** keyword lexicons sort them into needs, risks, Sales Opportunities (a product named) and tasks (an action said as a commitment, with a date, or as an instruction). A risk sentence is never a need, and a task is never a need or an opportunity.
+- **Products:** a keyword map over RD-06 to RD-09: Letters of Credit (RD-06), Bank Guarantees (RD-07), the Working Capital Facility (RD-08), and term loans and overdrafts, which only the Pricing Grid (RD-09) covers. A business credit card links to nothing, since no Reference Document covers one.
+- **Email (FR-035):** it lists only customer-facing tasks; anything about a credit assessment, a limit review, risk or internal steps stays out. Tasks are turned around for the reader ("I will send…", "You will share…"), and products get plain names ("a term loan", not "Term loan (SME Pricing Grid)").
+- **Sample matching:** the hash is of the RM's original notes, normalised, and goes to the mock in the request metadata, as the Q&A question ID does. The model itself only ever sees the masked notes. `GET /followup/samples` serves the three notes, so the UI offers them from the single source the hashes come from (an addition to plan §7).
+- **Upload:** `.txt` or `.vtt`, by file extension, UTF-8, at most 800 × 1024 bytes; a `.vtt` file becomes one "Speaker: text" line per cue. The text comes back for the RM to edit, and nothing is stored. `dateparser` and `python-multipart` were added to the backend's dependencies.
+
+### 2026-12-09 · MILESTONE · T-043 done: Follow-up extraction
+**By:** Claude · **Refs:** T-043
+
+MN-1 to MN-3 are in `llm/scripts/followup/` with their scripted Drafts and hashes, the mock gained `followup_extract`, and `POST /api/followup/upload` and `GET /api/followup/samples` work. 29 unit tests cover date resolution, sample matching, product linking, the classifier, the email and `.vtt` conversion. 17 tests at the service seam and the API cover AS-4.2 (each sample's Drafts, with products, risks, due dates worked by hand, the RM as owner and the email to the selected Contact), FR-035 (no risks or internal steps in any email), AS-4.3 (a free-form note gives schema-valid Drafts with resolved dates), AS-4.7 (MN-3's Emirates ID and phone number appear only masked in the trace), injection in notes, and uploads: over 800 KB, the wrong type or encoding, an empty file and no session are all refused. 259 backend tests pass.

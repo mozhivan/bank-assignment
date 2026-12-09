@@ -1,0 +1,47 @@
+id: MN-1
+title: General trading importer expanding its supplier base in Asia
+profile: General trading importer, expanding supplier base in Asia
+notes: |
+  Met Rania (finance manager) at their Sharjah office.
+  They import foodstuff and are adding new suppliers in Vietnam and Thailand to cut costs.
+  The new suppliers won't ship on open account, they want payment security before they ship.
+  Rania asked about letters of credit: how they work, what they cost and how fast we can open one.
+  Today about 80% of purchases come from one supplier in India, so they want to spread the risk.
+  First shipments from the new suppliers are planned for next month.
+  Next steps: I'll send the LC product sheet and pricing by Thursday.
+  We start the credit assessment for a trade line next week, they will share last year's audited financials.
+notes_sha256: 7d6be486cb7530eebb5d0453fe46cdb1a775319c8d5b952b9b89dcb9689e0a23
+extraction:
+  call_report:
+    summary: >-
+      Rania, the finance manager, explained that the Customer is adding new suppliers in Vietnam and Thailand,
+      who want payment security before they ship. She asked about Letters of Credit ahead of the first shipments
+      next month.
+    customer_needs:
+      - Payment security for the new suppliers in Vietnam and Thailand
+      - Letters of Credit in place before the first shipments next month
+    sales_opportunities:
+      - product_hint: Letter of Credit
+        description: Import LCs for the new suppliers in Vietnam and Thailand, under a new trade line
+    risks:
+      - "Dependence on a single supplier: about 80% of purchases come from one supplier in India"
+  tasks:
+    - description: Send the LC product sheet and pricing
+      due_text: by Thursday
+      owner_hint: RM
+    - description: Start the credit assessment for a trade line
+      due_text: next week
+      owner_hint: RM
+  email:
+    subject: Letters of Credit for your new suppliers
+    body: |
+      Dear {contact_name},
+
+      Thank you for meeting with me. As discussed, Letters of Credit give your new suppliers in Vietnam and Thailand the payment security they are asking for before they ship.
+
+      Next steps:
+      - I will send you our LC product sheet and pricing by Thursday.
+      - We will start the assessment for a trade line next week. Please share last year's audited financial statements.
+
+      Kind regards,
+      {rm_name}

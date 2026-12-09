@@ -28,6 +28,8 @@ dependencies = [
     "jinja2>=3.1.6",
     "pypdf>=7.3.1",
     "markdown-it-py>=4.3.0",
+    "dateparser>=1.2",
+    "python-multipart>=0.0.20",
 ]
 
 [dependency-groups]

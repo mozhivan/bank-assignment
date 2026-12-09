@@ -8,12 +8,16 @@
   It cites by document, section and quote; the guardrails resolve those against what was
   actually retrieved (FR-023).
 
-The Follow-up scripts join this table with T-043.
+- `followup_extract`: when the notes' hash (`metadata["notes_sha256"]`) is a sample's, that
+  sample's scripted Drafts from `scripts/followup/MN-x.yaml`; otherwise the heuristic extractor
+  (`llm/heuristics.py`) over the masked notes in the prompt (FR-032).
 """
 
 from __future__ import annotations
 
+import copy
 import json
+from datetime import date
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -21,6 +25,9 @@ from typing import Any
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from app.followup.prompt import notes_from_prompt
+from app.followup.samples import sample_for_hash
+from app.llm import heuristics
 from app.llm.mock_client import MockReply, MockRequest, TaskScript
 
 DIGEST_TEMPLATES = Path(__file__).with_name("scripts") / "digest"
@@ -100,7 +107,24 @@ def qa(request: MockRequest) -> MockReply:
     return MockReply.say(json.dumps({"sentences": sentences, "citations": citations}, ensure_ascii=False))
 
 
+def followup_extract(request: MockRequest) -> MockReply:
+    """`metadata`: `notes_sha256`, `meeting_date`, `customer_name`, `contact_name`, `rm_name`."""
+    md = request.metadata
+    sample = sample_for_hash(md["notes_sha256"])
+    if sample is None:
+        extraction = heuristics.extract(
+            notes_from_prompt(request.prompt), customer_name=md["customer_name"], contact_name=md["contact_name"],
+            rm_name=md["rm_name"], meeting_date=date.fromisoformat(md["meeting_date"]),
+        )
+    else:
+        extraction = copy.deepcopy(sample.extraction)
+        body = extraction["email"]["body"].rstrip()
+        extraction["email"]["body"] = body.replace("{contact_name}", md["contact_name"]).replace("{rm_name}", md["rm_name"])
+    return MockReply.say(json.dumps(extraction, ensure_ascii=False))
+
+
 MOCK_SCRIPTS: dict[str, TaskScript] = {
     "digest_narrative": digest_narrative,
     "qa": qa,
+    "followup_extract": followup_extract,
 }

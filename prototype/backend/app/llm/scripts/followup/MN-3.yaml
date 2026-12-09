@@ -1,0 +1,38 @@
+id: MN-3
+title: Catering company with a KYC Review due soon
+profile: Catering company, KYC Review due soon
+notes: |
+  Visit to the central kitchen with Fatima (authorised signatory).
+  A new shareholder joined last month: Mr Samir Haddad, 30% stake. Emirates ID 784-1985-1234567-1, mobile +971 50 123 4567.
+  Fatima asked for a business credit card for the purchasing team, limit around AED 50k.
+  The KYC review is due soon anyway, so the ownership change has to go into it.
+  They will send the updated shareholder register and the new shareholder's documents by the 18th.
+notes_sha256: 3d00c09f3cdf0d855f93a9817627789a6374eac7ea339d110ace47fd84574b90
+extraction:
+  call_report:
+    summary: >-
+      Fatima, the authorised signatory, told us a new shareholder joined last month with a 30% stake. She asked for
+      a business credit card for the purchasing team.
+    customer_needs:
+      - A business credit card for the purchasing team, with a limit of around AED 50,000
+    sales_opportunities:
+      - product_hint: Business credit card
+        description: Business credit card for the purchasing team, limit around AED 50,000
+    risks:
+      - "Ownership change: the new 30% shareholder must be covered in the KYC Review (RD-03)"
+  tasks:
+    - description: Collect the updated shareholder register and the new shareholder's documents
+      due_text: by the 18th
+      owner_hint: RM
+  email:
+    subject: Your business credit card request
+    body: |
+      Dear {contact_name},
+
+      Thank you for welcoming me to the central kitchen. As discussed, we will look at a business credit card for your purchasing team.
+
+      Next steps:
+      - Please send us the updated shareholder register and the new shareholder's documents by the 18th.
+
+      Kind regards,
+      {rm_name}

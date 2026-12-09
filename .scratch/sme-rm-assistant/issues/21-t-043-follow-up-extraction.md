@@ -6,7 +6,7 @@
 
 **Blocked by:** 16 (T-033), 17 (T-034)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] Each sample gives its scripted Drafts, a free-form note gives sensible schema-valid Drafts with resolved dates, MN-3's Emirates ID and phone number are masked in the trace, and an upload over 800 KB is refused.
+- [x] Each sample gives its scripted Drafts, a free-form note gives sensible schema-valid Drafts with resolved dates, MN-3's Emirates ID and phone number are masked in the trace, and an upload over 800 KB is refused.
