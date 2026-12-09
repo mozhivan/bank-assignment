@@ -61,12 +61,12 @@ export function TraceStepItem({ step }: { step: TraceStep }) {
           <caption className="sr-only">{t("trace.passages")}</caption>
           <thead className="text-muted-foreground">
             <tr>
-              <th className="text-start font-normal">Document</th>
-              <th className="text-start font-normal">Section</th>
-              <th className="text-end font-normal">Score</th>
-              <th className="text-end font-normal">Cosine</th>
-              <th className="text-end font-normal">Text rank</th>
-              <th className="text-end font-normal">Vector rank</th>
+              <th className="text-start font-normal">{t("trace.columns.document")}</th>
+              <th className="text-start font-normal">{t("trace.columns.section")}</th>
+              <th className="text-end font-normal">{t("trace.columns.score")}</th>
+              <th className="text-end font-normal">{t("trace.columns.cosine")}</th>
+              <th className="text-end font-normal">{t("trace.columns.textRank")}</th>
+              <th className="text-end font-normal">{t("trace.columns.vectorRank")}</th>
             </tr>
           </thead>
           <tbody>
@@ -87,23 +87,23 @@ export function TraceStepItem({ step }: { step: TraceStep }) {
       {hasMore && (
         <details className="mt-2 text-xs">
           <summary className="cursor-pointer text-muted-foreground">{t("trace.more")}</summary>
-          <div className="mt-2 space-y-2" dir="ltr" lang="en">
+          <div className="mt-2 space-y-2">
             {step.input_summary && (
               <div>
-                <div className="font-medium">{step.kind === "tool" ? "Arguments" : step.kind === "model" ? "Prompt" : "Input"}</div>
-                <pre className="whitespace-pre-wrap break-words rounded bg-muted p-2">{step.input_summary}</pre>
+                <div className="font-medium">{t(step.kind === "tool" ? "trace.parts.arguments" : step.kind === "model" ? "trace.parts.prompt" : "trace.parts.input")}</div>
+                <pre dir="ltr" lang="en" className="whitespace-pre-wrap break-words rounded bg-muted p-2">{step.input_summary}</pre>
               </div>
             )}
             {step.output_summary && (
               <div>
-                <div className="font-medium">{step.kind === "tool" ? "Result" : step.kind === "model" ? "Response" : "Output"}</div>
-                <pre className="whitespace-pre-wrap break-words rounded bg-muted p-2">{step.output_summary}</pre>
+                <div className="font-medium">{t(step.kind === "tool" ? "trace.parts.result" : step.kind === "model" ? "trace.parts.response" : "trace.parts.output")}</div>
+                <pre dir="ltr" lang="en" className="whitespace-pre-wrap break-words rounded bg-muted p-2">{step.output_summary}</pre>
               </div>
             )}
             {Object.keys(detail).length > 0 && (
               <div>
-                <div className="font-medium">Detail</div>
-                <pre className="whitespace-pre-wrap break-words rounded bg-muted p-2">{JSON.stringify(detail, null, 2)}</pre>
+                <div className="font-medium">{t("trace.parts.detail")}</div>
+                <pre dir="ltr" lang="en" className="whitespace-pre-wrap break-words rounded bg-muted p-2">{JSON.stringify(detail, null, 2)}</pre>
               </div>
             )}
           </div>

@@ -53,7 +53,7 @@ export function DigestEntryCard({ entry, rank, onShowTrace }: { entry: DigestEnt
         <div className="mt-3 space-y-2" dir="ltr" lang="en">
           <p className="text-sm">{entry.reason}</p>
           {entry.talking_points.length > 0 && (
-            <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground" aria-label="Talking points">
+            <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground" aria-label={t("digest.talkingPoints")}>
               {entry.talking_points.map((point) => (
                 <li key={point}>{point}</li>
               ))}

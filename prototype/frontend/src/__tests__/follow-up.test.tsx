@@ -147,7 +147,7 @@ describe("Post-Meeting Follow-up", () => {
     expect(screen.getByLabelText("Risks")).toHaveValue(reportPayload.risks.join("\n"));
     expect(screen.getByLabelText("Task 1")).toHaveValue("Send the LC product sheet and pricing");
     expect(screen.getByLabelText("Task 1 due date")).toHaveValue("2026-12-10");
-    expect(screen.getByText("From the notes: “by Thursday”")).toBeInTheDocument();
+    expect(screen.getAllByText((_, el) => el?.tagName === "P" && el.textContent === "From the notes: by Thursday")).toHaveLength(1);
     expect(screen.getAllByText("Owner: Aisha Al Mansoori")).toHaveLength(2);
     expect(await screen.findByRole("combobox", { name: "To" })).toHaveDisplayValue(contact.name);
     expect(screen.getByLabelText("Subject")).toHaveValue((emailDraft.payload as { subject: string }).subject);

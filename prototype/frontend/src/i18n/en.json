@@ -74,7 +74,8 @@
       "working_capital": "Working capital facility",
       "trade_line": "Trade finance line",
       "term_loan": "Term loan"
-    }
+    },
+    "talkingPoints": "Talking points"
   },
   "alertTypes": {
     "Overdraft Limit Breach": "Overdraft Limit Breach",
@@ -114,6 +115,23 @@
       "model": "Model call",
       "rule": "Rule",
       "output": "Output"
+    },
+    "columns": {
+      "document": "Document",
+      "section": "Section",
+      "score": "Score",
+      "cosine": "Cosine",
+      "textRank": "Text rank",
+      "vectorRank": "Vector rank"
+    },
+    "parts": {
+      "arguments": "Arguments",
+      "prompt": "Prompt",
+      "input": "Input",
+      "result": "Result",
+      "response": "Response",
+      "output": "Output",
+      "detail": "Detail"
     }
   },
   "qa": {
@@ -196,7 +214,6 @@
     "onePerLine": "One per line.",
     "opportunities": "Sales Opportunities",
     "noOpportunities": "No Sales Opportunity was found in the notes.",
-    "opportunityFor": "{{product}} ({{doc}})",
     "opportunityNoProduct": "No matching product",
     "risks": "Risks",
     "risksInternal": "Internal: risks never go in the email.",
@@ -204,7 +221,7 @@
     "noTasks": "No task was found in the notes.",
     "taskDescription": "Task {{n}}",
     "taskDue": "Task {{n}} due date",
-    "dueFromNotes": "From the notes: “{{text}}”",
+    "dueFromNotes": "From the notes:",
     "dueDefault": "No date in the notes: a week after the meeting.",
     "owner": "Owner: {{name}}",
     "email": "Draft email",

@@ -31,12 +31,12 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" aria-label={t("user.menu")}>
           <CircleUser aria-hidden="true" />
-          <span className="hidden sm:inline">{user.display_name}</span>
+          <span className="hidden sm:inline" translate="no">{user.display_name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel className="flex flex-col">
-          <span>{user.display_name}</span>
+          <span translate="no">{user.display_name}</span>
           <span className="text-xs font-normal text-muted-foreground">{t(`auth.roles.${user.role}`)}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

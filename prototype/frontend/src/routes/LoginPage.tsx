@@ -116,7 +116,7 @@ export function LoginPage() {
                   >
                     <CircleUser aria-hidden="true" />
                     <span className="flex flex-col items-start">
-                      <span>{person.display_name}</span>
+                      <span translate="no">{person.display_name}</span>
                       <span className="text-xs text-muted-foreground">{t(`auth.roles.${person.role}`)}</span>
                     </span>
                   </Button>

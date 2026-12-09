@@ -66,6 +66,12 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+  /* Visible focus on everything reached by keyboard (NFR-009). Components that draw their own
+     ring (buttons, inputs) set outline-none and keep theirs. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   /* Arabic UI text reads better in the Arabic face first. */
   html[lang="ar"] body {
     font-family: "Noto Sans Arabic Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;

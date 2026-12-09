@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-055 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-056 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -775,3 +775,23 @@ Follow-up (`/follow-up`): Customer, Contacts who attended, meeting date, `NotesI
 **By:** Claude · **Refs:** T-055, US-6, AS-6.1 to AS-6.3
 
 A table of Reference Documents (ID, title, type, format, version, effective date, status, access level, passage count; Superseded versions greyed) and one of ingestion runs (start, duration, added, changed, unchanged, failed, quarantined, with each failed document and its reason). For an RM, a Restricted Document shows its ID, title and a Restricted badge, with "Not viewable for your role" across the detail columns, since the API returns nothing more. Every page now exists, so the placeholder page is gone. Four component tests on responses recorded for each role; against the live stack the page matches the API row by row for both (12 documents each; RD-10 hidden from the RM only).
+
+### 2026-12-09 · CHOICE · "Fully translated" is checked by rendering each page in Arabic
+**By:** Claude · **Refs:** T-056, AS-7.1, AS-7.2, FR-110, FR-111
+
+`test/language.ts` walks the rendered page and flags Latin words in any text, `aria-label`, `title` or `placeholder` that isn't marked as English data. Data is marked three ways: generated text and document content sit in `dir="ltr" lang="en"` blocks (AS-7.2), seeded values in pickers and names carry `translate="no"` (the HTML attribute for content not to translate), and a test may list seeded names a translated sentence quotes. MOCK and AED are kept as they are. Every page, the trace drawer and a citation popover pass in Arabic. A test also checks that `ar.json` and `en.json` have the same keys, with Arabic's extra plural forms folded together. The check found English left in the trace drawer's labels and the talking points' name, and seeded text (a product label, the notes' due-date phrase, an email address) unmarked inside Arabic sentences; all fixed.
+
+### 2026-12-09 · PROBLEM · Closing the trace drawer lost the keyboard user's place
+**By:** Claude · **Refs:** T-056, NFR-009
+
+The keyboard-only test found focus going to `<body>` when the drawer closed: Radix returns focus to its own trigger, and the drawer is opened from buttons outside it. The drawer now remembers what had focus when it opened and returns there on close. Citation popovers use Radix's trigger and already did.
+
+### 2026-12-09 · CHOICE · Radix gets the reading direction from a provider
+**By:** Claude · **Refs:** T-056, FR-110, AS-7.1
+
+`<html dir>` lays the page out, but Radix menus, tabs and popovers read direction from their own context (arrow-key order, alignment). `app/AppProviders.tsx` wraps the app, and the test renders, in `Direction.Provider` bound to the interface language. shadcn's dropdown used physical `pl-`, `left-` and `ml-` classes; they are logical now (its slide animations stay tied to Radix's physical `side`).
+
+### 2026-12-09 · MILESTONE · T-056 done: Arabic, right-to-left layout and accessibility pass
+**By:** Claude · **Refs:** T-056, FR-110, FR-111, AS-7.1 to AS-7.3, NFR-009
+
+Arabic covers every page; generated content stays English, left to right; the choice survives a reload, and English is the default (tested by re-importing the i18n module). Keyboard: a skip link first, then sign-in, the Digest trace (focus back to its button on close), Q&A with a citation, and Follow-up to approval, all by Tab, Enter, Space, arrows and Escape. Every focusable element gets a visible 2px outline in the theme's ring colour unless it draws its own ring. Theme text colours meet AA: the closest pair is citation markers at 5.14:1. Fourteen tests, all also passing in the test container. The new Arabic strings join the native-speaker review already OPEN; seeing the mirrored layout with one's own eyes is part of T-066.

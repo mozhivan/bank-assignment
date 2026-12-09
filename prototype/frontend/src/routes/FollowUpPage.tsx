@@ -75,7 +75,7 @@ export function FollowUpPage() {
             >
               <option value="">{t("followup.chooseCustomer")}</option>
               {customers.data?.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} translate="no">
                   {c.trade_name} ({c.code})
                 </option>
               ))}

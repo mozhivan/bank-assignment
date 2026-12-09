@@ -28,7 +28,7 @@ export function OutboxPage() {
             <select className="h-9 rounded-md border bg-background px-2" value={rmId ?? ""} onChange={(e) => setParams(e.target.value ? { rm: e.target.value } : {}, { replace: true })}>
               <option value="">{t("drafts.wholeTeam")}</option>
               {me.team_members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} translate="no">
                   {m.display_name}
                 </option>
               ))}

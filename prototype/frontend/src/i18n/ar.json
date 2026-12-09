@@ -82,7 +82,8 @@
       "working_capital": "تسهيل رأس المال العامل",
       "trade_line": "خط تمويل تجاري",
       "term_loan": "قرض لأجل"
-    }
+    },
+    "talkingPoints": "نقاط الحديث"
   },
   "alertTypes": {
     "Overdraft Limit Breach": "تجاوز حد السحب على المكشوف",
@@ -130,6 +131,23 @@
       "model": "استدعاء النموذج",
       "rule": "قاعدة",
       "output": "مخرجات"
+    },
+    "columns": {
+      "document": "المستند",
+      "section": "القسم",
+      "score": "الدرجة",
+      "cosine": "تشابه جيب التمام",
+      "textRank": "ترتيب النص",
+      "vectorRank": "ترتيب المتجه"
+    },
+    "parts": {
+      "arguments": "المعاملات",
+      "prompt": "الموجّه",
+      "input": "المدخلات",
+      "result": "النتيجة",
+      "response": "الاستجابة",
+      "output": "المخرجات",
+      "detail": "التفاصيل"
     }
   },
   "qa": {
@@ -212,7 +230,6 @@
     "onePerLine": "عنصر واحد في كل سطر.",
     "opportunities": "فرص البيع",
     "noOpportunities": "لم يُعثر على فرصة بيع في الملاحظات.",
-    "opportunityFor": "{{product}} ({{doc}})",
     "opportunityNoProduct": "لا يوجد منتج مطابق",
     "risks": "المخاطر",
     "risksInternal": "داخلي: لا تُذكر المخاطر في الرسالة أبدًا.",
@@ -220,7 +237,7 @@
     "noTasks": "لم يُعثر على مهمة في الملاحظات.",
     "taskDescription": "المهمة {{n}}",
     "taskDue": "تاريخ استحقاق المهمة {{n}}",
-    "dueFromNotes": "من الملاحظات: «{{text}}»",
+    "dueFromNotes": "من الملاحظات:",
     "dueDefault": "لا يوجد تاريخ في الملاحظات: بعد أسبوع من الاجتماع.",
     "owner": "المسؤول: {{name}}",
     "email": "مسودة الرسالة",

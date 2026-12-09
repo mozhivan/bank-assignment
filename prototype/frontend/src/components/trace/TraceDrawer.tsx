@@ -1,6 +1,6 @@
 import { ExternalLink, X } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TraceStepItem } from "@/components/trace/TraceStepItem";
@@ -21,6 +21,9 @@ export function TraceDrawer({ traceId, onClose, customerId }: Props) {
   const { t } = useTranslation();
   const trace = useTrace(traceId);
   const [showAll, setShowAll] = useState(false);
+  // Opened from a button outside the dialog, so Radix has no trigger to return focus to:
+  // remember what had focus and go back there on close (NFR-009).
+  const returnTo = useRef<HTMLElement | null>(null);
 
   const steps = trace.data?.steps ?? [];
   const focused = customerId && !showAll ? steps.filter((s) => !s.detail.customer_id || s.detail.customer_id === customerId) : steps;
@@ -30,7 +33,15 @@ export function TraceDrawer({ traceId, onClose, customerId }: Props) {
     <Dialog.Root open={traceId !== null} onOpenChange={(open) => !open && (setShowAll(false), onClose())}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/30" />
-        <Dialog.Content className="fixed inset-y-0 end-0 z-50 flex w-full max-w-2xl flex-col bg-background shadow-xl focus:outline-none">
+        <Dialog.Content
+          className="fixed inset-y-0 end-0 z-50 flex w-full max-w-2xl flex-col bg-background shadow-xl focus:outline-none"
+          onOpenAutoFocus={() => void (returnTo.current = document.activeElement as HTMLElement | null)}
+          onCloseAutoFocus={(event) => {
+            if (!returnTo.current?.isConnected) return;
+            event.preventDefault();
+            returnTo.current.focus();
+          }}
+        >
           <div className="flex items-start gap-3 border-b p-4">
             <div className="min-w-0 flex-1">
               <Dialog.Title className="text-lg font-semibold text-brand-dark">{t("trace.title")}</Dialog.Title>

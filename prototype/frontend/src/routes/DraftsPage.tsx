@@ -44,7 +44,7 @@ export function DraftsPage() {
             <select className="h-9 rounded-md border bg-background px-2" value={rmId ?? ""} onChange={(e) => choose({ rm: e.target.value })}>
               <option value="">{t("drafts.wholeTeam")}</option>
               {me.team_members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} translate="no">
                   {m.display_name}
                 </option>
               ))}

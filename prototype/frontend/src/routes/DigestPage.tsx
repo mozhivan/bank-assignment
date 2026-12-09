@@ -36,7 +36,7 @@ export function DigestPage() {
               onChange={(e) => setParams({ rm: e.target.value }, { replace: true })}
             >
               {team.map((member) => (
-                <option key={member.id} value={member.id}>
+                <option key={member.id} value={member.id} translate="no">
                   {member.display_name}
                 </option>
               ))}

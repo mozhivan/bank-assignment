@@ -75,8 +75,8 @@ export function NotesInput({ value, onChange }: { value: string; onChange: (note
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">{t("followup.samples")}</span>
               {samples.data.samples.map((sample) => (
-                <Button key={sample.id} type="button" variant="outline" size="xs" title={sample.title} onClick={() => onChange(sample.notes)}>
-                  {sample.id}: <span dir="ltr">{sample.profile}</span>
+                <Button key={sample.id} type="button" variant="outline" size="xs" title={sample.title} translate="no" onClick={() => onChange(sample.notes)}>
+                  <span dir="ltr">{sample.id}: {sample.profile}</span>
                 </Button>
               ))}
             </div>

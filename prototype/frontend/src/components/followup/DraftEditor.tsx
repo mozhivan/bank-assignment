@@ -23,11 +23,12 @@ export function editsFrom(batch: Batch, changes: Changes): Edit[] {
   });
 }
 
-function Field({ label, children, hint }: { label: string; children: (id: string) => React.ReactNode; hint?: string }) {
+/** `labelIsData`: the label is seeded data (a product and document), not interface text. */
+function Field({ label, children, hint, labelIsData }: { label: string; children: (id: string) => React.ReactNode; hint?: React.ReactNode; labelIsData?: boolean }) {
   const id = useId();
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium" translate={labelIsData ? "no" : undefined}>
         {label}
       </label>
       {children(id)}
@@ -76,7 +77,15 @@ export function DraftEditor({
                 </Field>
                 <Field
                   label={t("drafts.taskDue", { n: i + 1 })}
-                  hint={task.payload.due_date_from_notes && task.payload.due_text ? t("drafts.dueFromNotes", { text: task.payload.due_text }) : t("drafts.dueDefault")}
+                  hint={
+                    task.payload.due_date_from_notes && task.payload.due_text ? (
+                      <>
+                        {t("drafts.dueFromNotes")} <q dir="ltr" lang="en">{task.payload.due_text}</q>
+                      </>
+                    ) : (
+                      t("drafts.dueDefault")
+                    )
+                  }
                 >
                   {(id) => <Input id={id} type="date" value={v("due_date")} readOnly={readOnly} onChange={(e) => set(task.id, "due_date")(e.target.value)} />}
                 </Field>
@@ -90,7 +99,7 @@ export function DraftEditor({
       {email && (
         <section className="space-y-3" aria-labelledby="email-heading">
           <h2 id="email-heading" className="text-lg font-semibold text-brand-dark">{t("drafts.email")}</h2>
-          <Field label={t("drafts.to")} hint={current(email, changes, "to_contact_id") === email.payload.to_contact_id ? email.payload.to_email : undefined}>
+          <Field label={t("drafts.to")} hint={current(email, changes, "to_contact_id") === email.payload.to_contact_id ? <span dir="ltr">{email.payload.to_email}</span> : undefined}>
             {(id) => (
               <select
                 id={id}
@@ -100,7 +109,7 @@ export function DraftEditor({
                 onChange={(e) => set(email.id, "to_contact_id")(e.target.value)}
               >
                 {(contacts.length ? contacts : [{ id: email.payload.to_contact_id, name: email.payload.to_name }]).map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <option key={c.id} value={c.id} translate="no">
                     {c.name}
                   </option>
                 ))}
@@ -166,7 +175,8 @@ function CallReportSection({
         {opportunities.map((o, i) => (
           <Field
             key={i}
-            label={o.product ? t("drafts.opportunityFor", { product: o.product, doc: o.doc_id }) : t("drafts.opportunityNoProduct")}
+            label={o.product ? `${o.product} (${o.doc_id})` : t("drafts.opportunityNoProduct")}
+            labelIsData={!!o.product}
           >
             {(id) => (
               <Input
