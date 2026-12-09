@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-034 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -495,3 +495,20 @@ A chat middleware adds one `model` step per chat call, named "MODEL (MOCK)" when
 **By:** Claude · **Refs:** T-034
 
 Six unit tests cover routing by task and metadata, a loud failure for an unknown task, emitted tool calls, tool results handed back to the script, streaming delays, and the provider switch. Two acceptance tests: an agent on the mock masks the prompt, asks for a tool, gets its result through MAF's tool loop, streams a narrative and returns a valid `DigestNarrative`, and its saved trace reads `pii_masker`, `MODEL (MOCK)`, the tool step, `MODEL (MOCK)`, `schema_validator`, with no personal data in it; telemetry has two `chat mock-1` spans with provider `mock` and an `execute_tool` span in the same trace. A mock output that breaks its schema is blocked. 141 backend tests pass.
+
+### 2026-12-09 · MILESTONE · Run 3 (tickets 13–17) reviewed and closed
+**By:** Claude · **Refs:** T-030, T-031, T-032, T-033, T-034, `git diff 580c536..HEAD`
+
+The end-of-run review read the whole diff on the two axes of the review skill, without subagents.
+
+**Standards** (repo standards and the smell baseline):
+- Duplicated code: two test files each attached their own in-memory span exporter to the tracer provider, and three defined `saved_steps`. Now the `spans` fixture in `conftest.py` and `tests/db.saved_steps` (`e61d11e`).
+- The model-call middleware would have failed on a call whose `metadata` option is `None`, and built its input summary in one nested conditional. Now `_latest_message` and a safe read of the task tag (this commit).
+- Kept as judgement calls: `SignedInUser`, `Principal` and the `/me` person model repeat the identity fields (a Principal is resolved per request and stays immutable); roles stay the strings `rm` and `team_lead`, as in the schema's check constraint; the generic request dependencies (`AppDatabases`, `AppSettings`, `AssistantDb`) live in `auth/dependencies.py` next to the one that needs them all; `CrmAdapter.portfolio` runs the access check on the Principal's own Customer IDs, which can't fail but keeps every adapter read on the same path and in the trace.
+
+**Spec** (each ticket's criteria and `Delivers:` IDs):
+- FR-060 and AS-5.1 list "passages retrieved with their search scores and filter reasons" in the trace, and nothing recorded a retrieval step. `KnowledgeAdapter.retrieve` now records a `retrieval` step with each passage's fused score, cosine and both ranks, the best similarity, and the excluded counts by reason, never restricted content; a new acceptance test checks it as an RM on the RD-10 question (`82a079b`).
+- Not asked for, and logged as CHOICE: the identity list in `/auth/config`, the `session_expired` error code, `citations` in `QaAnswer`, and the Q&A, Digest and Follow-up mock scripts left to T-041 to T-043.
+- FR-005 is a policy rule with a unit test; the approval routes that enforce it arrive with T-044.
+
+142 backend tests pass.

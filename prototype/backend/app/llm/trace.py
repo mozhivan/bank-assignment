@@ -7,9 +7,17 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 from typing import Any
 
-from agent_framework import ChatContext, ChatResponse, FunctionInvocationContext, chat_middleware, function_middleware
+from agent_framework import (
+    ChatContext,
+    ChatResponse,
+    FunctionInvocationContext,
+    Message,
+    chat_middleware,
+    function_middleware,
+)
 from pydantic import BaseModel
 
 from app.tracing.recorder import TraceStep, current_recorder
@@ -31,6 +39,14 @@ def summarize(value: Any) -> str:
     return text if len(text) <= SUMMARY_CHARS else text[: SUMMARY_CHARS - 1] + "…"
 
 
+def _latest_message(messages: Sequence[Message]) -> str:
+    """What the model is answering: the (masked) prompt, or the tool result it was handed."""
+    if not messages:
+        return ""
+    last = messages[-1]
+    return summarize(last.text or [c.to_dict() for c in last.contents])
+
+
 def _describe(response: ChatResponse) -> str:
     calls = [c.name for m in response.messages for c in m.contents if c.type == "function_call"]
     return f"tool call: {', '.join(calls)}" if calls else summarize(response.text)
@@ -43,13 +59,12 @@ async def record_model_call(context: ChatContext, call_next) -> None:
         await call_next()
         return
     provider = getattr(context.client, "OTEL_PROVIDER_NAME", "unknown")
-    last = context.messages[-1] if context.messages else None
+    metadata = (context.options or {}).get("metadata") or {}
     step = recorder.add(
         "model",
         "MODEL (MOCK)" if provider == "mock" else "MODEL",
-        # The latest message: the (masked) prompt, or the tool result the model is answering from.
-        input_summary=summarize(last.text if last and last.text else [c.to_dict() for c in last.contents] if last else ""),
-        detail={"provider": provider, "task": (context.options or {}).get("metadata", {}).get("task")},
+        input_summary=_latest_message(context.messages),
+        detail={"provider": provider, "task": metadata.get("task")},
     )
     started = time.perf_counter()
 
