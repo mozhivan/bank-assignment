@@ -7,11 +7,12 @@ from __future__ import annotations
 import asyncio
 import sys
 from datetime import date
+from pathlib import Path
 
 from app.config import Settings, get_settings
 from docgen.generate import generate
 from ingestion.runs import SOURCE_DIR, ingest
-from jobs.migrate import migrate
+from jobs.migrate import describe, migrate
 from jobs.seed import seed_once
 
 
@@ -22,18 +23,19 @@ def stale_warning(seed_day: date, today: date, stale_days: int) -> str | None:
     return f'⚠ Seed data is {age} days old. Run "make refresh" or "pnpm run refresh" before a demo.'
 
 
-async def bootstrap(settings: Settings, today: date | None = None, emit=print) -> None:
+async def bootstrap(
+    settings: Settings, today: date | None = None, emit=print, source_dir: Path = SOURCE_DIR
+) -> None:
     today = today or date.today()
-    if any(SOURCE_DIR.glob("RD-*")):
-        emit(f"[docs] skipped: {len(list(SOURCE_DIR.glob('RD-*')))} Reference Documents present")
+    if present := list(source_dir.glob("RD-*")):
+        emit(f"[docs] skipped: {len(present)} Reference Documents present")
     else:
-        emit(f"[docs] generated {len(await asyncio.to_thread(generate, SOURCE_DIR))} Reference Documents")
-    for database, revisions in (await asyncio.to_thread(migrate)).items():
-        outcome = f"applied {', '.join(revisions)}" if revisions else "up to date"
-        emit(f"[migrate] {database}{settings.database_suffix}: {outcome}")
+        emit(f"[docs] generated {len(await asyncio.to_thread(generate, source_dir))} Reference Documents")
+    for line in describe(await asyncio.to_thread(migrate), settings.database_suffix):
+        emit(line)
     result = await seed_once(settings, today)
     emit(f"[seed] {result.summary()}")
-    emit(f"[ingest] {(await ingest(settings, if_empty=True)).summary()}")
+    emit(f"[ingest] {(await ingest(settings, source_dir, if_empty=True)).summary()}")
     if warning := stale_warning(result.marker.seed_day, today, settings.seed_stale_days):
         emit(warning)
 

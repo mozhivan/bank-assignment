@@ -57,11 +57,17 @@ def migrate() -> dict[str, list[str]]:
     return applied
 
 
+def describe(applied: dict[str, list[str]], suffix: str) -> list[str]:
+    """One `[migrate]` line per database, as every job prints them."""
+    return [
+        f"[migrate] {database}{suffix}: " + (f"applied {', '.join(revisions)}" if revisions else "up to date")
+        for database, revisions in applied.items()
+    ]
+
+
 def main() -> int:
-    suffix = get_settings().database_suffix
-    for database, revisions in migrate().items():
-        outcome = f"applied {', '.join(revisions)}" if revisions else "up to date"
-        print(f"[migrate] {database}{suffix}: {outcome}", flush=True)
+    for line in describe(migrate(), get_settings().database_suffix):
+        print(line, flush=True)
     return 0
 
 

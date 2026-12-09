@@ -14,13 +14,12 @@ import sys
 from datetime import date
 
 from sqlalchemy import text
-from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import DATABASES, Settings, get_settings
+from app.db.engines import job_engine
 from ingestion.runs import ingest
-from jobs.migrate import migrate
+from jobs.migrate import describe, migrate
 from jobs.seed import seed_once
 
 
@@ -29,24 +28,19 @@ class ResetError(RuntimeError):
 
 
 async def _recreate(settings: Settings, via: str, databases: list[str]) -> None:
-    url = make_url(settings.database_url(via, admin=True))
-    engine = create_async_engine(url, isolation_level="AUTOCOMMIT")
-    try:
-        async with engine.connect() as conn:
-            for database in databases:
-                name = f"{database}{settings.database_suffix}"
-                try:
-                    await conn.execute(text(f'DROP DATABASE IF EXISTS "{name}"'))
-                except DBAPIError as error:
-                    raise ResetError(
-                        f"cannot drop {name}: it is still in use. Stop the backend first "
-                        "(`make reset` does this for you)."
-                    ) from error
-                await conn.execute(text(f'CREATE DATABASE "{name}"'))
-                await conn.execute(text(f'REVOKE CONNECT ON DATABASE "{name}" FROM PUBLIC'))
-                await conn.execute(text(f'GRANT CONNECT ON DATABASE "{name}" TO "{settings.postgres_app_user}"'))
-    finally:
-        await engine.dispose()
+    async with job_engine(settings, via, isolation_level="AUTOCOMMIT") as engine, engine.connect() as conn:
+        for database in databases:
+            name = f"{database}{settings.database_suffix}"
+            try:
+                await conn.execute(text(f'DROP DATABASE IF EXISTS "{name}"'))
+            except DBAPIError as error:
+                raise ResetError(
+                    f"cannot drop {name}: it is still in use. Stop the backend first "
+                    "(`make reset` does this for you)."
+                ) from error
+            await conn.execute(text(f'CREATE DATABASE "{name}"'))
+            await conn.execute(text(f'REVOKE CONNECT ON DATABASE "{name}" FROM PUBLIC'))
+            await conn.execute(text(f'GRANT CONNECT ON DATABASE "{name}" TO "{settings.postgres_app_user}"'))
 
 
 async def recreate_databases(settings: Settings) -> None:
@@ -58,8 +52,8 @@ async def recreate_databases(settings: Settings) -> None:
 async def reset(settings: Settings, today: date | None = None, emit=print) -> None:
     await recreate_databases(settings)
     emit(f"[reset] dropped and recreated {', '.join(d + settings.database_suffix for d in DATABASES)}")
-    for database, revisions in (await asyncio.to_thread(migrate)).items():
-        emit(f"[migrate] {database}{settings.database_suffix}: applied {', '.join(revisions) or 'nothing'}")
+    for line in describe(await asyncio.to_thread(migrate), settings.database_suffix):
+        emit(line)
     emit(f"[seed] {(await seed_once(settings, today)).summary()}")
     emit(f"[ingest] {(await ingest(settings)).summary()}")
 

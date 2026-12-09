@@ -9,7 +9,7 @@ import sys
 
 from app.config import get_settings
 from ingestion.runs import ingest
-from jobs.migrate import migrate
+from jobs.migrate import describe, migrate
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,9 +17,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--if-empty", action="store_true", help="skip when documents already exist (FR-084)")
     args = parser.parse_args(argv)
     # Self-sufficient: a database that is behind is brought up to date first.
-    for database, revisions in migrate().items():
-        if revisions:
-            print(f"[ingest] migrated {database}: {', '.join(revisions)}", flush=True)
+    applied = migrate()
+    if any(applied.values()):
+        print("\n".join(describe(applied, get_settings().database_suffix)), flush=True)
     report = asyncio.run(ingest(get_settings(), if_empty=args.if_empty))
     print(f"[ingest] {report.summary()}", flush=True)
     return 0

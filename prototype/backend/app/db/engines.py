@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
@@ -26,3 +30,14 @@ class Databases:
     async def dispose(self) -> None:
         for engine in self.engines.values():
             await engine.dispose()
+
+
+@asynccontextmanager
+async def job_engine(settings: Settings, database: str, **options: Any) -> AsyncIterator[AsyncEngine]:
+    """A short-lived engine as the job role (migrations, seeding, ingestion, reset), disposed on
+    exit so no connection outlives the job step."""
+    engine = create_async_engine(settings.database_url(database, admin=True), **options)
+    try:
+        yield engine
+    finally:
+        await engine.dispose()

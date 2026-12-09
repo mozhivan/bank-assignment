@@ -4,9 +4,9 @@ and reset jobs (T-011) decide when; this module only knows how."""
 from __future__ import annotations
 
 from sqlalchemy import MetaData, text
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import Settings
+from app.db.engines import job_engine
 from app.db.models import assistant, core_banking, crm
 from seed.generators import Dataset
 
@@ -25,15 +25,11 @@ async def load_dataset(
     counts: dict[str, int] = {}
     for database in databases:
         tables = getattr(dataset, database)
-        engine = create_async_engine(settings.database_url(database, admin=True))
-        try:
-            async with engine.begin() as conn:
-                for table, rows in tables.items():  # dicts keep the parent-first order
-                    if rows:
-                        await conn.execute(METADATA[database].tables[table].insert(), rows)
-                    counts[f"{database}.{table}"] = len(rows)
-        finally:
-            await engine.dispose()
+        async with job_engine(settings, database) as engine, engine.begin() as conn:
+            for table, rows in tables.items():  # dicts keep the parent-first order
+                if rows:
+                    await conn.execute(METADATA[database].tables[table].insert(), rows)
+                counts[f"{database}.{table}"] = len(rows)
     return counts
 
 
@@ -46,9 +42,5 @@ async def clear_business_data(settings: Settings, *, include_users: bool = False
         "assistant": ["digest_cache", *(["users"] if include_users else [])],
     }
     for database, tables in plan.items():
-        engine = create_async_engine(settings.database_url(database, admin=True))
-        try:
-            async with engine.begin() as conn:
-                await conn.execute(text(f"TRUNCATE {', '.join(tables)} CASCADE"))
-        finally:
-            await engine.dispose()
+        async with job_engine(settings, database) as engine, engine.begin() as conn:
+            await conn.execute(text(f"TRUNCATE {', '.join(tables)} CASCADE"))

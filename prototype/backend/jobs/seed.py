@@ -10,9 +10,9 @@ from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import Settings, get_settings
+from app.db.engines import job_engine
 from app.db.models.assistant import SeedState
 from seed.generators import DATASET_VERSION, build_dataset
 from seed.loader import clear_business_data, load_dataset
@@ -38,12 +38,8 @@ class SeedResult:
 
 
 async def read_marker(settings: Settings) -> Marker | None:
-    engine = create_async_engine(settings.database_url("assistant", admin=True))
-    try:
-        async with engine.connect() as conn:
-            row = (await conn.execute(select(SeedState.seed_day, SeedState.dataset_version))).first()
-    finally:
-        await engine.dispose()
+    async with job_engine(settings, "assistant") as engine, engine.connect() as conn:
+        row = (await conn.execute(select(SeedState.seed_day, SeedState.dataset_version))).first()
     return Marker(row.seed_day, row.dataset_version) if row else None
 
 
@@ -53,12 +49,8 @@ async def write_marker(settings: Settings, seed_day: date) -> Marker:
         index_elements=[SeedState.id],
         set_={"seed_day": seed_day, "dataset_version": DATASET_VERSION, "seeded_at": statement.excluded.seeded_at},
     )
-    engine = create_async_engine(settings.database_url("assistant", admin=True))
-    try:
-        async with engine.begin() as conn:
-            await conn.execute(statement)
-    finally:
-        await engine.dispose()
+    async with job_engine(settings, "assistant") as engine, engine.begin() as conn:
+        await conn.execute(statement)
     return Marker(seed_day, DATASET_VERSION)
 
 

@@ -15,11 +15,11 @@ from docx.table import Table as DocxTable
 from markdown_it import MarkdownIt
 from pypdf import PdfReader
 
+from docgen.model import NOTICE
 from ingestion import metadata
 from ingestion.discover import SourceFile
 from ingestion.metadata import DocMeta
 
-NOTICE = "SYNTHETIC: FOR DEMONSTRATION ONLY. NOT A CBD POLICY OR OFFER."
 _PDF_HEADING = re.compile(r"^\d+(\.\d+)*\.\s+\S.{0,80}$")
 _PDF_FOOTER = re.compile(r"^RD-\d+ · .+ · Version \S+(\s+Page \d+)?$|^Page \d+$")
 _BULLET = re.compile(r"^[\x7f•▪\-–]\s+")

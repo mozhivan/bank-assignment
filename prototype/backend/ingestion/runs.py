@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from sqlalchemy import func, select, update
-from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import DOCGEN_DIR, Settings
+from app.db.engines import job_engine
 from app.db.models.knowledge import Document, IngestionItem, IngestionRun
 from ingestion import index
 from ingestion.chunk import chunk
@@ -45,8 +45,7 @@ class RunReport:
 async def ingest(settings: Settings, source_dir: Path = SOURCE_DIR, *, if_empty: bool = False) -> RunReport:
     report = RunReport()
     started = time.monotonic()
-    engine = create_async_engine(settings.database_url("knowledge", admin=True))
-    try:
+    async with job_engine(settings, "knowledge") as engine:
         async with engine.begin() as conn:
             if if_empty and await conn.scalar(select(func.count()).select_from(Document)):
                 report.skipped = True
@@ -88,7 +87,5 @@ async def ingest(settings: Settings, source_dir: Path = SOURCE_DIR, *, if_empty:
                 .values(added=report.added, changed=report.changed, unchanged=report.unchanged,
                         failed=report.failed, quarantined=report.quarantined, finished_at=func.now())
             )
-    finally:
-        await engine.dispose()
     report.seconds = time.monotonic() - started
     return report

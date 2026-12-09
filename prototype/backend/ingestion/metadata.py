@@ -7,9 +7,11 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-# The header block's labels, in order (docgen/model.py METADATA_LABELS).
-LABELS = ("Document ID", "Title", "Type", "Version", "Effective date", "Status", "Owner department", "Access level")
-_KEYS = ("doc_id", "title", "type", "version", "effective_date", "status", "owner_dept", "access_level")
+from docgen.model import METADATA_LABELS
+
+# The header block every generated file carries: (field, label) pairs, in order.
+_KEYS = tuple(key for key, _ in METADATA_LABELS)
+LABELS = tuple(label for _, label in METADATA_LABELS)
 _HEADER = re.compile(
     r"\s+".join(f"{re.escape(label)}\\s+(?P<{key}>.+?)" for label, key in zip(LABELS, _KEYS, strict=True))
     + r"(?:\s|$)",
