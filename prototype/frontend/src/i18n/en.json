@@ -139,5 +139,112 @@
     },
     "guardrail": "Guardrail:",
     "failed": "Something went wrong. Please try again."
+  },
+  "followup": {
+    "intro": "Record a meeting: the assistant drafts the Call Report, Follow-up Tasks and an email. Nothing reaches the CRM until you approve it.",
+    "leadOnly": "Only an RM records a meeting. You can read your team's Drafts under",
+    "customer": "Customer",
+    "chooseCustomer": "Choose a Customer",
+    "meetingDate": "Meeting date",
+    "contacts": "Contacts who attended",
+    "roles": {
+      "owner": "Owner",
+      "authorised signatory": "Authorised signatory",
+      "finance manager": "Finance manager"
+    },
+    "notesMethod": "How to give the notes",
+    "tabs": {
+      "paste": "Paste",
+      "upload": "Upload",
+      "dictate": "Dictate"
+    },
+    "pasteHint": "Paste or type the notes below.",
+    "samples": "Sample notes:",
+    "upload": {
+      "hint": "A .txt or .vtt transcript, up to 800 KB. Its text appears below for you to check.",
+      "choose": "Transcript file",
+      "reading": "Reading the file…",
+      "loaded": "Loaded {{name}}. Check the text below before you submit.",
+      "tooLarge": "The file is larger than 800 KB.",
+      "errors": {
+        "unsupported_file": "Only .txt and .vtt files can be uploaded.",
+        "file_too_large": "The file is larger than 800 KB.",
+        "default": "The file couldn't be read."
+      }
+    },
+    "dictateHint": "Speak in English. Each phrase is added to the notes below, where you can correct it.",
+    "startDictation": "Start dictating",
+    "stopDictation": "Stop",
+    "listening": "Listening…",
+    "dictationError": "Dictation stopped: {{error}}",
+    "notes": "Meeting Notes",
+    "create": "Create Drafts",
+    "creating": "Creating Drafts…",
+    "blocked": "The notes were blocked by a guardrail. Remove any instructions to the assistant and try again."
+  },
+  "drafts": {
+    "title": "Drafts",
+    "createdBy": "Drafted for {{name}}, {{date}}",
+    "status": {
+      "pending": "Awaiting decision",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "readOnly": "You can read these Drafts. Only {{name}} can approve or reject them.",
+    "approvedNote": "Approved {{date}}. The Call Report and Follow-up Tasks are in the CRM, and the email is in the",
+    "rejectedNote": "Rejected {{date}}. Nothing was written to the CRM or the outbox.",
+    "callReport": "Draft Call Report",
+    "summary": "Summary",
+    "needs": "Customer needs",
+    "onePerLine": "One per line.",
+    "opportunities": "Sales Opportunities",
+    "noOpportunities": "No Sales Opportunity was found in the notes.",
+    "opportunityFor": "{{product}} ({{doc}})",
+    "opportunityNoProduct": "No matching product",
+    "risks": "Risks",
+    "risksInternal": "Internal: risks never go in the email.",
+    "tasks": "Draft Follow-up Tasks",
+    "noTasks": "No task was found in the notes.",
+    "taskDescription": "Task {{n}}",
+    "taskDue": "Task {{n}} due date",
+    "dueFromNotes": "From the notes: “{{text}}”",
+    "dueDefault": "No date in the notes: a week after the meeting.",
+    "owner": "Owner: {{name}}",
+    "email": "Draft email",
+    "to": "To",
+    "subject": "Subject",
+    "body": "Body",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmRejectLabel": "Confirm rejection",
+    "confirmReject": "Reject these Drafts? Nothing will be written to the CRM or the outbox.",
+    "rejectConfirmed": "Reject Drafts",
+    "cancel": "Cancel",
+    "errors": {
+      "already_decided": "These Drafts were already decided. The page shows their current state.",
+      "invalid_edit": "An edit isn't valid. Check the fields and try again.",
+      "access_denied": "Only the RM who owns these Drafts can decide them."
+    },
+    "notFound": "These Drafts don't exist, or you can't see them.",
+    "filter": "Show",
+    "rm": "RM",
+    "wholeTeam": "Whole team",
+    "list": {
+      "pending": "Drafts awaiting a decision",
+      "approved": "Approved Drafts",
+      "rejected": "Rejected Drafts"
+    },
+    "empty": {
+      "pending": "No Drafts are waiting for a decision.",
+      "approved": "No Drafts have been approved yet.",
+      "rejected": "No Drafts have been rejected."
+    }
+  },
+  "outbox": {
+    "neverSent": "Approved emails wait here. In this prototype nothing is ever sent.",
+    "list": "Approved emails",
+    "empty": "No approved emails yet.",
+    "to": "To:",
+    "approvedAt": "Approved {{date}}"
   }
 }

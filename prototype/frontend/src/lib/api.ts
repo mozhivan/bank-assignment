@@ -23,7 +23,8 @@ export function setSessionEndedHandler(handler: SessionEnded | null): void {
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
-    headers: { Accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}) },
+    // JSON bodies are strings; a FormData upload sets its own multipart type.
+    headers: { Accept: "application/json", ...(typeof init?.body === "string" ? { "Content-Type": "application/json" } : {}) },
     ...init,
   });
   if (!response.ok) throw await failureOf(response, path);

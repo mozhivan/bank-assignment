@@ -1,0 +1,147 @@
+{
+  "customers": [
+    {
+      "id": "67527a11-26bf-5ad1-a03f-1885c99b1d30",
+      "code": "C-RM1-01",
+      "trade_name": "Al Noor Building Materials Trading",
+      "legal_form": "LLC",
+      "emirate": "Dubai",
+      "sector": "Building materials trading",
+      "turnover_band": "AED 25–50m",
+      "risk_rating": "medium",
+      "rm_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5"
+    },
+    {
+      "id": "1ce4c3f7-ece0-5334-a012-878de486f800",
+      "code": "C-RM1-02",
+      "trade_name": "Gulf Pearl Foodstuff Trading",
+      "legal_form": "LLC",
+      "emirate": "Sharjah",
+      "sector": "Food import and distribution",
+      "turnover_band": "AED 10–25m",
+      "risk_rating": "low",
+      "rm_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5"
+    },
+    {
+      "id": "ae579621-02f6-5721-818d-4606b62a51db",
+      "code": "C-RM1-03",
+      "trade_name": "Desert Falcon Logistics",
+      "legal_form": "LLC",
+      "emirate": "Dubai",
+      "sector": "Freight forwarding",
+      "turnover_band": "AED 25–50m",
+      "risk_rating": "medium",
+      "rm_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5"
+    }
+  ],
+  "customer": {
+    "id": "67527a11-26bf-5ad1-a03f-1885c99b1d30",
+    "code": "C-RM1-01",
+    "trade_name": "Al Noor Building Materials Trading",
+    "legal_form": "LLC",
+    "emirate": "Dubai",
+    "sector": "Building materials trading",
+    "turnover_band": "AED 25–50m",
+    "risk_rating": "medium",
+    "rm_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5",
+    "contacts": [
+      {
+        "id": "80b8e131-160a-5543-a99e-04f028b6090c",
+        "name": "Khalid Menon",
+        "role": "owner",
+        "email": "khalid.menon@alnoorbuildingmaterialst.example",
+        "phone": "+971 53 280 7886"
+      }
+    ]
+  },
+  "batch": {
+    "batch_id": "afd7c7ba-2fb1-47cc-b20a-f56e29d532ca",
+    "status": "pending",
+    "owner_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5",
+    "customer": {
+      "id": "67527a11-26bf-5ad1-a03f-1885c99b1d30",
+      "code": "C-RM1-01",
+      "trade_name": "Al Noor Building Materials Trading"
+    },
+    "trace_id": "a0da8e54dc48af9ad1ea335ab2e5b785",
+    "created_at": "2026-12-09T18:00:34.233794+00:00",
+    "can_decide": true,
+    "drafts": [
+      {
+        "id": "9334693f-0153-4318-8271-ef8b611d87f1",
+        "kind": "call_report",
+        "status": "pending",
+        "payload": {
+          "risks": [
+            "Dependence on a single supplier: about 80% of purchases come from one supplier in India"
+          ],
+          "summary": "Rania, the finance manager, explained that the Customer is adding new suppliers in Vietnam and Thailand, who want payment security before they ship. She asked about Letters of Credit ahead of the first shipments next month.",
+          "contact_ids": [
+            "80b8e131-160a-5543-a99e-04f028b6090c"
+          ],
+          "meeting_date": "2026-12-08",
+          "customer_needs": [
+            "Payment security for the new suppliers in Vietnam and Thailand",
+            "Letters of Credit in place before the first shipments next month"
+          ],
+          "sales_opportunities": [
+            {
+              "doc_id": "RD-06",
+              "product": "Letters of Credit",
+              "description": "Import LCs for the new suppliers in Vietnam and Thailand, under a new trade line",
+              "product_hint": "Letter of Credit"
+            }
+          ]
+        },
+        "decided_at": null,
+        "decided_by": null
+      },
+      {
+        "id": "dcc695e5-4c4e-4f68-ae3c-f4eb34002cb6",
+        "kind": "task",
+        "status": "pending",
+        "payload": {
+          "due_date": "2026-12-10",
+          "due_text": "by Thursday",
+          "owner_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5",
+          "position": 0,
+          "owner_name": "Aisha Al Mansoori",
+          "description": "Send the LC product sheet and pricing",
+          "due_date_from_notes": true
+        },
+        "decided_at": null,
+        "decided_by": null
+      },
+      {
+        "id": "d0418c81-b69b-4d0a-a766-e159298b9370",
+        "kind": "task",
+        "status": "pending",
+        "payload": {
+          "due_date": "2026-12-15",
+          "due_text": "next week",
+          "owner_id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5",
+          "position": 1,
+          "owner_name": "Aisha Al Mansoori",
+          "description": "Start the credit assessment for a trade line",
+          "due_date_from_notes": true
+        },
+        "decided_at": null,
+        "decided_by": null
+      },
+      {
+        "id": "6cc95100-e92f-4163-9fe4-6ef4ccba9c6b",
+        "kind": "email",
+        "status": "pending",
+        "payload": {
+          "body": "Dear Khalid Menon,\n\nThank you for meeting with me. As discussed, Letters of Credit give your new suppliers in Vietnam and Thailand the payment security they are asking for before they ship.\n\nNext steps:\n- I will send you our LC product sheet and pricing by Thursday.\n- We will start the assessment for a trade line next week. Please share last year's audited financial statements.\n\nKind regards,\nAisha Al Mansoori",
+          "subject": "Letters of Credit for your new suppliers",
+          "to_name": "Khalid Menon",
+          "to_email": "khalid.menon@alnoorbuildingmaterialst.example",
+          "to_contact_id": "80b8e131-160a-5543-a99e-04f028b6090c"
+        },
+        "decided_at": null,
+        "decided_by": null
+      }
+    ]
+  }
+}

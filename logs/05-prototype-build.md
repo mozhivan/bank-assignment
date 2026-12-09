@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-053 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-054 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -750,3 +750,23 @@ Clicking all 14 questions through the page against the running stack (a throwawa
 **By:** Claude · **Refs:** T-053, US-3, AS-3.1 to AS-3.5, AS-3.8, FR-020, FR-021, FR-026, FR-027
 
 `QuestionPicker` lists the 14 questions under their 8 topics with no text input; `AnswerStream` shows the answer as it arrives, then its citations; follow-up chips ask the linked questions; the not-found answer, a guardrail block and a failed citation check each get their own message, naming the guardrail; the trace opens from every answer. Eight component tests, with streams recorded from the real API, including one fed by hand to see the page mid-answer. Against the running stack, every question clicks through for both roles: answers with 2 or 3 citations whose passages open with the quote marked, follow-ups where the catalogue has them, PQ-12 not found, PQ-13 blocked, and a trace for each.
+
+### 2026-12-09 · CHOICE · Paste, Upload and Dictate all fill one editable notes box
+**By:** Claude · **Refs:** T-054, AS-4.1, FR-031, NFR-008
+
+The tabs choose how notes come in; the Meeting Notes box under them is what gets submitted. An upload goes to `/api/followup/upload` and its text replaces the box's (a file over 800 KB is refused before sending); each finished dictated phrase is appended. Either way the RM sees and can correct the text before Create Drafts, as FR-031 asks of dictation. The Dictate tab exists only when the browser has `SpeechRecognition` or `webkitSpeechRecognition` (Chrome and Edge), and listens in English, like everything the assistant reads. The Paste tab offers the three samples (from `/api/followup/samples`), which fill the box with a sample's exact notes.
+
+### 2026-12-09 · CHOICE · Approve sends only the fields the RM changed
+**By:** Claude · **Refs:** T-054, AS-4.4, FR-041
+
+The approve endpoint takes `edits: [{draft_id, changes}]` and records each as a `DraftEdit` (run 4). The editor keeps the RM's changes apart from the Drafts and sends only fields whose value differs, so the audit shows what the RM actually changed. Lists (needs, risks) are edited one per line; a Sales Opportunity's description is edited in place and the list is sent whole. Reject asks for confirmation first, since it can't be undone. Once decided, or for anyone who can't decide (a Team Lead), every field is read-only and the buttons are gone; a Team Lead also isn't offered a new run, since the backend refuses one (403).
+
+### 2026-12-09 · OPEN · Dictation needs checking by hand in Chrome
+**By:** Claude · **Refs:** T-054, AS-4.1, NFR-008
+
+Dictation is tested with a stand-in for `webkitSpeechRecognition`. Someone with Chrome and a microphone should check it once: the steps are under Comments in ticket 28. Not blocking; T-066 repeats the check.
+
+### 2026-12-09 · MILESTONE · T-054 done: Follow-up, Drafts and Outbox pages
+**By:** Claude · **Refs:** T-054, US-4, AS-4.1, AS-4.2, AS-4.4 to AS-4.6, AS-4.8, FR-045, NFR-008
+
+Follow-up (`/follow-up`): Customer, Contacts who attended, meeting date, `NotesInput`. Drafts (`/drafts`): pending, approved or rejected batches, the Team Lead's by RM. Review (`/drafts/:id`): `DraftEditor` with Approve, Reject and the trace. Outbox (`/outbox`): recipient, subject, body and approval time. Thirteen component tests. Through the page against the running stack: MN-1 for Gulf Pearl Foodstuff Trading, subject edited, approved; the CRM got 1 Call Report, 2 Tasks and the email with the edited subject, and the Outbox page shows it. MN-2 for Desert Falcon Logistics, rejected; the CRM got nothing and the 4 Drafts are marked rejected.
