@@ -17,8 +17,7 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from agent_framework import BaseChatClient, tool
-from agent_framework._middleware import MiddlewareFailure
+from agent_framework import BaseChatClient, MiddlewareFailure, tool
 from pydantic import Field
 
 from app.adapters.knowledge import KnowledgeAdapter
