@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -227,3 +227,38 @@ After the first slip, edits went through a small helper that wrote UTF-8 but rea
 **By:** Claude · **Refs:** T-002 to T-007, [`implement-spec`](../.claude/skills/implement-spec/SKILL.md)
 
 The end-of-run review covered the diff from `46c3325` on both axes. **Standards:** the follow-up page was labelled "Meeting follow-up" rather than the spec's "Post-Meeting Follow-up"; `Databases.sessions` (session factories) read like the user `sessions` table; the backend test service ignored `.env`, so changed database passwords would break `make test`; and the log encoding above. **Spec:** `/api/docs` loaded Swagger UI from a CDN (NFR-001), and no test covered the unhandled-error shape. All six were fixed in follow-up commits. Left as they are: the backend's `ApiError` and the frontend's `lib/api.ts` have no callers yet, since the first routes that use them arrive in run 3; the sign-in fixtures can't run until T-030.
+
+### 2026-12-09 · CHOICE · Ticket 08 (T-011) now waits for tickets 10 and 11 too
+**By:** Claude · **Refs:** [ticket 08](../.scratch/sme-rm-assistant/issues/08-t-011-seed-refresh-reset-and-bootstrap.md), T-021, T-022
+
+T-011's bootstrap generates documents and runs `ingest --if-empty`, and reset ingests again, so its first check ("the first `make up` seeds and ingests") can't pass before T-021 and T-022 exist. Its `Blocked by:` line now names 10 and 11 as well, and run 2 builds the tickets in the order 07, 09, 10, 11, 08, 12. Alternative considered: building 08 first with ingestion stubbed out, rejected because its acceptance checks would have to be weakened.
+
+### 2026-12-09 · PROBLEM · News tone used 'negative' where the spec says 'adverse'
+**By:** Claude · **Refs:** T-010, T-005, spec §6.1, §7.1
+
+The T-005 schema allowed news tones `positive`, `neutral` and `negative`, but spec §6.1 and §7.1 tag news as adverse, neutral or positive. Migration `crm/0002` swaps the check constraint (and would rename any existing `negative` rows); the model matches.
+
+### 2026-12-09 · CHOICE · Seed data: 14 hand-written scenarios plus 10 generated fillers, one random generator per Customer
+**By:** Claude · **Refs:** T-010, FR-100, FR-101, FR-103, spec §7.1, plan §5.12, [`seed/scenarios.py`](../prototype/backend/seed/scenarios.py), [`seed/generators.py`](../prototype/backend/seed/generators.py)
+
+`seed/scenarios.py` lists 7 scenario Customers per RM, with a table of the Alerts each one is built to raise; every Alert Type appears 2–4 times, three Customers have two Alerts, and C-RM1-01, C-RM2-03 and C-RM1-05 match plan §5.12's examples. `filler_scenarios()` adds 5 Customers per RM with no Alerts (utilisation under 75%, reviews and expiries months away, payments within 0.4–1.6× their typical amount, only old news), so each RM has 12 Customers and at least 5 with none. Each Customer has its own random generator seeded from the data-set version and its code, so adding one doesn't reshuffle the rest. IDs are UUIDv5s of business keys (`seed/ids.py`). Result: 24 Customers, 52 Contacts, 3,522 transactions over 121 days, 37 Facilities, 9 past Call Reports with open Tasks, 8 news items.
+
+### 2026-12-09 · CHOICE · Names come from curated lists; Faker only names counterparties
+**By:** Claude · **Refs:** T-010, plan §2, spec §7.1
+
+Plan §2 names Faker with `en_US` and `ar_AA`. `en_US` company names read as American, and `ar_AA` gives Arabic script, while generated content is in English (FR-111). So trade names and Contact names come from short curated lists of UAE-style names in Latin script, and Faker (`en_US`, seeded per Customer) only names payment counterparties. Emails use the reserved `.example` domain; phone numbers are random and fictitious.
+
+### 2026-12-09 · CHOICE · Only the password hashes differ between two seeds
+**By:** Claude · **Refs:** T-010, FR-001, FR-100
+
+Each argon2id hash gets its own random salt, as FR-001 asks, so the "seed twice, identical rows" test compares everything except `password_hash` and `created_at`, and a separate test checks that every hash verifies against `DEMO_PASSWORD` and that no two are alike. Alternative considered: deterministic salts, rejected because it weakens the hashing to suit a test.
+
+### 2026-12-09 · CHOICE · The distribution test checks the data against spec §6.1 directly
+**By:** Claude · **Refs:** T-010, spec §6.1, §7.1, [`test_seed_dataset.py`](../prototype/backend/tests/unit/test_seed_dataset.py)
+
+The Alert rules arrive in T-040, so the test evaluates the §6.1 detection table itself, in about 40 lines, as an independent check on the data. It confirms every Alert Type at least twice, a Customer with two or more Alerts, 10–14 Customers and at least 3 without Alerts per RM, and that moving the seed day by 30 days gives the same Alerts. T-040's rules must agree with it on seeded data (its AS-2.3 test).
+
+### 2026-12-09 · MILESTONE · T-010 done: synthetic data generators and scenarios
+**By:** Claude · **Refs:** T-010
+
+`build_dataset(seed_day)` builds all of spec §7.1 in memory, and `seed/loader.py` writes it to the databases as `job_admin`. Ten new tests pass (18 in the suite), including loading into the test databases twice with identical rows, and the §7.1 distribution. The commit (`11b9370`) went out before these entries were written; they follow in their own commit.
