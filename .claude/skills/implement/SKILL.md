@@ -1,7 +1,6 @@
 ---
 name: implement
 description: "Implement a piece of work based on a spec or set of tickets."
-disable-model-invocation: true
 argument-hint: "A ticket path or number, e.g. .scratch/sme-rm-assistant/issues/01-t-002-compose-base.md or 01"
 ---
 
