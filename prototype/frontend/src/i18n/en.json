@@ -92,6 +92,31 @@
     "Low": "Low"
   },
   "trace": {
-    "show": "Show reasoning trace"
+    "show": "Show reasoning trace",
+    "title": "Reasoning trace",
+    "close": "Close",
+    "steps": "Steps",
+    "stepLabel": "Step {{seq}}: {{kind}}",
+    "total_one": "{{ms}} ms, {{count}} step",
+    "total_other": "{{ms}} ms, {{count}} steps",
+    "openInDashboard": "Open in the telemetry dashboard",
+    "unavailable": "The trace couldn't be loaded.",
+    "passed": "Passed",
+    "failed": "Failed",
+    "more": "Input, output and detail",
+    "passages": "Passages retrieved, with their scores",
+    "excluded": "Excluded before ranking: {{restricted}} restricted, {{superseded}} superseded, {{quarantined}} quarantined.",
+    "focused_one": "Showing this Customer's steps; {{count}} step for other Customers is hidden.",
+    "focused_other": "Showing this Customer's steps; {{count}} steps for other Customers are hidden.",
+    "showAll": "Show the whole trace",
+    "kinds": {
+      "input": "Input",
+      "guardrail": "Guardrail",
+      "retrieval": "Retrieval",
+      "tool": "Tool call",
+      "model": "Model call",
+      "rule": "Rule",
+      "output": "Output"
+    }
   }
 }

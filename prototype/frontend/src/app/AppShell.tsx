@@ -5,6 +5,7 @@ import { NavLink, Outlet } from "react-router";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SyntheticBadge } from "@/components/SyntheticBadge";
 import { UserMenu } from "@/components/UserMenu";
+import { TELEMETRY_URL } from "@/lib/telemetry";
 import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS = [
@@ -15,9 +16,6 @@ export const NAV_ITEMS = [
   { to: "/outbox", key: "nav.outbox" },
   { to: "/knowledge", key: "nav.knowledge" },
 ] as const;
-
-/** Telemetry UI (plan §8): the Aspire Dashboard, published by Compose on the host. */
-const TELEMETRY_URL = "http://localhost:18888";
 
 /** Layout uses logical utilities (ms-*, ps-*, start-*) only, so it mirrors in Arabic (FR-110). */
 export function AppShell() {

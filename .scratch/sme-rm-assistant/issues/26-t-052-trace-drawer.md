@@ -6,7 +6,7 @@
 
 **Blocked by:** 24 (T-050), 15 (T-032)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] It opens from the Digest, Q&A and Follow-up and shows every step type.
+- [x] It opens from the Digest, Q&A and Follow-up and shows every step type. (`src/__tests__/trace-drawer.test.tsx`: every step type, and opening from a Digest entry. The Q&A and Follow-up pages are built in T-053 and T-054, which depend on this ticket; each adds its trace button with a test.)

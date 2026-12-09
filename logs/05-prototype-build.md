@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 and T-051 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-052 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -715,3 +715,18 @@ The unit tests used only adverse news. Rendering the three real seeded Digests o
 **By:** Claude · **Refs:** T-051, US-2, AS-1.4, AS-2.1, AS-2.2, AS-2.5, FR-016
 
 The ranked list in the API's order, each `DigestEntryCard` with Alert chips coloured by severity, the figures per Alert Type, the reason and talking points (or a note when the reason couldn't be written), and the no-action line. A Team Lead picks the RM. The trace button is drawn only when a handler is passed, which T-052 adds. Seven component tests; the real seeded Digests for both RMs and for the Team Lead render without gaps in English and Arabic.
+
+### 2026-12-09 · CHOICE · From a Digest entry, the trace drawer shows that Customer's steps first
+**By:** Claude · **Refs:** T-052, AS-2.6, AS-5.1
+
+A Digest has one trace for the whole build: 42 steps for Aisha's 12 Customers. Every Digest entry carries the same `trace_id`, and the recorder tags each Customer's rule, score, guardrail and model steps with `customer_id` (run 4). Opened from an entry, the drawer shows the steps for that Customer plus those about no single Customer (the Portfolio access checks), 11 of 42 for C-RM1-01, and says how many are hidden, with "Show the whole trace". From Q&A and Follow-up, where a trace is one request, nothing is hidden.
+
+### 2026-12-09 · CHOICE · The dashboard link opens the trace's own page
+**By:** Claude · **Refs:** T-052, AS-5.2
+
+The trace ID is the OpenTelemetry root span's ID (plan §5.9), so the drawer links straight to `http://localhost:18888/traces/detail/<trace_id>` rather than the dashboard's front page. The address lives in `lib/telemetry.ts`, shared with the shell's Telemetry link.
+
+### 2026-12-09 · MILESTONE · T-052 done: the trace drawer
+**By:** Claude · **Refs:** T-052, AS-5.1, AS-5.2, AS-2.6
+
+`TraceDrawer` is a side sheet (Radix Dialog) over `GET /api/traces/{id}`: the steps in order, each with an icon for its kind, the step name, MOCK on model calls, Passed or Failed on guardrails, its duration, and an expandable section with the input (arguments for a tool, prompt for the model), output (result, response) and remaining detail. Retrieval steps show the excluded counts by reason and a table of passages with fused score, cosine and both ranks. The Digest page opens it from each entry. Five component tests; the real Digest and Q&A traces render without gaps in both languages.

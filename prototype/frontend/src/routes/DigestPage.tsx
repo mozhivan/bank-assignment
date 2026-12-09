@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
 import { DigestEntryCard } from "@/components/digest/DigestEntryCard";
+import { TraceDrawer } from "@/components/trace/TraceDrawer";
 import { useCurrentUser } from "@/lib/auth";
 import { useDigest } from "@/lib/digest";
 import { formatDate } from "@/lib/format";
@@ -16,6 +18,7 @@ export function DigestPage() {
   const team = me.team_members;
   const rmId = isLead ? (team.find((m) => m.id === params.get("rm"))?.id ?? team[0]?.id ?? null) : null;
   const digest = useDigest(rmId, !isLead || rmId !== null);
+  const [trace, setTrace] = useState<{ traceId: string; customerId: string } | null>(null);
 
   return (
     <section className="space-y-4">
@@ -55,13 +58,18 @@ export function DigestPage() {
             <ol className="space-y-3" aria-label={t("digest.listLabel")}>
               {digest.data.entries.map((entry, index) => (
                 <li key={entry.customer.id}>
-                  <DigestEntryCard entry={entry} rank={index + 1} />
+                  <DigestEntryCard
+                    entry={entry}
+                    rank={index + 1}
+                    onShowTrace={(traceId) => setTrace({ traceId, customerId: entry.customer.id })}
+                  />
                 </li>
               ))}
             </ol>
           )}
         </>
       )}
+      <TraceDrawer traceId={trace?.traceId ?? null} customerId={trace?.customerId} onClose={() => setTrace(null)} />
     </section>
   );
 }

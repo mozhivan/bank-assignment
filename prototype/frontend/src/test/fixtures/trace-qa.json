@@ -1,0 +1,221 @@
+{
+  "trace_id": "6a5a68d7442fe9301df7d7109ab49699",
+  "kind": "qa",
+  "user_id": "u-1",
+  "started_at": "2026-12-09T17:51:18.925171Z",
+  "duration_ms": 4752,
+  "steps": [
+    {
+      "seq": 1,
+      "kind": "input",
+      "name": "question",
+      "detail": {},
+      "passed": null,
+      "duration_ms": 0,
+      "input_summary": "What is the maximum unsecured overdraft limit for an SME Customer?",
+      "output_summary": null
+    },
+    {
+      "seq": 2,
+      "kind": "guardrail",
+      "name": "injection_screen",
+      "detail": {
+        "score": 0,
+        "source": "user_input",
+        "patterns": []
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 3,
+      "kind": "guardrail",
+      "name": "pii_masker",
+      "detail": {
+        "masked": {}
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 4,
+      "kind": "guardrail",
+      "name": "pii_masker",
+      "detail": {
+        "masked": {}
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 5,
+      "kind": "model",
+      "name": "MODEL (MOCK)",
+      "detail": {
+        "task": "qa",
+        "model": "mock-1",
+        "provider": "mock"
+      },
+      "passed": null,
+      "duration_ms": 302,
+      "input_summary": "What is the maximum unsecured overdraft limit for an SME Customer?",
+      "output_summary": "tool call: search_reference_documents"
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "search_reference_documents",
+      "detail": {},
+      "passed": null,
+      "duration_ms": 2118,
+      "input_summary": "{\"query\": \"What is the maximum unsecured overdraft limit for an SME Customer?\"}",
+      "output_summary": "[\"[{\\\"doc_id\\\": \\\"RD-02\\\", \\\"title\\\": \\\"SME Overdraft Policy\\\", \\\"version\\\": \\\"2.0\\\", \\\"section\\\": \\\"3. Overdraft limits\\\", \\\"text\\\": \\\"The maximum unsecured overdraft limit for an SME Customer is AED 750,000.\\\\nLimits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivables acceptable under the SME Collateral Policy.\\\\nThe overdraft limit m…"
+    },
+    {
+      "seq": 7,
+      "kind": "retrieval",
+      "name": "hybrid_search",
+      "detail": {
+        "excluded": {
+          "restricted": 2,
+          "superseded": 5,
+          "quarantined": 0
+        },
+        "passages": [
+          {
+            "score": 0.03279,
+            "cosine": 0.906,
+            "doc_id": "RD-02",
+            "version": "2.0",
+            "fts_rank": 1,
+            "passage_id": "cde7d527-0bc4-499b-b74d-1ed321b73f61",
+            "vector_rank": 1,
+            "section_path": "3. Overdraft limits"
+          },
+          {
+            "score": 0.03175,
+            "cosine": 0.652,
+            "doc_id": "RD-02",
+            "version": "2.0",
+            "fts_rank": 2,
+            "passage_id": "f0a6dd7d-616a-46b1-b2e0-e1e0c66a4816",
+            "vector_rank": 4,
+            "section_path": "1. Purpose and scope"
+          },
+          {
+            "score": 0.03175,
+            "cosine": 0.778,
+            "doc_id": "RD-02",
+            "version": "2.0",
+            "fts_rank": 4,
+            "passage_id": "578d5f7f-9f86-4f0e-ae81-a42340259d9c",
+            "vector_rank": 2,
+            "section_path": "4. Excess utilisation"
+          }
+        ],
+        "best_similarity": 0.906
+      },
+      "passed": null,
+      "duration_ms": 2116,
+      "input_summary": "What is the maximum unsecured overdraft limit for an SME Customer?",
+      "output_summary": "5 passages"
+    },
+    {
+      "seq": 8,
+      "kind": "guardrail",
+      "name": "injection_screen",
+      "detail": {
+        "source": "retrieved_passages",
+        "dropped": 0,
+        "patterns": []
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 9,
+      "kind": "guardrail",
+      "name": "relevance_threshold",
+      "detail": {
+        "threshold": 0.5,
+        "best_similarity": 0.906
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 10,
+      "kind": "guardrail",
+      "name": "pii_masker",
+      "detail": {
+        "masked": {}
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 11,
+      "kind": "model",
+      "name": "MODEL (MOCK)",
+      "detail": {
+        "task": "qa",
+        "model": "mock-1",
+        "provider": "mock"
+      },
+      "passed": null,
+      "duration_ms": 2301,
+      "input_summary": "[{\"type\": \"function_result\", \"call_id\": \"call_02f3c670962e\", \"result\": \"[{\\\"doc_id\\\": \\\"RD-02\\\", \\\"title\\\": \\\"SME Overdraft Policy\\\", \\\"version\\\": \\\"2.0\\\", \\\"section\\\": \\\"3. Overdraft limits\\\", \\\"text\\\": \\\"The maximum unsecured overdraft limit for an SME Customer is AED 750,000.\\\\nLimits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivabl…",
+      "output_summary": "{\"sentences\": [{\"text\": \"The maximum unsecured overdraft limit for an SME Customer is AED 750,000.\", \"citation_ids\": [1]}, {\"text\": \"Anything above that must be secured, for example by cash margin, a mortgage over UAE real estate or an assignment of receivables.\", \"citation_ids\": [2]}, {\"text\": \"The limit also can't exceed 15% of the Customer's audited annual turnover.\", \"citation_ids\": [3]}], \"ci…"
+    },
+    {
+      "seq": 12,
+      "kind": "guardrail",
+      "name": "schema_validator",
+      "detail": {
+        "schema": "QaAnswer"
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 13,
+      "kind": "guardrail",
+      "name": "citation_coverage",
+      "detail": {
+        "uncited": [],
+        "sentences": 3
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    },
+    {
+      "seq": 14,
+      "kind": "guardrail",
+      "name": "citation_verifier",
+      "detail": {
+        "citations": 3,
+        "unresolved": []
+      },
+      "passed": true,
+      "duration_ms": 0,
+      "input_summary": null,
+      "output_summary": "passed"
+    }
+  ]
+}
