@@ -1,0 +1,61 @@
+# CI (FR-142, plan §13): build the images, run every test and the eval, keep the reports.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Layer caching: bake reads the Compose file and keeps the layers in the Actions cache.
+      - name: Build the images
+        uses: docker/bake-action@v6
+        with:
+          source: .
+          files: docker-compose.yml
+          targets: tests-backend,tests-frontend,eval
+          load: true
+          set: |
+            *.cache-from=type=gha
+            *.cache-to=type=gha,mode=max
+
+      - name: Test (backend, frontend, coverage matrix)
+        run: |
+          set -o pipefail
+          make test 2>&1 | tee test-report.txt
+
+      # The eval job runs as the image's user and writes eval/report.json into the checkout.
+      - name: Eval against SC-004
+        run: |
+          set -o pipefail
+          chmod a+w prototype/backend/eval
+          make eval 2>&1 | tee eval-report.txt
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            test-report.txt
+            eval-report.txt
+            prototype/backend/eval/report.json
+          if-no-files-found: warn
+
+      - name: Stop the containers
+        if: always()
+        run: make down

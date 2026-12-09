@@ -6,7 +6,7 @@
 
 **Blocked by:** 34 (T-062), 32 (T-060)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 ## What to build
 
@@ -14,7 +14,7 @@
 
 ## Acceptance criteria
 
-- [ ] The workflow file passes `actionlint`, or a careful read if `actionlint` isn't available, and runs `make test` and `make eval`.
+- [x] The workflow file passes `actionlint`, or a careful read if `actionlint` isn't available, and runs `make test` and `make eval`. (`rhysd/actionlint` in Docker: no findings; `tests/unit/test_ci_workflow.py`)
 - [ ] It's activated when a remote exists.
 
 ## Human checks
