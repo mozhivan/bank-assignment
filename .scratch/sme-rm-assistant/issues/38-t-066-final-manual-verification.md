@@ -35,3 +35,16 @@ A fresh clone shares the Compose project name `rm-assistant` with your working c
    - `make timings` misses two targets, already logged as PROBLEMs: Q&A first token p95 5.0 s against 1.5 s, and Follow-up Drafts p95 4.0 s against 3 s.
 
 Report each step as passed or with what went wrong. Claude logs the results, and each failure becomes a PROBLEM you have seen.
+
+## Comments
+
+**2026-12-10, Claude (run in Chrome at the user's request):**
+- **Done:** steps 1 (36 s, then skipped on the second `up`), 2 and 5 pass.
+- **Still for the user:**
+  - Step 3: disconnect the network and walk the demo. Claude only confirmed that every resource is local.
+  - Step 4: speak into Dictate in Chrome. Claude only confirmed the tab is offered.
+  - The native-speaker review of the Arabic wording.
+- **Found:**
+  - The business date is UTC, so the Digest is a day behind Dubai between 00:00 and 04:00.
+  - Four small content issues.
+  - Both are logged as PROBLEMs in `logs/05-prototype-build.md` and wait for the user to see them.

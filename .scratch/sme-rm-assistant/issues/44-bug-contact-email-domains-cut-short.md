@@ -1,0 +1,23 @@
+# 44: Contact email domains are cut at 24 characters
+
+**Task:** bug (found in T-066, 2026-12-10) · **Track:** change · **Source:** [`logs/05-prototype-build.md`](../../../logs/05-prototype-build.md) (PROBLEM "Small content and wording issues…")
+
+**Delivers:** seed data quality (T-010)
+
+**Blocked by:** none
+
+**Status:** ready-for-agent
+
+## What's wrong
+
+`seed/generators.py` builds the email domain with `_slug(trade_name)`, which keeps at most 24 characters. Gulf Pearl Foodstuff Trading becomes `gulfpearlfoodstufftradin.example`, shown in Draft emails and the Outbox.
+
+## What to build
+
+- Build domains without cutting words, for example by dropping generic words (Trading, Services, LLC) or by not truncating.
+- This changes the seed's data. Bump the data set version so `up` re-seeds, and update any test or fixture that pins an email.
+
+## Acceptance criteria
+
+- [ ] A unit test: no generated email domain ends mid-word. Every domain is built from whole words of the trade name.
+- [ ] The seed's determinism tests still pass.

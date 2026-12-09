@@ -1001,3 +1001,57 @@ CI is active on `origin` and green. FR-142 is covered.
 
 After the fixes, `make test` passes (302 backend and 64 frontend tests; coverage 135 covered, 3 manual, 0 missing) and `make eval` passes SC-004.
 
+### 2026-12-10 · MILESTONE · T-066: Claude ran the manual checks it can do, in Chrome
+**By:** Claude · **Refs:** T-066, SC-001, SC-002, SC-003, SC-006, SC-007, US-1 to US-7
+
+The user asked Claude to run the T-066 checklist with Claude in Chrome.
+
+**Fresh clone (SC-001):** a fresh clone of `origin/main` (`a7bdcef`), with no `.env`, ran `python scripts/dev.py up` under its own Compose project with empty volumes. It was healthy in 36 s: four databases migrated, 24 Customers seeded and 12 documents ingested. A second `up` skipped seeding and ingestion. Afterwards the throwaway project was removed with `down -v`, and the user's own stack and data were untouched.
+
+**Demo script, online (SC-002, SC-003, SC-006):** these passed, in Chrome, against the fresh clone:
+- **Sign-in:** a wrong password gets the generic error. The badge shows on every page.
+- **Digest:**
+  - Aisha's Digest is ranked as the README says: Al Noor Building Materials Trading is first, with an Overdraft Limit Breach and a KYC Review Due.
+  - The trace drawer shows that Customer's steps, and its dashboard link opens the same trace ID.
+  - The Team Lead can switch between Aisha and Omar.
+- **Q&A chat:**
+  - Overdrafts: the answer streams in with [1] to [3], all citing RD-02 v2.0, and the citation popover highlights the quote.
+  - Follow-up questions and Change topic both work.
+  - The cryptocurrency question gives "Not found in CBD policy" and names the owner, SME Credit Risk. The injection question is blocked by `injection_screen`.
+  - The pricing discount answer cites only RD-09 for Aisha, and RD-09 plus RD-10 for Layla.
+- **Follow-up:**
+  - MN-1 for Gulf Pearl Foodstuff Trading drafts a Call Report, two Tasks and an email. "By Thursday" from Thursday 10 December resolves to 17 December, and the risks stay out of the email.
+  - An edited Task was kept, and Approve named the approver and the time. The email is in the Outbox.
+  - MN-2 for Desert Falcon Logistics was rejected through the in-page confirmation, and the Outbox still held one email.
+- **Knowledge Base:** RD-10 is listed for neither role, and the ingestion run is shown.
+
+**Offline readiness (SC-007, NFR-001):** a proxy check only. Every resource the app and the telemetry dashboard loaded came from localhost, and the fonts in use were the bundled Inter and Noto Sans Arabic. The check with the network actually disconnected is still the user's, because disconnecting would also cut Claude's own session.
+
+**Arabic (US-7):**
+- `dir=rtl` and `lang=ar` hold on every page and survive a full page load.
+- In the chat, the user's messages are on the left and the assistant's on the right. Answers, citations, Customer names and Draft text stay English, left to right.
+- The trace drawer opens on the left, and Escape returns focus to its button.
+- The Arabic wording still awaits a native speaker.
+
+**Dictation (AS-4.1c):** the Dictate tab is offered in Chrome. Speaking into it is still the user's check.
+
+### 2026-12-10 · PROBLEM · The business date is UTC, so the Digest runs a day behind Dubai until 04:00
+**By:** Claude · **Refs:** T-066, FR-010, FR-030, NFR-007
+
+**Seen at 00:24 Dubai time (UTC+4):** the Digest was dated 9 December, the seed was stamped 2026-12-09, and Drafts and the Outbox showed "10 December 2026 at 00:24".
+
+**Cause:**
+- `app/clock.py` returns `datetime.now(UTC).date()`, and `jobs/seed.py`, `refresh.py` and `bootstrap.py` call `date.today()` in a container that runs on UTC.
+- The Follow-up form's default meeting date comes from the browser, so between 00:00 and 04:00 it is a day ahead of what the backend calls today.
+- Day counts in the Alerts ("in 20 days") and the seed's freshness warning shift by the same day.
+
+**Not fixed:** changing it is a change request for the user. The likely fix is one business time zone (`Asia/Dubai`) used by `get_today` and the jobs.
+
+### 2026-12-10 · PROBLEM · Small content and wording issues seen during the checks
+**By:** Claude · **Refs:** T-066
+
+None of these blocks the demo:
+- **MN-1:** the sample notes say the RM met "Rania (finance manager)", but Gulf Pearl Foodstuff Trading's seeded Contacts are Ahmed Nasser (Owner) and Saeed Al Suwaidi (Finance manager), so the attendee the notes name can't be ticked.
+- **Email domains:** Contact email domains are cut at 24 characters (`gulfpearlfoodstufftradin.example`).
+- **Not found answer:** the title "Not found in CBD policy" is repeated at the start of its own text.
+- **Arabic Knowledge Base:** the document type column (Policy, Product Sheet, Pricing…) is not translated.
