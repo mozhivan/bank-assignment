@@ -1,0 +1,31 @@
+{
+  "app": {
+    "name": "RM Assistant",
+    "bank": "Commercial Bank of Dubai",
+    "syntheticBadge": "Prototype: synthetic data",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main",
+    "digest": "Daily Digest",
+    "qa": "Policy & Product Q&A",
+    "followUp": "Meeting follow-up",
+    "drafts": "Drafts",
+    "outbox": "Outbox",
+    "knowledge": "Knowledge Base",
+    "telemetry": "Telemetry"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "العربية"
+  },
+  "user": {
+    "menu": "User menu",
+    "notSignedIn": "Not signed in",
+    "signIn": "Sign in"
+  },
+  "page": {
+    "comingSoon": "This page is built in a later task.",
+    "login": "Sign in"
+  }
+}

@@ -65,5 +65,17 @@ services:
       aspire-dashboard:
         condition: service_started
 
+  # nginx on :8080: the built SPA, with /api proxied to the backend (plan §8).
+  frontend:
+    build:
+      context: ./prototype/frontend
+      target: nginx
+    image: rm-assistant-frontend:local
+    profiles: [app]
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+
 volumes:
   pgdata:

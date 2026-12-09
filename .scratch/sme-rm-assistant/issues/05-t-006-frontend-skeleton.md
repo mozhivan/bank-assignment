@@ -6,7 +6,7 @@
 
 **Blocked by:** None (can start immediately); already done: T-001
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -17,4 +17,4 @@
 
 ## Acceptance criteria
 
-- [ ] `make up` serves the shell at `:8080` with no requests to the internet (checked in the browser's network tab), and the language switch mirrors the layout.
+- [x] `make up` serves the shell at `:8080` with no requests to the internet (checked in the browser's network tab), and the language switch mirrors the layout.

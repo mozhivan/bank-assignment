@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-005 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
+**Status:** In progress. T-001 to T-006 done (2026-12-09); the MAF spike passed, so no R-1 fallback.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -162,3 +162,33 @@ Each store has its own `DeclarativeBase` in `app/db/models/<db>.py`, so no model
 **By:** Claude Â· **Refs:** T-005
 
 `python -m jobs.migrate` applied `0001` to all four databases, then reported all four up to date on a second run; with `DATABASE_SUFFIX=_test` it did the same for the twins, and `alembic downgrade base` followed by a new migrate worked there. As `app_rw`, `INSERT` into `audit_events` works and `UPDATE`, `DELETE` and `TRUNCATE` are refused; as `job_admin`, `UPDATE` and `DELETE` are refused by the trigger. `app_rw` also can't write to `knowledge` or to `assistant.users`.
+
+### 2026-12-09 Â· CHOICE Â· Frontend on the current majors: Vite 8, React 19, TypeScript 7, Tailwind 4
+**By:** Claude Â· **Refs:** T-006, plan Â§2, Â§8, [`package.json`](../prototype/frontend/package.json)
+
+Latest stable at build time: Vite 8.4, React 19.3, TypeScript 7.0 (the native compiler, which drops `baseUrl`, so the `@/*` alias is a plain `paths` entry), Tailwind 4.3 through `@tailwindcss/vite`, react-router 8.5, TanStack Query 5, i18next 27 with react-i18next 18, and shadcn/ui components (button, badge, dropdown menu) on `radix-ui`. pnpm 12.28.0 through Corepack, the same pin as the root. Inter and Noto Sans Arabic come from `@fontsource`, so fonts are bundled. The bundle is 528 kB of JavaScript (168 kB gzipped); Vite warns above 500 kB, which is left alone until the real pages exist.
+
+### 2026-12-09 Â· PROBLEM Â· The shadcn CLI installed an unrelated npm package named `cn`
+**By:** Claude Â· **Refs:** T-006
+
+`shadcn add` resolved the `utils` alias to the bare module `cn` and added that package from npm, instead of importing `cn` from `@/lib/utils`. The package was removed and the three components now import `@/lib/utils`; `pnpm-lock.yaml` has no trace of it. Later `shadcn add` runs need the same check.
+
+### 2026-12-09 Â· CHOICE Â· CBD's logo is downloaded once and committed
+**By:** Claude Â· **Refs:** T-006, NFR-001, NFR-007, [`docs/research/uae-context.md`](../docs/research/uae-context.md)
+
+The SVG from the URL in the brand research is stored at `public/brand/cbd-logo.svg` (5.9 kB). It was checked for scripts and external references first; it has neither. The theme maps CBD teal `#006E7D`, dark teal `#034142` and lime `#C0DF16` onto the shadcn CSS variables. The language choice is kept in `localStorage` under `rm-assistant.language`.
+
+### 2026-12-09 Â· CHOICE Â· nginx streams the API unbuffered and lets the backend reject large uploads
+**By:** Claude Â· **Refs:** T-006, plan Â§8, FR-031, [`nginx.conf`](../prototype/frontend/nginx.conf)
+
+`/api/` is proxied with `proxy_buffering off`, so Q&A tokens over SSE arrive as they're sent, and with `client_max_body_size 1m`, so an upload over 800 KB still reaches the backend and gets its own error message rather than nginx's. Other paths fall back to `index.html` for client-side routes. The Dockerfile's `test` stage runs `pnpm run test`, which T-007 defines.
+
+### 2026-12-09 Â· CHOICE Â· The network-tab check was automated with headless Chromium
+**By:** Claude Â· **Refs:** T-006, NFR-001, FR-110
+
+In place of looking at a browser's network tab by hand, a Playwright script (`mcr.microsoft.com/playwright/python:v1.65.3-noble`, on the Compose network) loaded the shell, recorded every request, switched to Arabic and reloaded. It found 21 requests, all to the frontend itself. In Arabic, `<html>` has `lang="ar" dir="rtl"`, the logo and the first navigation item move from x = 16 to the right edge (x â‰ˆ 1150 of 1280), and the choice survives the reload. The check is a one-off; T-066 repeats it by hand.
+
+### 2026-12-09 Â· MILESTONE Â· T-006 done: frontend skeleton
+**By:** Claude Â· **Refs:** T-006
+
+`make up` now also builds and starts `frontend`, which serves the shell at `:8080`: CBD logo, the six navigation entries from plan Â§8 as placeholders, the "Prototype: synthetic data" badge, the language switch, the user-menu placeholder and a link to the telemetry dashboard. `/api` reaches the backend through nginx, and no request leaves the stack.
