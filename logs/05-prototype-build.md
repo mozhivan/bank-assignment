@@ -67,3 +67,8 @@ Every task that wasn't done is now a ticket file, numbered in dependency order: 
 **By:** User · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`runs.md`](../.scratch/sme-rm-assistant/runs.md)
 
 This replaces the earlier CHOICE "Each run pushes an integration branch and opens a draft PR". The prototype is built in parts, straight on `main`: without `--branch`, `/implement-spec` commits to the current branch and pushes it after every ticket, with no PR. The end-of-run `review-mp` reviews from the run's start commit, and its fixes land as follow-up commits. Feature requests and bug fixes become tickets from 40 on, and run with `--branch fix/<slug>` or `--branch feat/<slug>`, which opens a draft PR for the user to merge.
+
+### 2026-12-09 · DECISION · One agent implements each run; subagents only for small lookups
+**By:** User · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`implement`](../.claude/skills/implement/SKILL.md)
+
+This replaces how the earlier CHOICEs delegated the work. The session that starts `/implement-spec` gathers the run's context once and implements every ticket itself, following `implement` in place. It also does the end-of-run review itself, on `review-mp`'s Standards and Spec axes, without reviewer subagents. A subagent is allowed only for a lookup or check that finishes fast, reads a few files or pages, changes nothing and answers in about 10 lines. Context stays lean by reading the spec and plan by section and trimming command output. The ticket statuses, `git log` since the run start and this log are the run's state after a compaction.

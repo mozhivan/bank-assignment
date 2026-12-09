@@ -2,14 +2,14 @@
 
 Status: planned 2026-12-09, updated the same day: runs now commit to `main`. Tickets: [`issues/`](./issues/) (39 open, split from [`specs/tasks.md`](../../specs/tasks.md); T-001 and P-01 to P-06 were already done).
 
-Each run is one command in Claude Code. A run builds its tickets one at a time on `main`, commits each ticket, and pushes `main` after every ticket. It ends with a `review-mp` review of the run's commits, plus fix commits if the review finds real problems. How a run works: [`implement-spec`](../../.claude/skills/implement-spec/SKILL.md). Ticket statuses: [`docs/agents/issue-tracker.md`](../../docs/agents/issue-tracker.md).
+Each run is one command in Claude Code. One agent, the session you start it in, gathers the context and builds the run's tickets itself, one at a time on `main`. It commits each ticket and pushes `main` after every ticket. It ends by reviewing the run's commits itself, on `review-mp`'s two axes (Standards and Spec), plus fix commits if the review finds real problems. Subagents are used only for small, quick lookups. How a run works: [`implement-spec`](../../.claude/skills/implement-spec/SKILL.md). Ticket statuses: [`docs/agents/issue-tracker.md`](../../docs/agents/issue-tracker.md).
 
 ## Before each run
 
 1. You're on `main`, up to date with `origin/main` (`git pull`), and the working tree is clean.
 2. The previous run's parked tickets (`Status: ready-for-human`) are answered, if the next run depends on them.
 3. Docker Desktop is running, and `.env` exists (copied from `.env.example`).
-4. Start a fresh Claude Code session, so the run starts with an empty context.
+4. Start a fresh Claude Code session, so the run starts with an empty context. One agent carries the whole run, so a clean start matters.
 
 ## Prototype runs (on `main`)
 
@@ -43,7 +43,7 @@ Branch names follow `fix/<slug>` and `feat/<slug>`. Leaving out `--branch` runs 
 
 ## Variations
 
-- **One ticket by hand:** `/implement 07` builds ticket 07 on the current branch, commits it and runs `review-mp`, without pushing.
-- **Bigger runs:** `/implement-spec specs/spec.md 01-12` (or `all`) works too. Runs end at track boundaries so the review at the end of each run covers about 5 to 8 commits.
-- **Resuming:** if a run stops (three parked tickets, or the session ends), answer the parked tickets and re-run the same command. Done tickets are skipped; the run continues from the next open ticket.
+- **One ticket by hand:** `/implement 07` builds ticket 07 on the current branch, commits it and reviews its own diff, without pushing.
+- **Bigger runs:** `/implement-spec specs/spec.md 01-12` (or `all`) works too, but one agent carries the whole run, so its context fills up and gets compacted more often. Runs end at track boundaries, which keeps each run to 5 to 8 tickets and the end-of-run review small.
+- **Resuming:** if a run stops (three parked tickets, or the session ends), answer the parked tickets and re-run the same command in a fresh session. Done tickets are skipped. A ticket left `in-progress` is picked up again, and uncommitted work on it is the only change the pre-flight allows.
 - **By track:** `track-a` … `track-f` and `track-p` select the same tickets as the ranges above.
