@@ -44,4 +44,4 @@ chore: add gitignore and LF line-ending rules
 
 - One commit per task, or per logical step within a task. Don't mix two tasks' work in one commit unless they can't be separated.
 - A `logs/` entry goes in the same commit as the work it describes.
-- Commit only when the user asks.
+- Commit only when the user asks. Starting `/implement-spec` or `/implement` counts as asking: those skills commit each ticket, and `/implement-spec` also pushes its integration branch.

@@ -16,6 +16,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
 
+<!-- Adapted locally: split mode for a task breakdown that is already approved. -->
+**Split mode.** If the source is a task breakdown the user has already approved (here `specs/tasks.md`, with stable `T-0xx`/`P-0x` IDs and `Deps:` lines), don't re-slice it and don't quiz the user. Make one ticket per task that isn't done yet, in the breakdown's order. Keep the task ID, its text and its `Delivers:` line word for word. Turn `Deps:` into `Blocked by:` (a dependency that is already done becomes "None"), and turn `Done when:` into the acceptance criteria, one checkbox per check. Put anything only a person can do under `Human checks:`, saying whether it blocks. File paths are allowed in this mode, because they come from the approved plan. Then skip to step 5.
+
 ### 2. Explore the codebase (optional)
 
 If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
@@ -75,6 +78,8 @@ Do NOT close or modify any parent issue.
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
 
 **Status:** ready-for-agent
+
+<!-- In this repo, also add `**Task:**` (the tasks.md ID), `**Track:**` (track-a … track-f, track-p) and `**Delivers:**` (spec IDs) lines, as in docs/agents/issue-tracker.md. -->
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2

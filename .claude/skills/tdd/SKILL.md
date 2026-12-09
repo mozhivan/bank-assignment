@@ -19,11 +19,19 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at pre-agreed seams.** Before writing any test, write down the seams under test. No test is written at an unagreed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
+<!-- Adapted locally: in this repo the seams were agreed in the plan, so the loop doesn't stop to ask. -->
+In this repo the seams are already agreed in `specs/plan.md` §11, so don't ask the user about them:
 
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+- **Acceptance tests** go through the HTTP API with httpx, against real Postgres in the `*_test` databases, using the mock model. One test per acceptance scenario or requirement, named after its spec ID: `test_AS_3_6_superseded_version_excluded`, `test_FR_024_...`. The coverage matrix reads these names.
+- **Unit tests** cover the pure parts plan §11 lists: Alert rules and scoring (hand-worked cases), reciprocal rank fusion, each guardrail, date resolution, chunking, sample matching, mock routing, and byte-identical document generation.
+- **Frontend** component tests use Vitest and React Testing Library (FR-131).
+- The ticket's `Delivers:` line says which spec IDs need a test.
+
+If a ticket needs a seam that §11 doesn't cover, pick the narrowest public interface, give it a one-line note on what it catches and what it misses, and log it as a CHOICE in `logs/`. Ask the user only when you are running interactively, not inside `/implement-spec`.
+
+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), follow the module boundaries in `specs/plan.md` §4 and §5 and the ADRs in `docs/adr/`.
 
 ## Anti-patterns
 
@@ -35,4 +43,4 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (see the `review-mp` skill), not the red → green implementation cycle.

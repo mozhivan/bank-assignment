@@ -32,3 +32,23 @@ Added `scripts/dev.py`, `scripts/dev.mjs`, `Makefile`, `package.json`, `.editorc
 **By:** User · **Refs:** [`.claude/skills/implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`specs/tasks.md`](../specs/tasks.md)
 
 The user asked not to start each task by hand. Four skills from `mattpocock/skills` were installed with `npx skills add --copy` so they can be adapted for this repo: `implement-spec` (the loop over the ticket graph), `implement` (one ticket), `tdd` and `to-tickets`. The repository has no Ralph-style bash loop; `implement-spec` is its loop.
+
+### 2026-12-09 · CHOICE · The ticket loop runs one ticket at a time in the main checkout
+**By:** Claude · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md)
+
+Upstream `implement-spec` starts implementers in parallel worktrees and merges them with a merger subagent. Here every ticket from T-002 on starts Docker Compose with fixed host ports, the gitignored `.env` exists only in the main checkout, and the history is meant to have one commit per task. So implementers run one at a time on the integration branch, in ticket-number order. Alternative considered: parallel worktrees, each with its own Compose project and ports. Rejected because the configuration cost and port clashes outweigh the time saved on a single laptop.
+
+### 2026-12-09 · CHOICE · Each run pushes an integration branch and opens a draft PR; the user merges
+**By:** Claude · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`docs/agents/commits.md`](../docs/agents/commits.md)
+
+A run works on `impl/<selection>`, pushes after every ticket and opens a draft PR into `main`. It ends with a `review-mp` review, a fix commit if needed, and the PR marked ready. The user merges with "Rebase and merge", which keeps one commit per task on `main`. Starting the skill counts as asking for its commits and pushes. Alternative considered: committing straight to `main`. Rejected because there would be no point at which the user reviews the work.
+
+### 2026-12-09 · CHOICE · Human checkpoints park a ticket instead of stopping the loop
+**By:** Claude · **Refs:** [`implement-spec`](../.claude/skills/implement-spec/SKILL.md), [`implement`](../.claude/skills/implement/SKILL.md)
+
+A ticket that needs a person is set to `Status: ready-for-human`, with its question under `## Comments`, and the loop carries on with the rest of the frontier. A ticket that fails twice is parked the same way, and three parked tickets stop the run. Checks that don't need to block, such as the user's sample review of T-020 and the Chrome dictation check in T-054, are logged as OPEN, and the ticket closes.
+
+### 2026-12-09 · CHOICE · Test seams come from plan §11; the final review uses review-mp
+**By:** Claude · **Refs:** [`tdd`](../.claude/skills/tdd/SKILL.md), [`specs/plan.md` §11](../specs/plan.md)
+
+Upstream `tdd` asks the user to confirm test seams before each test, which would stall an unattended loop. Plan §11 already agrees them (API acceptance tests named by spec ID, the listed unit tests, Vitest components), so `tdd` uses those and logs any new seam as a CHOICE. Upstream skills call `code-review`, which in Claude Code runs the built-in review, not this repo's `review-mp`. The calls now name `review-mp`. Inside the loop, `implement` skips its own review, because a subagent can't start reviewer subagents; `implement-spec` reviews the whole branch once at the end.

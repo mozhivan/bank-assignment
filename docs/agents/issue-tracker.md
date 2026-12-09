@@ -10,6 +10,22 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
+## The SME RM Assistant tickets
+
+The prototype's spec, plan and task breakdown stay in `specs/` (`spec.md`, `plan.md`, `tasks.md`). Its tickets are in `.scratch/sme-rm-assistant/issues/`: one per task that wasn't done when the breakdown was split, numbered in dependency order. `.scratch/sme-rm-assistant/runs.md` lists the `/implement-spec` runs that build them.
+
+Each ticket has these lines near the top:
+
+| Line | Values |
+|---|---|
+| `**Task:**` | The ID in `specs/tasks.md` (`T-002`, `P-09`). Commit scopes use this ID. |
+| `**Track:**` | `track-a` … `track-f`, or `track-p`, for selecting a run |
+| `**Delivers:**` | Spec IDs, copied from `tasks.md` |
+| `**Blocked by:**` | Ticket numbers and task IDs, or "None (can start immediately)" |
+| `**Status:**` | `ready-for-agent` → `in-progress` → `done`; or `ready-for-human` when a person must decide, review or check something; `wontfix` |
+
+**Closing work:** a ticket is closed by setting `Status: done` and ticking its acceptance criteria, in the same commit as the work. A ticket is unblocked when every ticket in its `Blocked by:` line is `done`. `specs/tasks.md` stays the approved plan; it isn't updated as tickets close.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
