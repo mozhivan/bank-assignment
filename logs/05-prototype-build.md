@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-033 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 to T-034 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -479,4 +479,19 @@ Plan §5.13's `QaAnswer` has sentences with `citation_ids` but nowhere to say wh
 ### 2026-12-09 · MILESTONE · T-033 done: guardrails
 **By:** Claude · **Refs:** T-033
 
-`app/guardrails/` now has `PiiMasker`, `InjectionScreen`, `CitationVerifier`, `RelevanceThreshold`, `SchemaValidator`, `AccessGuard` and `GuardrailPipeline`, plus the plan §5.13 schemas. 37 unit tests check that each guardrail catches its patterns (every kind of personal data, each injection family, unresolved citations, invalid schemas) and lets harmless figures and phrases through. Seven acceptance tests run them inside a recorded response: every guardrail leaves a pass step; each blocking guardrail leaves a fail step and an audit row with the trace ID; an injection blocks before any later step; an access refusal is a failed `access_guard` step. 133 backend tests pass.
+`app/guardrails/` now has `PiiMasker`, `InjectionScreen`, `CitationVerifier`, `RelevanceThreshold`, `SchemaValidator`, `AccessGuard` and `GuardrailPipeline`, plus the plan §5.13 schemas. 35 unit tests check that each guardrail catches its patterns (every kind of personal data, each injection family, unresolved citations, invalid schemas) and lets harmless figures and phrases through. Seven acceptance tests run them inside a recorded response: every guardrail leaves a pass step; each blocking guardrail leaves a fail step and an audit row with the trace ID; an injection blocks before any later step; an access refusal is a failed `access_guard` step. 133 backend tests pass.
+
+### 2026-12-09 · CHOICE · The mock routes on `metadata.task` to scripts the use cases register
+**By:** Claude · **Refs:** T-034, FR-120, FR-121, FR-122, plan §5.6, [`llm/mock_client.py`](../prototype/backend/app/llm/mock_client.py), [`llm/factory.py`](../prototype/backend/app/llm/factory.py)
+
+MAF 1.27's `ChatOptions` has a `metadata` field, so an agent run passes `options={"metadata": {"task": ..., <routing keys>}}` and the mock hands a `MockRequest` (task, metadata, latest user prompt, offered tools, tool results so far) to that task's script, which returns `MockReply.say(text)` or `MockReply.call(tool, **arguments)`. The client takes its scripts as `handlers`, so the Q&A, Digest and Follow-up scripts arrive with T-041 to T-043, where their content lives. A request with no script for its task raises, rather than answering something made up. Text streams word by word (each word keeps its trailing whitespace), with `MOCK_FIRST_TOKEN_MS` before the first update and `MOCK_TOKEN_DELAY_MS` between the rest; a tool call is one update after the first-token delay. `create_chat_client` returns the mock for `LLM_PROVIDER=mock`, raises `NotImplementedError` for `foundry` (pointing at ADR-0003), and `ValueError` for anything else; the `FOUNDRY_*` settings stay unread, and the `.env.example` comment now says so instead of suggesting `foundry` works.
+
+### 2026-12-09 · CHOICE · Model and tool steps are recorded by MAF middleware on the agent, not by the mock
+**By:** Claude · **Refs:** T-034, FR-062, FR-123, AS-5.1, [`llm/trace.py`](../prototype/backend/app/llm/trace.py), [`agents/runner.py`](../prototype/backend/app/agents/runner.py)
+
+A chat middleware adds one `model` step per chat call, named "MODEL (MOCK)" when the client's provider is `mock`, with the latest message as input, the answer (or "tool call: <name>") as output, and provider, model and task in its detail. When streaming, it finishes the step from a stream result hook. A function middleware wraps each tool call in a timed `tool` step with its arguments and result summary. Summaries are cut to 500 characters. Because this sits on the agent, a Foundry client would be traced the same way. `build_agent` gives every agent this middleware, and `run_structured` is the one way to get structured output: it masks the prompt through the guardrail pipeline, streams the run (an optional `on_token` sees progress only), and validates the whole text against the schema, so the mock's output is checked exactly as a real model's would be (FR-123).
+
+### 2026-12-09 · MILESTONE · T-034 done: mock chat client
+**By:** Claude · **Refs:** T-034
+
+Six unit tests cover routing by task and metadata, a loud failure for an unknown task, emitted tool calls, tool results handed back to the script, streaming delays, and the provider switch. Two acceptance tests: an agent on the mock masks the prompt, asks for a tool, gets its result through MAF's tool loop, streams a narrative and returns a valid `DigestNarrative`, and its saved trace reads `pii_masker`, `MODEL (MOCK)`, the tool step, `MODEL (MOCK)`, `schema_validator`, with no personal data in it; telemetry has two `chat mock-1` spans with provider `mock` and an `execute_tool` span in the same trace. A mock output that breaks its schema is blocked. 141 backend tests pass.

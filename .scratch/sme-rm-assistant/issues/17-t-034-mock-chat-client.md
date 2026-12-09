@@ -6,7 +6,7 @@
 
 **Blocked by:** 02 (T-003), 15 (T-032)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] An agent using the mock streams, calls a tool and returns schema-valid output, and the trace shows "MODEL (MOCK)".
+- [x] An agent using the mock streams, calls a tool and returns schema-valid output, and the trace shows "MODEL (MOCK)".
