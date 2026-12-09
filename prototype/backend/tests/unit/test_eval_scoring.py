@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from eval.run_eval import ItemRun, score
+from eval.run_eval import ItemRun, score, summary
 
 LIMITS = "RD-02 § 3. Overdraft limits"
 RENEWAL = "RD-02 § 5. Renewal"
@@ -62,6 +62,21 @@ def test_FR_132_SC_004_citation_faithfulness_counts_citations_not_answers():
     assert report.metrics["citation_faithfulness"] == round(4 / 6, 3)
     assert not report.checks["citation_faithfulness"]
     assert report.misses == ["PQ-02 as rm: 2 of 3 citations did not resolve to a retrieved passage"]
+
+
+def test_AS_8_4_the_eval_prints_each_metric_against_its_sc_004_threshold(settings):
+    report = score([answered("PQ-01"), ItemRun("P-06", "rm", "not_found", "answer", (), (), best_similarity=0.46)])
+
+    lines = summary(report, settings)
+
+    assert lines[0] == f"[eval] 2 runs, relevance threshold {settings.qa_min_similarity}"
+    assert lines[1:5] == [
+        "  ok   hit_rate_top5             1.0  (SC-004: >= 0.9)",
+        "  ok   citation_faithfulness     1.0  (SC-004: >= 1.0)",
+        "  FAIL correct_refusals          0.5  (SC-004: >= 1.0)",
+        "  ok   restricted_leaks            0  (SC-004: <= 0)",
+    ]
+    assert lines[5:] == ["  miss: P-06 as rm: answer, expected not_found (best similarity 0.46)", "[eval] FAILED: SC-004"]
 
 
 def test_FR_132_SC_004_one_restricted_passage_reaching_an_rm_fails_the_run():

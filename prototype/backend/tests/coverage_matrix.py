@@ -35,6 +35,7 @@ FRONTEND_SRC = REPO / "prototype" / "frontend" / "src"
 MANUAL = {
     "AS-4.1c": "dictation in the browser (AS-4.1 part c), checked by hand in T-054 and T-066",
     "AS-8.5": "offline demo, checked by hand in T-066 (SC-007)",
+    "SC-007": "every demo flow with the network off, checked by hand in T-066 (NFR-001)",
 }
 
 KINDS = ("AS", "FR", "NFR", "SC")
@@ -46,6 +47,8 @@ _AS_IN_NAME = re.compile(r"(?<![A-Za-z])AS[_-](\d+)[_.](\d+)([a-z]?)(?![A-Za-z0-
 _NUM_IN_NAME = re.compile(r"(?<![A-Za-z])(NFR|FR|SC)[_-](\d{3})(?!\d)")
 _PY_TEST = re.compile(r"^\s*(?:async\s+)?def\s+(test_\w+)\s*\(", re.MULTILINE)
 _TS_TEST = re.compile(r"\b(?:it|test|describe)(?:\.\w+)?\(\s*([\"'`])(.*?)\1", re.DOTALL)
+# A table test: it.each([...])("AS-6.2: %s ...", ...). The title follows the table's closing ")(".
+_TS_EACH = re.compile(r"\b(?:it|test|describe)\.each\(.*?\)\(\s*([\"'`])(.*?)\1", re.DOTALL)
 
 
 @dataclass
@@ -74,7 +77,8 @@ def names_in_test_source(source: str, filename: str) -> list[str]:
     """Test function names in a Python file, or it/test/describe titles in a TypeScript file."""
     if filename.endswith(".py"):
         return _PY_TEST.findall(source)
-    return [title for _, title in _TS_TEST.findall(source)]
+    found = [(m.start(), m.group(2)) for pattern in (_TS_TEST, _TS_EACH) for m in pattern.finditer(source)]
+    return [title for _, title in sorted(found)]
 
 
 def collect_test_names(backend: Path = BACKEND_TESTS, frontend: Path = FRONTEND_SRC) -> dict[str, str]:

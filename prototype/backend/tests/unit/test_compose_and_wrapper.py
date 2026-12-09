@@ -6,6 +6,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -43,6 +45,26 @@ def test_FR_132_the_eval_job_takes_its_options_from_the_wrapper(services):
     assert "command" not in services["eval"]
     # The eval set is read from the repo, and report.json is written back to it (plan §11).
     assert "./prototype/backend/eval:/app/eval" in services["eval"]["volumes"]
+
+
+def dry_run(command: str) -> list[str]:
+    """The commands the wrapper would run, without Docker."""
+    result = subprocess.run([sys.executable, str(REPO / "scripts" / "dev.py"), "--dry-run", command],
+                            capture_output=True, text=True, check=True)
+    return [line.removeprefix("[dev] $ ") for line in result.stdout.splitlines() if line.startswith("[dev] $ ")]
+
+
+def test_AS_8_3_the_test_command_runs_both_suites_in_containers_then_reports_by_requirement(services):
+    assert [services[s]["build"]["target"] for s in ("tests-backend", "tests-frontend")] == ["test", "test"]
+    build, backend, frontend, matrix = dry_run("test")
+    assert build.endswith("--profile test build tests-backend tests-frontend")
+    assert backend.endswith("--profile test run --rm --build tests-backend")
+    assert frontend.endswith("--profile test run --rm --build tests-frontend")
+    assert matrix.endswith("coverage_matrix.py")
+
+
+def test_AS_8_4_the_eval_command_runs_the_eval_job(services):
+    assert dry_run("eval") == ["docker compose -f docker-compose.yml --profile eval run --rm --build eval"]
 
 
 def test_FR_140_AS_8_1_the_backend_starts_only_after_bootstrap_succeeds(services):

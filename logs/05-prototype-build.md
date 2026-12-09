@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 and T-061 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-062 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -888,4 +888,25 @@ Limits, for the presentation: the gap is 0.026 wide, and the threshold is fitted
 **By:** Claude · **Refs:** T-061, FR-024, FR-053, SC-004
 
 `QA_MIN_SIMILARITY=0.475`. SC-004 passes; an acceptance test asserts it at the default threshold. The running backend was restarted with the new value.
+
+### 2026-12-09 · PROBLEM · The coverage matrix missed titles of Vitest table tests
+**By:** Claude · **Refs:** T-062, FR-130, AS-6.2
+
+AS-6.2 showed as missing although the Knowledge Base page tests name it: ticket 40 wrote them as `it.each([...])("AS-6.2: %s sees …")`, and the matrix only read `it("…")`. It now reads the title after a table's closing `)(` too, with a unit test.
+
+### 2026-12-09 · CHOICE · Coverage is a test, and the requirements still owed are listed with their ticket
+**By:** Claude · **Refs:** T-062, FR-130, SC-005
+
+`test_requirement_coverage.py` builds the matrix from the spec and every backend and frontend test name, and fails if any ID is missing. The test container now mounts `specs/` and the frontend's `src/` read-only for it (with the Compose file, Makefile and scripts it already had). Requirements that a later ticket of this run delivers are listed in `AWAITING` with that ticket: FR-142 (T-064), NFR-003 and NFR-004 (T-063), SC-001 (T-065). Each must still be missing, so the ticket that covers it has to remove its entry, and the list is empty when the run ends. That is in place of `coverage_matrix.py --strict`, which would fail `make test` until then. The manual checks are AS-4.1c (dictation), AS-8.5 and now SC-007 (the offline demo), all in T-066.
+
+### 2026-12-09 · MILESTONE · T-062 done: acceptance tests completed, coverage enforced
+**By:** Claude · **Refs:** T-062, FR-130, SC-005, AS-8.3, AS-8.4, NFR-001
+
+New tests:
+- **AS-8.3:** the test command builds and runs both suites in their containers, then prints the matrix (through the wrapper's dry run).
+- **AS-8.4:** the eval command runs the eval job, and the eval prints each metric against its SC-004 threshold.
+- **NFR-001 (backend):** the embedding model is in the image and used with the Hugging Face hub off.
+- **NFR-001 (frontend):** the frontend names no URL outside this machine. Checked to fail on a planted CDN URL.
+
+`make test`: 293 backend and 64 frontend tests pass. The matrix shows 131 covered, 3 manual and 4 awaiting their tickets.
 

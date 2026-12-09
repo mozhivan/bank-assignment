@@ -40,6 +40,20 @@ def test_names_in_python_and_typescript_sources():
     assert names_in_test_source(ts, "Card.test.tsx") == ["DigestEntryCard", "FR-131: shows chips", "AS-7.2 ltr"]
 
 
+def test_titles_of_vitest_each_tables_are_read():
+    source = """
+    it.each([
+      ["an RM", RM, kb.rm],
+      ["the Team Lead", LEAD, kb.lead],
+    ])("AS-6.2: %s sees no Restricted Document", async (_, user) => {});
+    test.each(cases)('FR-111: %s stays English', () => {});
+    it("AS-6.3: runs are listed", () => {});
+    """
+    assert names_in_test_source(source, "kb.test.tsx") == [
+        "AS-6.2: %s sees no Restricted Document", "FR-111: %s stays English", "AS-6.3: runs are listed",
+    ]
+
+
 def test_build_matrix_marks_covered_manual_and_missing():
     rows = build_matrix(
         spec_ids(SPEC),

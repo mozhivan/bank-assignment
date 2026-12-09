@@ -166,6 +166,9 @@ services:
       - ./Makefile:/repo/Makefile:ro
       - ./package.json:/repo/package.json:ro
       - ./scripts:/repo/scripts:ro
+      # For the requirement coverage test (FR-130, SC-005): the spec and the frontend's tests.
+      - ./specs:/repo/specs:ro
+      - ./prototype/frontend/src:/repo/prototype/frontend/src:ro
     depends_on:
       postgres:
         condition: service_healthy
