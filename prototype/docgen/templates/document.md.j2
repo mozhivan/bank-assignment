@@ -1,0 +1,26 @@
+---
+{% for key, value in front_matter %}{{ key }}: {{ value }}
+{% endfor %}---
+
+> **{{ notice }}**
+
+# {{ doc.title }}
+
+| Field | Value |
+|---|---|
+{% for label, value in doc.metadata() %}| {{ label }} | {{ value }} |
+{% endfor %}
+{% for section in doc.sections %}
+## {{ section.heading }}
+{% for paragraph in section.paragraphs %}
+{{ paragraph }}
+{% endfor %}{% if section.table %}
+| {{ section.table.columns | join(" | ") }} |
+|{% for _ in section.table.columns %}---|{% endfor %}
+{% for row in section.table.rows %}| {{ row | join(" | ") }} |
+{% endfor %}{% endif %}{% if section.bullets %}
+{% for bullet in section.bullets %}- {{ bullet }}
+{% endfor %}{% endif %}{% endfor %}
+---
+
+*{{ notice }}*

@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010 and T-020 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-020 and T-021 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -287,3 +287,28 @@ The ticket asks the user to look through a sample of the content. It doesn't blo
 **By:** Claude · **Refs:** T-020
 
 Twelve content files and fourteen scripted answers. Eight new tests check the §7.2 metadata, that every scripted quote is in its cited section, that answers cite exactly their expected sources per role, that RM answers never cite RD-10, that v1 and v2 differ in limits, and that RD-12 alone holds one planted line, which PQ-14 never quotes. 26 backend tests pass.
+
+### 2026-12-09 · CHOICE · Byte-identical DOCX: the zip is rewritten with fixed entry times
+**By:** Claude · **Refs:** T-021, R-3, FR-070, [`render_docx.py`](../prototype/docgen/render_docx.py)
+
+Fixed core properties aren't enough: python-docx writes each zip entry with the current time, so two runs a minute apart differ. `render_docx` saves to memory and rewrites the zip with every entry dated 1980-01-01, the earliest a zip allows. PDFs use reportlab's `invariant=1` (fixed creation date and file ID), and Markdown is plain text. All twelve files come out byte-identical, so R-3's text-comparison fallback isn't needed. Core properties and PDF metadata carry the document ID, title, owner, status and the notice; DOCX dates are the effective date.
+
+### 2026-12-09 · CHOICE · The docs job runs in the backend image, with `prototype/docgen` mounted
+**By:** Claude · **Refs:** T-021, FR-075, [`docker-compose.yml`](../docker-compose.yml)
+
+reportlab, python-docx and Jinja2 join the backend's dependencies (ingestion needs python-docx and pypdf anyway, T-022), so `docgen` is a plain package that runs as `python -m docgen.generate` in the backend image. The new `docs` service (profile `seed`, no database) mounts `./prototype/docgen` so the output lands in the repo. A YAML anchor `x-backend-build` now holds the backend build settings that the API and the jobs share. Filenames are `RD-02_sme-overdraft-policy_v2.0.pdf`: ID, title and version, for the filename fallback of plan §5.10.
+
+### 2026-12-09 · PROBLEM · `make docs` ran an old image
+**By:** Claude · **Refs:** T-021, [`scripts/dev.py`](../scripts/dev.py)
+
+`docker compose run` reuses an existing image, so the first `make docs` ran the T-020 image without python-docx and failed with `ModuleNotFoundError`. Every one-off job in the wrapper now runs with `--build`, which costs a second or two when nothing changed and means a job always runs the current code.
+
+### 2026-12-09 · CHOICE · A test fails when the committed output is stale, and quotes are checked after rendering
+**By:** Claude · **Refs:** T-021, FR-074, FR-075, [`test_docgen.py`](../prototype/backend/tests/unit/test_docgen.py)
+
+Because generation is byte-identical, `test_FR_075_committed_output_matches_the_content` regenerates into a temporary folder and compares it with `docgen/output/`, so editing content without running `make docs` fails `make test`. Another test extracts the text of every rendered file (pypdf, python-docx) and finds each scripted quote in it, whitespace collapsed, which catches a renderer that splits or drops text before ingestion (T-022) depends on it.
+
+### 2026-12-09 · MILESTONE · T-021 done: document renderers and generation
+**By:** Claude · **Refs:** T-021
+
+`make docs` writes 5 PDFs, 4 DOCX and 3 Markdown files to `prototype/docgen/output/` (committed). Two runs give the same SHA-256 for every file. Page 1 of RD-02 (rendered with poppler) and RD-09 (opened and converted by LibreOffice) show the banner, the header notice and the metadata table. Seven new tests; 33 backend tests pass.

@@ -6,7 +6,7 @@
 
 **Blocked by:** 09 (T-020)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -16,4 +16,4 @@
 
 ## Acceptance criteria
 
-- [ ] Running generation twice produces identical files, or identical text if R-3's fallback applies, and every file opens in its native viewer showing the notice.
+- [x] Running generation twice produces identical files, or identical text if R-3's fallback applies, and every file opens in its native viewer showing the notice.

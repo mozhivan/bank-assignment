@@ -79,8 +79,9 @@ def compose(*args: str, profiles: tuple[str, ...] = ()) -> int:
 
 
 def one_off(service: str, profile: str, extra: list[str]) -> int:
-    """Run a single job container and remove it afterwards."""
-    return compose("run", "--rm", service, *extra, profiles=(profile,))
+    """Run a single job container and remove it afterwards. `--build` first, so the job
+    always runs the current code (a cached build takes a second or two)."""
+    return compose("run", "--rm", "--build", service, *extra, profiles=(profile,))
 
 
 # --------------------------------------------------------------------------- commands

@@ -12,6 +12,13 @@ x-postgres-env: &postgres-env
   POSTGRES_JOB_USER: ${POSTGRES_JOB_USER:-job_admin}
   POSTGRES_JOB_PASSWORD: ${POSTGRES_JOB_PASSWORD:-job_admin}
 
+# The backend runtime image. The API and every job (docs, seed, ingest, ...) run from it.
+x-backend-build: &backend-build
+  context: ./prototype/backend
+  additional_contexts:
+    docgen: ./prototype/docgen
+  target: runtime
+
 services:
   # One server, four separate stores and their *_test twins (NFR-005, C-4).
   postgres:
@@ -46,11 +53,7 @@ services:
 
   # FastAPI on :8000 (plan §7). Settings default to .env.example; .env overrides them.
   backend:
-    build:
-      context: ./prototype/backend
-      additional_contexts:
-        docgen: ./prototype/docgen
-      target: runtime
+    build: *backend-build
     image: rm-assistant-backend:local
     profiles: [app]
     env_file:
@@ -66,6 +69,16 @@ services:
         condition: service_healthy
       aspire-dashboard:
         condition: service_started
+
+  # --- one-off jobs, run through the wrapper (plan §9.2)
+  # `make docs`: renders docgen/content into docgen/output on the host (FR-075). No database.
+  docs:
+    build: *backend-build
+    image: rm-assistant-backend:local
+    profiles: [seed]
+    volumes:
+      - ./prototype/docgen:/app/docgen
+    command: ["python", "-m", "docgen.generate"]
 
   # nginx on :8080: the built SPA, with /api proxied to the backend (plan §8).
   frontend:
