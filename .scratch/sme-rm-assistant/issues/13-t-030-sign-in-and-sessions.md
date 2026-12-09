@@ -6,7 +6,7 @@
 
 **Blocked by:** 04 (T-005), 07 (T-010)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -15,4 +15,4 @@
 
 ## Acceptance criteria
 
-- [ ] The acceptance tests for every AS listed here pass, with quick sign-in both on and off.
+- [x] The acceptance tests for every AS listed here pass, with quick sign-in both on and off.

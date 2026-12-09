@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. Run 3 (Track C, tickets 13–17) in progress: T-030 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -401,3 +401,28 @@ The end-of-run review read the whole diff on the two axes of the review skill, w
 - Nothing found unasked-for beyond what is logged as CHOICE (detect-only guardrails, `--build` on one-off jobs, the HNSW index). The PQ-12 threshold question stays OPEN for T-042/T-061.
 
 67 backend tests and 2 frontend tests pass through `make test`.
+
+### 2026-12-09 · CHOICE · The audit writer arrives with sign-in; each event commits on its own
+**By:** Claude · **Refs:** T-030, T-032, FR-061, [`audit/writer.py`](../prototype/backend/app/audit/writer.py)
+
+Sign-in has to audit before T-032, which owns the audit writer, so `record_audit` is built now where plan §4 puts it: one `audit_events` row stamped with the request's OpenTelemetry trace ID. Each event is written in its own transaction, so a refusal or failure is still recorded when the request itself answers with an error. T-032 adds the trace recorder around it.
+
+### 2026-12-09 · CHOICE · Sign-in details beyond plan §5.1
+**By:** Claude · **Refs:** T-030, FR-001, FR-006, FR-007, AS-1.1b, AS-1.1d, [`api/auth.py`](../prototype/backend/app/api/auth.py), [`auth/`](../prototype/backend/app/auth/)
+
+- The cookie is `rm_session`, `HttpOnly`, `SameSite=Strict`, path `/`, and not `Secure`, because the prototype is served over plain HTTP on localhost. It has no expiry of its own; the server ends the session after `SESSION_IDLE_MINUTES` without a request, and every authenticated request restarts that clock.
+- An unknown username is checked against a decoy argon2 hash, so it takes as long as a wrong password, and both get the same 401 message. The audit row keeps the reason (`unknown_user` or `wrong_password`), which only the audit log sees.
+- A new sign-in ends any session the browser already had.
+- With quick sign-in off, `/auth/demo-login` answers 404 and the attempt is audited as a failed `demo_quick` sign-in.
+- `/auth/config` also returns the seeded identities for the "Demo only" panel (AS-1.1), which plan §7 left out; the list is empty when quick sign-in is off. `/me` returns the user and, for a Team Lead, the team's RMs (AS-1.4).
+- A missing cookie answers `unauthenticated`, while an expired or unknown session answers `session_expired`, so the UI can say why.
+
+### 2026-12-09 · CHOICE · Tests seed through a `seeded` fixture and read the audit log directly
+**By:** Claude · **Refs:** T-030, plan §11, [`conftest.py`](../prototype/backend/tests/conftest.py), [`tests/db.py`](../prototype/backend/tests/db.py)
+
+The data set for 9 December 2026 is built once per test session and loaded before each test that signs in; `sign_in` now depends on it. The audit log has no API, so `tests/db.py` reads it (and moves session times back for the idle-expiry test) as the job role.
+
+### 2026-12-09 · MILESTONE · T-030 done: sign-in and sessions
+**By:** Claude · **Refs:** T-030
+
+Nine acceptance tests cover AS-1.1, AS-1.1a, AS-1.1b (wrong password and unknown user), AS-1.1c, AS-1.1d (an app built with quick sign-in off), AS-1.5, FR-001 and FR-007's idle expiry. On the dev stack through nginx: config, password sign-in with the cookie flags, `/me` and sign-out all work. 76 backend tests pass.

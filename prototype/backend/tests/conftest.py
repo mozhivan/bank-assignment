@@ -4,15 +4,18 @@ through the HTTP API, with the mock model.
 - `migrated_databases` (session): applies pending migrations to the test databases once.
 - `clean_databases`: empties every table in the four test databases before a test.
 - `app`, `client`: a fresh app and an httpx client over ASGI, with no network involved.
+- `seeded`: the data set for `SEED_DAY` loaded into the test databases (users, `crm`,
+  `core_banking`); built once per session, loaded per test.
 - `sign_in`: `await sign_in("rm_a")` returns a client signed in as that identity
   (keys in `seed/identities.py`); `client_as_rm_a`, `client_as_rm_b` and
-  `client_as_team_lead` are the same, ready-made. They use the sign-in API of plan §5.1,
-  which arrives in T-030, so they work from then on.
+  `client_as_team_lead` are the same, ready-made. They seed first and use the sign-in API
+  of plan §5.1.
 """
 
 from __future__ import annotations
 
 import os
+from datetime import date
 
 # Before anything imports the settings: point at the test databases, export no telemetry.
 os.environ["DATABASE_SUFFIX"] = "_test"
@@ -28,7 +31,11 @@ from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from app.config import DATABASES, Settings, get_settings  # noqa: E402
 from app.main import create_app  # noqa: E402
+from seed.generators import Dataset, build_dataset  # noqa: E402
 from seed.identities import IDENTITIES  # noqa: E402
+from seed.loader import load_dataset  # noqa: E402
+
+SEED_DAY = date(2026, 12, 9)
 
 SignIn = Callable[[str], Awaitable[httpx.AsyncClient]]
 
@@ -84,8 +91,19 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
         yield c
 
 
+@pytest.fixture(scope="session")
+def dataset(settings: Settings) -> Dataset:
+    return build_dataset(SEED_DAY, settings.demo_password)
+
+
 @pytest.fixture
-async def sign_in(app: FastAPI, settings: Settings) -> AsyncIterator[SignIn]:
+async def seeded(clean_databases: None, dataset: Dataset, settings: Settings) -> Dataset:
+    await load_dataset(dataset, settings)
+    return dataset
+
+
+@pytest.fixture
+async def sign_in(app: FastAPI, seeded: Dataset, settings: Settings) -> AsyncIterator[SignIn]:
     opened: list[httpx.AsyncClient] = []
 
     async def _sign_in(identity: str) -> httpx.AsyncClient:
