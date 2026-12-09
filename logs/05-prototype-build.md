@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B): T-010, T-011 and T-020 to T-023 done; review pending.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -382,3 +382,22 @@ Best cosine similarity in the top 5, as an RM: PQ-12 (cryptocurrency, should be 
 **By:** Claude · **Refs:** T-023
 
 `HybridRetriever.retrieve(query, allowed_access_levels)` returns the top 5 passages with fused score, cosine and both ranks, the best cosine, and the excluded counts. Tests: fusion order, ties and scores (3 unit tests); PQ-01 returns only v2 with RD-02 §3 first and superseded passages counted; an RM never gets RD-10 and sees a restricted count, a Team Lead gets it; the quarantined Q6 never comes back; every scripted citation is in the top 5 for its question and role (6 acceptance tests). 63 backend tests pass.
+
+### 2026-12-09 · MILESTONE · Run 2 (tickets 07–12) reviewed and closed
+**By:** Claude · **Refs:** T-010, T-011, T-020, T-021, T-022, T-023, `git diff 01ef14d..HEAD`
+
+The end-of-run review read the whole diff on the two axes of the review skill, without subagents.
+
+**Standards** (repo standards and the smell baseline):
+- Duplicated code: five test files each loaded the Q&A scripts and collapsed whitespace their own way. Now `tests/qa_scripts.py` (`2b41604`).
+- Duplicated code: six places created and disposed a job-role engine; four printed the `[migrate]` lines. Now `app.db.engines.job_engine` and `jobs.migrate.describe` (`82f3781`).
+- Duplicated constants: ingestion kept its own copy of the FR-072 notice and the header labels. It now imports them from `docgen/model.py`, the one place that defines the header block (`82f3781`).
+- Glossary: RD-08 called the Facility a "revolving credit line" (avoided term). It now says "revolving Facility"; RD-08 regenerated (this commit).
+- Kept as judgement calls: access levels stay plain strings until T-031 brings `AccessPolicy`; `source`/`SourceFile` in ingestion names a file, not a Reference Document.
+
+**Spec** (each ticket's criteria and `Delivers:` IDs):
+- FR-140 and FR-141, on ticket 08's line, had no test. `tests-backend` now mounts the Compose file, Makefile, `package.json` and `scripts/` read-only, and tests check the profiles, the backend waiting on bootstrap, and the nine wrapper commands in dev.py, make and pnpm (`0828509`). The eval profile has only Postgres until the eval harness arrives.
+- Ticket 08's "generate documents if missing" had no test. Bootstrap now takes the documents folder, and a test runs it on an empty one: 12 generated, 12 ingested (`0828509`).
+- Nothing found unasked-for beyond what is logged as CHOICE (detect-only guardrails, `--build` on one-off jobs, the HNSW index). The PQ-12 threshold question stays OPEN for T-042/T-061.
+
+67 backend tests and 2 frontend tests pass through `make test`.
