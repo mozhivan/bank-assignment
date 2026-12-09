@@ -20,8 +20,6 @@ BACKEND_TESTS = Path(__file__).resolve().parents[1]
 # still be missing: the ticket that covers it removes it here, so the list empties as the run ends.
 AWAITING: dict[str, str] = {
     "FR-142": "T-064 CI workflow",
-    "NFR-003": "T-063 timings report",
-    "NFR-004": "T-063 timings report",
     "SC-001": "T-065 README and demo script",
 }
 

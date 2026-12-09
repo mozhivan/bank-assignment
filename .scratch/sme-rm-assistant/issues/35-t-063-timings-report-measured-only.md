@@ -6,7 +6,7 @@
 
 **Blocked by:** 34 (T-062)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,5 +14,5 @@
 
 ## Acceptance criteria
 
-- [ ] The numbers are recorded in `logs/05-prototype-build.md`, with any miss logged as a PROBLEM.
-- [ ] No tuning is done.
+- [x] The numbers are recorded in `logs/05-prototype-build.md`, with any miss logged as a PROBLEM. (two misses: Q&A first token and Follow-up Drafts)
+- [x] No tuning is done. (no application code changed in T-063)

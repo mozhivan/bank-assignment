@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-062 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) in progress: T-060 to T-063 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -909,4 +909,40 @@ New tests:
 - **NFR-001 (frontend):** the frontend names no URL outside this machine. Checked to fail on a planted CDN URL.
 
 `make test`: 293 backend and 64 frontend tests pass. The matrix shows 131 covered, 3 manual and 4 awaiting their tickets.
+
+### 2026-12-09 · CHOICE · How `make timings` measures, without touching the user's data
+**By:** Claude · **Refs:** T-063, NFR-003, NFR-004, plan §12
+
+- **Warm up:** `down`, then `up --build` timed until `/api/health` answers through the frontend's nginx.
+- **Cold up (`--cold`, opt-in, slow):** the usual stack stops, and a separate Compose project (`rm-assistant-timings`) is built with `--no-cache --pull` and started on fresh volumes, timed the same way, then removed with its volumes. The user's databases are never touched. What it can't reproduce is a machine that has never pulled the base images, and the uv and pnpm download caches (BuildKit cache mounts) also survive `--no-cache`. So it measures the builds and the first bootstrap, not the downloads; the report says so.
+- **Latency:** 10 calls each, through the frontend on `:8080`, judged on p95 (nearest rank, so with 10 calls p95 is the slowest).
+  - **Digest:** Aisha's cached Digest for today is deleted first. It is only a cache, rebuilt the same way, so the first call times a real build, reported with no target; the 10 calls after it are the loads NFR-003 times.
+  - **Q&A:** time to the first `token` event, over PQ-01 to PQ-11 and PQ-14.
+  - **Follow-up:** the three sample notes in turn, as rm.omar (not Aisha, the demo persona), each batch rejected at once, so nothing reaches the CRM (FR-044). Omar's Drafts list gains rejected batches.
+- The arithmetic and the report are unit-tested; the measuring needs the running stack and is run by hand.
+
+### 2026-12-09 · PROBLEM · Timings: Q&A first token and Follow-up Drafts miss their targets
+**By:** Claude · **Refs:** T-063, NFR-003, NFR-004
+
+`make timings --cold` on the development laptop (Docker Desktop on Windows 11), 2026-12-09:
+
+| Measure | Result | Target |
+|---|---|---|
+| Cold up (builds without cache, fresh volumes) | 82.0 s | ≤ 900 s ✓ |
+| Warm up | 20.0 s | ≤ 120 s ✓ |
+| Digest, first build | 1.35 s | none |
+| Digest, 10 loads | p50 0.04 s, p95 0.08 s | ≤ 2 s ✓ |
+| Q&A first token, 10 calls | p50 2.63 s, p95 4.96 s | ≤ 1.5 s ✗ |
+| Follow-up Drafts, 10 calls | p50 3.59 s, p95 4.02 s | ≤ 3 s ✗ |
+
+An earlier run without `--cold` gave the same picture (warm up 28.9 s; Q&A p50 2.61 s, p95 5.24 s; Drafts p50 3.58 s, p95 4.00 s).
+- **Q&A:** the first token waits for the whole answer, because every answer is checked before any of it is sent (logged in T-042). Most of the wait is the mock's demo delay (`MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15` per word, for the tool call and then the answer). The p95 is the first question after a start, which also loads the embedding model.
+- **Drafts:** the mock streams the extraction JSON word by word at the same delay.
+
+As planned, nothing is tuned (plan §12). The levers, if wanted: lower the two mock delays, which are demo pacing rather than work; warm the embedding model at start-up; stream an answer's sentences as each passes its checks.
+
+### 2026-12-09 · MILESTONE · T-063 done: timings measured and reported
+**By:** Claude · **Refs:** T-063, NFR-003, NFR-004
+
+`make timings` (and `--cold`, `--calls N`) prints each measure against its target. Both start-up times and the Digest are well inside their targets; the two misses are logged above. NFR-003 and NFR-004 are now covered in the matrix.
 

@@ -11,10 +11,15 @@ Standard library only, so it runs on a bare Python 3.10+ on Windows, WSL or Linu
 
 from __future__ import annotations
 
+import http.cookiejar
+import json
+import math
 import os
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -153,8 +158,162 @@ def cmd_logs(args: list[str]) -> int:
     return compose("logs", "-f", *args, profiles=ALL_PROFILES)
 
 
+# --------------------------------------------------------------------------- timings (plan §12)
+# NFR-003 and NFR-004: measured and reported, never tuned. Seconds.
+TARGETS = {"cold_up": 900, "warm_up": 120, "digest": 2.0, "qa_first_token": 1.5, "drafts": 3.0}
+APP = "http://localhost:8080"
+
+
+@dataclass
+class Measure:
+    name: str
+    samples: list[float]
+    target: float | None  # None: reported for information only
+    note: str = ""
+
+
+def percentile(values: list[float], p: float) -> float:
+    """Nearest rank: with 10 calls, p50 is the 5th fastest and p95 the slowest."""
+    ordered = sorted(values)
+    return ordered[max(1, math.ceil(p / 100 * len(ordered))) - 1]
+
+
+def _secs(value: float) -> str:
+    return f"{value:.2f} s" if value < 10 else f"{value:.1f} s"
+
+
+def timings_report(measures: list[Measure]) -> list[str]:
+    """One line each, against its target. A series is judged on its p95."""
+    lines = []
+    for m in measures:
+        target = "no target" if m.target is None else f"target <= {m.target:g} s"
+        if not m.samples:
+            value, worst = m.note, None
+        elif len(m.samples) == 1:
+            value, worst = _secs(m.samples[0]), m.samples[0]
+        else:
+            worst = percentile(m.samples, 95)
+            value = f"p50 {_secs(percentile(m.samples, 50))}   p95 {_secs(worst)}"
+        verdict = "" if worst is None or m.target is None else ("ok" if worst <= m.target else "MISS")
+        lines.append(f"  {m.name:<20} {value:<25} {target:<17} {verdict}".rstrip())
+    return lines
+
+
+class _Client:
+    """A signed-in session against the running app, standard library only."""
+
+    def __init__(self, username: str) -> None:
+        self._opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.call("POST", "/api/auth/demo-login", {"username": username})
+
+    def call(self, method: str, path: str, body: object = None):
+        data = None if body is None else json.dumps(body).encode()
+        request = urllib.request.Request(APP + path, data=data, method=method, headers={"Content-Type": "application/json"})
+        return self._opener.open(request, timeout=120)
+
+    def json(self, method: str, path: str, body: object = None) -> dict:
+        with self.call(method, path, body) as response:
+            return json.loads(response.read() or b"null")
+
+
+def _timed(action: Callable[[], object]) -> float:
+    start = time.perf_counter()
+    action()
+    return time.perf_counter() - start
+
+
+def _wait_until_ready(timeout: float = 1800) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(f"{APP}/api/health", timeout=5) as response:
+                if response.status == 200:
+                    return True
+        except OSError:
+            pass
+        time.sleep(1)
+    return False
+
+
+def _first_token(client: _Client, question_id: str) -> float:
+    start = time.perf_counter()
+    with client.call("POST", "/api/qa/ask", {"question_id": question_id}) as stream:
+        for line in stream:
+            if line.startswith(b"event: token"):
+                return time.perf_counter() - start
+    raise RuntimeError(f"{question_id}: the answer had no token")
+
+
+def _measure_up(cold: bool) -> float | None:
+    """Seconds from `up` to a healthy app. Cold: a separate Compose project with fresh volumes and
+    images rebuilt without the build cache, removed afterwards; the usual stack's data is untouched."""
+    compose("down", profiles=ALL_PROFILES)
+    project = ("-p", "rm-assistant-timings") if cold else ()
+    start = time.monotonic()
+    if cold:
+        code = run(compose_cmd(*project, "build", "--no-cache", "--pull", profiles=("app",)))
+        code = code or run(compose_cmd(*project, "up", "-d", profiles=("app",)))
+    else:
+        code = run(compose_cmd("up", "-d", "--build", profiles=("app",)))
+    ready = code == 0 and _wait_until_ready()
+    elapsed = time.monotonic() - start
+    if cold:
+        run(compose_cmd(*project, "down", "-v", profiles=ALL_PROFILES))
+    return elapsed if ready else None
+
+
 def cmd_timings(args: list[str]) -> int:
-    return fail("timings is not implemented yet. It arrives in task T-063.", 2)
+    """`timings [--cold] [--calls N]`: start-up and latency against NFR-003 and NFR-004."""
+    cold = "--cold" in args
+    calls = int(args[args.index("--calls") + 1]) if "--calls" in args else 10
+    if DRY_RUN:
+        return 0
+    measures = []
+    if cold:
+        info("cold up: rebuilding every image without the build cache, in a separate project (several minutes)")
+        cold_up = _measure_up(cold=True)
+        measures.append(Measure("Cold up", [cold_up] if cold_up else [], TARGETS["cold_up"], note="failed"))
+    warm_up = _measure_up(cold=False)
+    measures.append(Measure("Warm up", [warm_up] if warm_up else [], TARGETS["warm_up"], note="failed"))
+    if warm_up is None:
+        print("\n".join(timings_report(measures)))
+        return fail("the app did not become healthy")
+
+    # Today's Digest is a cache: cleared for one RM, the first call builds it again, which has no
+    # target of its own (NFR-003 times the loads after it).
+    clear = "DELETE FROM digest_cache WHERE rm_id = (SELECT id FROM users WHERE username = 'rm.aisha')"
+    run(compose_cmd("exec", "-T", "postgres", "sh", "-c", f'psql -U "$POSTGRES_USER" -d assistant -qc "{clear}"',
+                    profiles=("app",)))
+    aisha = _Client("rm.aisha")
+    first = _timed(lambda: aisha.json("GET", "/api/digest"))
+    digest = [_timed(lambda: aisha.json("GET", "/api/digest")) for _ in range(calls)]
+    questions = [f"PQ-{n:02d}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14)]
+    first_tokens = [_first_token(aisha, questions[i % len(questions)]) for i in range(calls)]
+
+    # Follow-up as the second RM, each batch rejected at once: nothing reaches the CRM (FR-044).
+    omar = _Client("rm.omar")
+    customer = omar.json("GET", "/api/customers")[0]["id"]
+    contact = omar.json("GET", f"/api/customers/{customer}")["contacts"][0]["id"]
+    samples = omar.json("GET", "/api/followup/samples")["samples"]
+    drafts = []
+    for i in range(calls):
+        body = {"customer_id": customer, "contact_ids": [contact], "notes": samples[i % len(samples)]["notes"]}
+        start = time.perf_counter()
+        batch = omar.json("POST", "/api/followup", body)
+        drafts.append(time.perf_counter() - start)
+        omar.json("POST", f"/api/drafts/{batch['batch_id']}/reject", {})
+
+    measures += [
+        Measure("Digest, first build", [first], None),
+        Measure(f"Digest, {calls} calls", digest, TARGETS["digest"]),
+        Measure("Q&A first token", first_tokens, TARGETS["qa_first_token"]),
+        Measure("Follow-up Drafts", drafts, TARGETS["drafts"]),
+    ]
+    print("\nTimings (NFR-003, NFR-004): measured and reported, not tuned (plan, section 12)")
+    print("\n".join(timings_report(measures)))
+    if cold:
+        print("  Cold up rebuilds every image; base images already on this machine are not downloaded again.")
+    return 0
 
 
 def cmd_help(args: list[str]) -> int:
