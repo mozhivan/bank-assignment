@@ -301,6 +301,14 @@
     "unchanged": "Unchanged",
     "failed": "Failed",
     "quarantined": "Passages quarantined",
-    "failures": "Failed documents"
+    "failures": "Failed documents",
+    "types": {
+      "policy": "Policy",
+      "procedure": "Procedure",
+      "product_sheet": "Product Sheet",
+      "pricing": "Pricing",
+      "standard": "Standard",
+      "faq": "FAQ"
+    }
   }
 }

@@ -1132,3 +1132,10 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 **Test:** the AS-3.4 frontend test now checks that the phrase appears exactly once, and 18 Q&A, Arabic and widget tests pass.
 
+### 2026-12-10 · MILESTONE · Ticket 46 done: document types are translated
+**By:** Claude · **Refs:** ticket 46, FR-110, AS-6.1
+
+**Fix:** the Knowledge Base shows each document type through `kb.types.*`: Policy, Procedure, Product Sheet, Pricing, Standard and FAQ, keyed as `product_sheet` and so on. An unknown type falls back to its raw value. Titles stay English, left to right (FR-111).
+
+**Open:** the six Arabic strings join the native-speaker review. 13 Arabic and Knowledge Base tests pass.
+

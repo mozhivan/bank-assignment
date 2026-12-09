@@ -128,6 +128,15 @@ describe("Arabic interface", () => {
     expectTranslated();
   });
 
+  it("FR-110: the Knowledge Base shows each document type in Arabic (ticket 46)", async () => {
+    await inArabic("/knowledge", backend(AISHA));
+
+    const table = await screen.findByRole("table", { name: "المستندات المرجعية" });
+    const row = within(table).getAllByRole("row").find((r) => r.textContent?.includes("RD-02"))!;
+    expect(row).toHaveTextContent("سياسة");
+    expect(within(table).queryByText("Policy", { exact: true })).not.toBeInTheDocument();
+  });
+
   it("AS-7.1: menus, tabs and popovers follow the reading direction", async () => {
     await inArabic("/follow-up", backend(AISHA));
 

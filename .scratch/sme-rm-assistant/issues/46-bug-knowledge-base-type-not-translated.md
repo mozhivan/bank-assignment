@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -19,4 +19,4 @@ In Arabic, the Knowledge Base translates the status and access level, but the ty
 
 ## Acceptance criteria
 
-- [ ] A frontend test: in Arabic, each document type is shown translated, while the titles stay English.
+- [x] A frontend test: in Arabic, each document type is shown translated, while the titles stay English. (`arabic.test.tsx`, ticket 46 test; titles are still covered by the AS-7.1 Knowledge Base test)

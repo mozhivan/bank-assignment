@@ -48,7 +48,7 @@ export function KnowledgeBasePage() {
                   <tr key={`${d.doc_id}-${d.version}`} className={cn(d.status === "superseded" && "text-muted-foreground")}>
                     <td className={cn(td, "whitespace-nowrap")} dir="ltr">{d.doc_id}</td>
                     <td className={td} dir="ltr" lang="en">{d.title}</td>
-                    <td className={td} dir="ltr" lang="en">{d.type}</td>
+                    <td className={td}>{d.type ? t(`kb.types.${typeKey(d.type)}`, { defaultValue: d.type }) : ""}</td>
                     <td className={td} dir="ltr">{d.format?.toUpperCase()}</td>
                     <td className={td} dir="ltr">v{d.version}</td>
                     <td className={cn(td, "whitespace-nowrap")}>{d.effective_date ? formatDate(d.effective_date) : ""}</td>
@@ -111,4 +111,9 @@ export function KnowledgeBasePage() {
       </div>
     </section>
   );
+}
+
+/** "Product Sheet" → "product_sheet": the i18n key of a Reference Document type (ticket 46). */
+function typeKey(type: string): string {
+  return type.toLowerCase().replace(/\s+/g, "_");
 }

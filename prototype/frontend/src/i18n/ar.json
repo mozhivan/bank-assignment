@@ -317,6 +317,14 @@
     "unchanged": "دون تغيير",
     "failed": "أخفق",
     "quarantined": "مقاطع معزولة",
-    "failures": "المستندات التي أخفقت"
+    "failures": "المستندات التي أخفقت",
+    "types": {
+      "policy": "سياسة",
+      "procedure": "إجراء",
+      "product_sheet": "نشرة منتج",
+      "pricing": "تسعير",
+      "standard": "معيار",
+      "faq": "الأسئلة الشائعة"
+    }
   }
 }
