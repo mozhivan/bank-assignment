@@ -1,0 +1,7 @@
+{#- KYC Review Due: figures days_to_due, due_on -#}
+{% macro reason(a) -%}
+{% if a.figures.days_to_due < 0 %}The KYC Review is {{ -a.figures.days_to_due }} {{ "day" if a.figures.days_to_due == -1 else "days" }} overdue.{% elif a.figures.days_to_due == 0 %}The KYC Review is due today.{% else %}The KYC Review is due in {{ a.figures.days_to_due }} {{ "day" if a.figures.days_to_due == 1 else "days" }}.{% endif %}
+{%- endmacro %}
+{% macro point(a) -%}
+Ask for the documents the KYC Review needs
+{%- endmacro %}

@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 and T-041 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -547,3 +547,24 @@ T-010 wrote an independent reading of spec §6.1 to check the seed distribution.
 **By:** Claude · **Refs:** T-040
 
 `app/alerts/` has the Alert model, five pure rules, the scoring and ranking, and a loader that reads a Portfolio through the CRM and core banking adapters. 49 unit tests with hand-worked values cover every band of every Alert Type, the urgency and exposure factors, the alert score, the Priority Score and both tie-breaks. On seeded data, C-RM1-01 gets a High Overdraft Limit Breach at 104% (AS-2.3), the rules match the reference for every Customer, and two builds give identical results. 193 backend tests pass.
+
+### 2026-12-09 · CHOICE · One trace per Digest build, with every step tagged by Customer
+**By:** Claude · **Refs:** T-041, FR-060, AS-2.6, SC-002, NFR-006, [`tracing/recorder.py`](../prototype/backend/app/tracing/recorder.py), [`agents/digest_workflow.py`](../prototype/backend/app/agents/digest_workflow.py)
+
+FR-060 asks for a trace per Digest entry, and NFR-006 asks for one trace ID per request; within one request every recording shares the request's OpenTelemetry trace ID. So a Digest build records one trace, and every entry points to it. `recorder.scope(customer_id=..., customer_code=...)` tags each step recorded inside it (kept in a context variable, so concurrent tasks keep their own tags), and the trace drawer (T-052) shows an entry's steps by filtering on its Customer. An entry's steps are its rule results (one `rule` step per Alert, with the rule text and figures), its `priority_score` step (each Alert's weight × urgency × exposure and the sum), the masking, the "MODEL (MOCK)" call and the schema check. The trace belongs to the RM whose Digest it is, even when their Team Lead's request built it, so the RM can always open it.
+
+### 2026-12-09 · CHOICE · Digest details: concurrent narratives, the Team Lead must name an RM, a blocked narrative leaves the Alerts
+**By:** Claude · **Refs:** T-041, FR-014, FR-015, AS-1.4, AS-2.4, [`api/digest.py`](../prototype/backend/app/api/digest.py), [`llm/mock_scripts.py`](../prototype/backend/app/llm/mock_scripts.py)
+
+- The `WriteReasons` executor writes the narratives concurrently. One after another, at the mock's demo delays, an RM's first build of the day would take about 9 s; concurrently it took 1.3 s on the dev stack, and a cached view 0.03 s.
+- The Digest date is today in the backend's clock (UTC in the container), behind a `get_today` dependency that tests override with the seed day.
+- The Digest agent's prompt carries the Customer and its Alerts as text; the same Alerts go in the request metadata for the mock, whose `digest_narrative` script fills one Jinja2 template per Alert Type plus a combiner (`llm/scripts/digest/`). The reason speaks of the top two Alerts and points to any others; talking points are one per Alert, up to three.
+- A narrative that fails its schema check is audited and dropped: the entry keeps its rule-made Alerts and score, with no reason and `narrative_blocked: true`, so nothing the model wrote is shown in part (FR-054) and the order can't depend on it (AS-2.4).
+- `rm_id` is required for a Team Lead (400 without it), and an RM naming anyone else is refused and audited, so the UI always says whose Digest it shows. Every view, cached or not, is audited as `digest_viewed`.
+- Two first requests at once both build, and the first stored Digest wins (`ON CONFLICT DO NOTHING`, then read back), so everyone sees one Digest and one trace for the day.
+- Tests set the mock's delays to zero; the delays have their own unit test.
+
+### 2026-12-09 · MILESTONE · T-041 done: Daily Digest workflow and API
+**By:** Claude · **Refs:** T-041
+
+`GET /api/digest` runs the MAF workflow `DetectAlerts` → `WriteReasons` and caches the Digest for the day. Eight acceptance tests cover AS-2.1 (only Customers with Alerts, by Priority Score with the tie-breaks), AS-2.2 (Alerts, figures, a 1–3 sentence reason within 400 characters, 1–3 talking points), AS-2.5 and FR-016 (the no-action count), SC-002 (every Alert Type across the two RMs, every entry with a reason and a trace), AS-2.6 (rule results, the score calculation and the mock model call in the entry's steps), AS-2.4 (a mock that claims its own ranking and tries to add an Alert changes nothing: same Alerts, scores and order, and its invalid narrative is blocked and audited), FR-015 (one build a day, shared with the Team Lead) and AS-1.4. 201 backend tests pass.

@@ -27,6 +27,9 @@ from app.db.models.assistant import Trace
 logger = logging.getLogger(__name__)
 _tracer = trace.get_tracer("rm-assistant.trace")
 _current: ContextVar[TraceRecorder | None] = ContextVar("trace_recorder", default=None)
+# Tags added to the detail of every step recorded inside `scope(...)`, such as the Customer a
+# Digest entry is about. A context variable, so concurrent tasks each keep their own.
+_scope: ContextVar[dict[str, Any]] = ContextVar("trace_scope", default={})
 
 StepKind = Literal["input", "guardrail", "retrieval", "tool", "model", "rule", "output"]
 
@@ -61,8 +64,7 @@ class TraceRecorder:
     def step(self, kind: StepKind, name: str, input_summary: str | None = None) -> Iterator[TraceStep]:
         """Time a step and record it in order of starting. Set `output_summary`, `passed` and
         `detail` on the yielded step inside the block."""
-        recorded = TraceStep(seq=len(self.steps) + 1, kind=kind, name=name, input_summary=input_summary)
-        self.steps.append(recorded)
+        recorded = self._append(TraceStep(seq=0, kind=kind, name=name, input_summary=input_summary))
         t0 = time.perf_counter()
         with _tracer.start_as_current_span(f"{kind} {name}", attributes={"rm.trace.step.kind": kind}) as span:
             try:
@@ -74,9 +76,13 @@ class TraceRecorder:
 
     def add(self, kind: StepKind, name: str, **fields: Any) -> TraceStep:
         """Record a step that has already happened (no timing of its own)."""
-        recorded = TraceStep(seq=len(self.steps) + 1, kind=kind, name=name, **fields)
-        self.steps.append(recorded)
-        return recorded
+        return self._append(TraceStep(seq=0, kind=kind, name=name, **fields))
+
+    def _append(self, step: TraceStep) -> TraceStep:
+        step.seq = len(self.steps) + 1
+        step.detail = {**_scope.get(), **step.detail}
+        self.steps.append(step)
+        return step
 
     def to_row(self) -> Trace:
         return Trace(
@@ -91,6 +97,17 @@ class TraceRecorder:
 
 def current_recorder() -> TraceRecorder | None:
     return _current.get()
+
+
+@contextmanager
+def scope(**tags: Any) -> Iterator[None]:
+    """Tag every step recorded inside the block, so one trace can hold several entries' steps
+    and the trace drawer can show one entry's (for example `customer_id=...`)."""
+    token = _scope.set({**_scope.get(), **{k: str(v) for k, v in tags.items()}})
+    try:
+        yield
+    finally:
+        _scope.reset(token)
 
 
 @asynccontextmanager

@@ -1,0 +1,7 @@
+{#- Customer News: figures tone, days_ago, headline -#}
+{% macro reason(a) -%}
+{% if a.figures.tone == "adverse" %}Adverse news {{ a.figures.days_ago | ago }}: "{{ a.figures.headline }}".{% else %}In the news {{ a.figures.days_ago | ago }}: "{{ a.figures.headline }}".{% endif %}
+{%- endmacro %}
+{% macro point(a) -%}
+{% if a.figures.tone == "adverse" %}Ask how the news affects the business{% elif a.figures.tone == "positive" %}Congratulate them on the news and ask about plans{% else %}Mention the news and ask what it means for them{% endif %}
+{%- endmacro %}

@@ -1,0 +1,7 @@
+{#- Facility Expiry: figures facility_kind, days_to_expiry, expires_on, limit_aed -#}
+{% macro reason(a) -%}
+{% set what = a.figures.facility_kind | facility %}{% if a.figures.days_to_expiry < 0 %}The {{ what }} expired {{ -a.figures.days_to_expiry }} days ago.{% else %}The AED {{ a.figures.limit_aed | aed }} {{ what }} expires in {{ a.figures.days_to_expiry }} {{ "day" if a.figures.days_to_expiry == 1 else "days" }}.{% endif %}
+{%- endmacro %}
+{% macro point(a) -%}
+Start the renewal of the {{ a.figures.facility_kind | facility }}
+{%- endmacro %}

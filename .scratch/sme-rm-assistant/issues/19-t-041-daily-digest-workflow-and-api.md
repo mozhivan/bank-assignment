@@ -6,7 +6,7 @@
 
 **Blocked by:** 18 (T-040), 17 (T-034)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] The US-2 acceptance tests pass, and changing the mock's narrative output can't change the Alerts or their order (an AS-2.4 test with a mock that tries to).
+- [x] The US-2 acceptance tests pass, and changing the mock's narrative output can't change the Alerts or their order (an AS-2.4 test with a mock that tries to).

@@ -11,10 +11,12 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, customers, docs, health, traces
+from app.api import auth, customers, digest, docs, health, traces
 from app.config import Settings, get_settings
 from app.db.engines import Databases
 from app.errors import install_error_handlers
+from app.llm.factory import create_chat_client
+from app.llm.mock_scripts import MOCK_SCRIPTS
 from app.tracing.otel import setup_telemetry, shutdown_telemetry
 
 
@@ -39,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.databases = databases
+    app.state.chat_client = create_chat_client(settings, MOCK_SCRIPTS)
 
     install_error_handlers(app)
     if docs.local_swagger_ui_available():
@@ -47,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router, prefix="/api")
     app.include_router(customers.router, prefix="/api")
     app.include_router(traces.router, prefix="/api")
+    app.include_router(digest.router, prefix="/api")
     setup_telemetry(app, settings, databases)
     return app
 

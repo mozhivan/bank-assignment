@@ -1,0 +1,7 @@
+{#- Unusual Payment: figures amount_aed, average_payment_aed, multiple_of_average, days_ago, counterparty -#}
+{% macro reason(a) -%}
+A payment of AED {{ a.figures.amount_aed | aed }} went out {{ a.figures.days_ago | ago }}, {{ a.figures.multiple_of_average }} times the usual size.
+{%- endmacro %}
+{% macro point(a) -%}
+Ask what the AED {{ a.figures.amount_aed | aed }} payment was for
+{%- endmacro %}

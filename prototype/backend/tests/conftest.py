@@ -22,6 +22,9 @@ from datetime import date
 # Before anything imports the settings: point at the test databases, export no telemetry.
 os.environ["DATABASE_SUFFIX"] = "_test"
 os.environ["OTEL_EXPORTER_OTLP_ENDPOINT"] = ""
+# The mock answers at once; its delays are tested on their own (tests/unit/test_mock_client.py).
+os.environ["MOCK_FIRST_TOKEN_MS"] = "0"
+os.environ["MOCK_TOKEN_DELAY_MS"] = "0"
 
 from collections.abc import AsyncIterator, Awaitable, Callable  # noqa: E402
 

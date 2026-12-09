@@ -1,0 +1,75 @@
+"""The mock model's task scripts (plan §5.6, FR-121), registered with the MockChatClient by task tag.
+
+- `digest_narrative`: fills the templates in `scripts/digest/`, one per Alert Type plus a combiner,
+  from the Alerts the Digest agent hands over in the request metadata. It only words them; the
+  Alerts and their order come from the rules (ADR-0001).
+
+The Q&A and Follow-up scripts join this table with T-042 and T-043.
+"""
+
+from __future__ import annotations
+
+import json
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+from app.llm.mock_client import MockReply, MockRequest, TaskScript
+
+DIGEST_TEMPLATES = Path(__file__).with_name("scripts") / "digest"
+TEMPLATE_OF = {
+    "Overdraft Limit Breach": "overdraft_limit_breach.j2",
+    "KYC Review Due": "kyc_review_due.j2",
+    "Facility Expiry": "facility_expiry.j2",
+    "Unusual Payment": "unusual_payment.j2",
+    "Customer News": "customer_news.j2",
+}
+FACILITY_NAMES = {
+    "overdraft": "overdraft",
+    "working_capital": "working capital Facility",
+    "trade_line": "trade finance Facility",
+    "term_loan": "term loan",
+}
+REASON_SENTENCES = 2  # the top Alerts the reason speaks of; FR-014 allows 1 to 3 sentences
+REASON_MAX_CHARS = 400  # DigestNarrative.reason
+TALKING_POINTS = 3
+
+
+def _ago(days: int) -> str:
+    return {0: "today", 1: "yesterday"}.get(days, f"{days} days ago")
+
+
+@cache
+def _environment() -> Environment:
+    env = Environment(loader=FileSystemLoader(DIGEST_TEMPLATES), undefined=StrictUndefined, autoescape=False)
+    env.filters["aed"] = lambda x: f"{float(x):,.0f}"
+    env.filters["pct"] = lambda x: f"{float(x):g}%"
+    env.filters["ago"] = _ago
+    env.filters["facility"] = lambda kind: FACILITY_NAMES.get(kind, kind.replace("_", " "))
+    return env
+
+
+def _render(alert: dict[str, Any], macro: str) -> str:
+    module = _environment().get_template(TEMPLATE_OF[alert["alert_type"]]).module
+    return str(getattr(module, macro)(alert)).strip()
+
+
+def digest_narrative(request: MockRequest) -> MockReply:
+    """`metadata["alerts"]`: the Customer's Alerts in score order, each with `alert_type`,
+    `severity` and `figures`."""
+    alerts: list[dict[str, Any]] = request.metadata["alerts"]
+    sentences = [_render(a, "reason") for a in alerts[:REASON_SENTENCES]]
+    combiner = _environment().get_template("narrative.j2")
+    reason = combiner.render(sentences=sentences, more=len(alerts) - len(sentences)).strip()
+    while len(reason) > REASON_MAX_CHARS and len(sentences) > 1:  # a long headline: speak of fewer
+        sentences.pop()
+        reason = combiner.render(sentences=sentences, more=len(alerts) - len(sentences)).strip()
+    points = list(dict.fromkeys(_render(a, "point") for a in alerts))[:TALKING_POINTS]
+    return MockReply.say(json.dumps({"reason": reason[:REASON_MAX_CHARS], "talking_points": points}))
+
+
+MOCK_SCRIPTS: dict[str, TaskScript] = {
+    "digest_narrative": digest_narrative,
+}

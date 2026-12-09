@@ -1,0 +1,7 @@
+{#- Overdraft Limit Breach: figures utilisation_pct, limit_aed, utilised_aed -#}
+{% macro reason(a) -%}
+The overdraft is at {{ a.figures.utilisation_pct | pct }} of its AED {{ a.figures.limit_aed | aed }} limit.
+{%- endmacro %}
+{% macro point(a) -%}
+{% if a.severity == "High" %}Agree how to bring the overdraft back within its limit{% else %}Check whether the overdraft limit still fits the cash cycle{% endif %}
+{%- endmacro %}

@@ -77,7 +77,7 @@ class KnowledgeAdapter(Adapter):
         with recorder.step("retrieval", "hybrid_search", input_summary=query) as step:
             result = await self._retriever.retrieve(query, AccessPolicy.allowed_access_levels(principal))
             step.output_summary = f"{len(result.passages)} passages"
-            step.detail = {
+            step.detail.update({
                 "passages": [
                     {
                         "passage_id": str(p.passage_id), "doc_id": p.doc_id, "version": p.version,
@@ -88,7 +88,7 @@ class KnowledgeAdapter(Adapter):
                 ],
                 "best_similarity": round(result.best_similarity, 3),
                 "excluded": result.excluded,
-            }
+            })
         return result
 
     async def passage(self, principal: Principal, passage_id: uuid.UUID) -> PassageRecord:
