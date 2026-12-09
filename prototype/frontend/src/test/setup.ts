@@ -5,6 +5,13 @@ import { afterEach } from "vitest";
 
 import i18n from "@/i18n";
 
+// jsdom has no ResizeObserver; Radix popovers measure with it. Browsers all have it.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 afterEach(async () => {
   cleanup();
   localStorage.clear();

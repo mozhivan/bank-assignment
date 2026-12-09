@@ -6,7 +6,7 @@
 
 **Blocked by:** 24 (T-050), 20 (T-042), 26 (T-052)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] Every predefined question can be clicked through in the UI with citations, follow-ups and traces.
+- [x] Every predefined question can be clicked through in the UI with citations, follow-ups and traces. (`src/__tests__/qa.test.tsx`; all 14 questions were also clicked through the page against the running stack, as an RM and as the Team Lead)

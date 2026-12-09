@@ -118,5 +118,26 @@
       "rule": "Rule",
       "output": "Output"
     }
+  },
+  "qa": {
+    "pickerLabel": "Predefined questions",
+    "intro": "Choose a question. Answers come only from CBD's Reference Documents, with a citation for each fact.",
+    "empty": "Choose a question to see its answer.",
+    "answering": "Answering…",
+    "answer": "Answer",
+    "notFound": "Not found in CBD policy",
+    "followups": "Follow-up questions",
+    "sources": "Sources",
+    "citation": "Citation {{n}}: {{title}}, {{section}}",
+    "citedPassage": "Cited passage",
+    "version": "Version {{version}}",
+    "effective": "effective {{date}}",
+    "blocked": {
+      "injection_screen": "This question was blocked by a guardrail. Please choose one of the predefined questions.",
+      "citation_verifier": "The answer couldn't be checked against its sources, so it isn't shown.",
+      "default": "The answer didn't pass the assistant's checks, so it isn't shown."
+    },
+    "guardrail": "Guardrail:",
+    "failed": "Something went wrong. Please try again."
   }
 }

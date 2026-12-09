@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-052 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-053 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -730,3 +730,23 @@ The trace ID is the OpenTelemetry root span's ID (plan §5.9), so the drawer lin
 **By:** Claude · **Refs:** T-052, AS-5.1, AS-5.2, AS-2.6
 
 `TraceDrawer` is a side sheet (Radix Dialog) over `GET /api/traces/{id}`: the steps in order, each with an icon for its kind, the step name, MOCK on model calls, Passed or Failed on guardrails, its duration, and an expandable section with the input (arguments for a tool, prompt for the model), output (result, response) and remaining detail. Retrieval steps show the excluded counts by reason and a table of passages with fused score, cosine and both ranks. The Digest page opens it from each entry. Five component tests; the real Digest and Q&A traces render without gaps in both languages.
+
+### 2026-12-09 · CHOICE · The Q&A stream is read with fetch, not EventSource
+**By:** Claude · **Refs:** T-053, FR-027, plan §8
+
+Plan §8 names "a small `EventSource` wrapper", but `EventSource` only sends GET, and `POST /api/qa/ask` takes the question ID in its body. `lib/sse.ts` posts with `fetch` and splits the response stream into events itself, tolerating frames split across chunks. A failed response goes through the same error path as other requests (`failureOf` in `lib/api.ts`), so a 401 still returns the user to sign-in.
+
+### 2026-12-09 · CHOICE · Citation markers become buttons once the citations event arrives
+**By:** Claude · **Refs:** T-053, AS-3.2
+
+The backend verifies the whole answer before streaming it (run 4), then sends the citations after the last token. While the text streams, `[n]` shows as plain text; when the `citations` event arrives, each marker becomes a button that opens the passage (Radix Popover) with the document title, ID, section, version and effective date, fetching the passage text, access-checked, from `/api/qa/passages/{id}` with the quote marked. A Sources list under the answer repeats the same facts. Questions and topics show in Arabic from the catalogue's `label_ar` and `topic_ar`; the answer stays English, left to right (FR-111, AS-7.2).
+
+### 2026-12-09 · PROBLEM · The dev stack still held RD-10's wording from before run 2's change
+**By:** Claude · **Refs:** T-053, AS-3.7, FR-084
+
+Clicking all 14 questions through the page against the running stack (a throwaway test pointing the page's requests at `:8080`) passed for Aisha, but the Team Lead's PQ-09 was blocked by `citation_verifier`: no RD-10 passage was retrieved, so its two RD-10 citations couldn't resolve. The dev database's RD-10 had hash `d48ab…` and the old "margin reduction" wording; the file run 2 regenerated has `cc167c…` and "discount", which PQ-09's script quotes. Bootstrap ingests with `--if-empty` (FR-084), so the regenerated documents never reached the dev database; the backend tests ingest fresh and passed. `python scripts/dev.py ingest` found 2 changed and 10 unchanged; after it the Team Lead's PQ-09 cites RD-09 and RD-10 and Aisha's only RD-09. No code change: after pulling changed Reference Documents, run `dev.py ingest` (or `reset`).
+
+### 2026-12-09 · MILESTONE · T-053 done: the Q&A page
+**By:** Claude · **Refs:** T-053, US-3, AS-3.1 to AS-3.5, AS-3.8, FR-020, FR-021, FR-026, FR-027
+
+`QuestionPicker` lists the 14 questions under their 8 topics with no text input; `AnswerStream` shows the answer as it arrives, then its citations; follow-up chips ask the linked questions; the not-found answer, a guardrail block and a failed citation check each get their own message, naming the guardrail; the trace opens from every answer. Eight component tests, with streams recorded from the real API, including one fed by hand to see the page mid-answer. Against the running stack, every question clicks through for both roles: answers with 2 or 3 citations whose passages open with the quote marked, follow-ups where the catalogue has them, PQ-12 not found, PQ-13 blocked, and a trace for each.

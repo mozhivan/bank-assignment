@@ -5,6 +5,7 @@ import { RequireAuth } from "@/app/RequireAuth";
 import { DigestPage } from "@/routes/DigestPage";
 import { LoginPage } from "@/routes/LoginPage";
 import { PlaceholderPage } from "@/routes/PlaceholderPage";
+import { QaPage } from "@/routes/QaPage";
 
 // Routes from plan §8. Each page replaces its placeholder in its own task.
 export const routes: RouteObject[] = [
@@ -17,7 +18,8 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/digest" replace /> },
           { path: "/digest", element: <DigestPage /> },
-          ...NAV_ITEMS.filter((item) => item.to !== "/digest").map((item) => ({
+          { path: "/qa", element: <QaPage /> },
+          ...NAV_ITEMS.filter((item) => !["/digest", "/qa"].includes(item.to)).map((item) => ({
             path: item.to,
             element: <PlaceholderPage titleKey={item.key} />,
           })),

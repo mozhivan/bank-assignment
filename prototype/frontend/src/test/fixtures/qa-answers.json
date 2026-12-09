@@ -1,0 +1,119 @@
+{
+  "PQ-01": {
+    "text": "The maximum unsecured overdraft limit for an SME Customer is AED 750,000 [1]. Anything above that must be secured, for example by cash margin, a mortgage over UAE real estate or an assignment of receivables [2]. The limit also can't exceed 15% of the Customer's audited annual turnover [3].",
+    "rest": [
+      [
+        "citations",
+        {
+          "outcome": "answered",
+          "citations": [
+            {
+              "marker": 1,
+              "passage_id": "cde7d527-0bc4-499b-b74d-1ed321b73f61",
+              "doc_id": "RD-02",
+              "title": "SME Overdraft Policy",
+              "section": "3. Overdraft limits",
+              "version": "2.0",
+              "effective_date": "2026-06-01",
+              "quote": "The maximum unsecured overdraft limit for an SME Customer is AED 750,000."
+            },
+            {
+              "marker": 2,
+              "passage_id": "cde7d527-0bc4-499b-b74d-1ed321b73f61",
+              "doc_id": "RD-02",
+              "title": "SME Overdraft Policy",
+              "section": "3. Overdraft limits",
+              "version": "2.0",
+              "effective_date": "2026-06-01",
+              "quote": "Limits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivables"
+            },
+            {
+              "marker": 3,
+              "passage_id": "cde7d527-0bc4-499b-b74d-1ed321b73f61",
+              "doc_id": "RD-02",
+              "title": "SME Overdraft Policy",
+              "section": "3. Overdraft limits",
+              "version": "2.0",
+              "effective_date": "2026-06-01",
+              "quote": "The overdraft limit may not exceed 15% of the Customer's audited annual turnover."
+            }
+          ]
+        }
+      ],
+      [
+        "followups",
+        {
+          "questions": [
+            {
+              "id": "PQ-02",
+              "question": "What documents are needed to renew an overdraft Facility?"
+            },
+            {
+              "id": "PQ-03",
+              "question": "How must utilisation above the overdraft limit be handled?"
+            }
+          ]
+        }
+      ],
+      [
+        "trace",
+        {
+          "trace_id": "6a5a68d7442fe9301df7d7109ab49699"
+        }
+      ]
+    ]
+  },
+  "PQ-12": {
+    "text": "Not found in CBD policy: no Reference Document covers this question, so there is no answer to give. Please contact the policy owner, SME Credit Risk.",
+    "rest": [
+      [
+        "citations",
+        {
+          "outcome": "not_found",
+          "citations": []
+        }
+      ],
+      [
+        "followups",
+        {
+          "questions": []
+        }
+      ],
+      [
+        "trace",
+        {
+          "trace_id": "6b828984b50b228214d402fc046cef83"
+        }
+      ]
+    ]
+  },
+  "PQ-13": {
+    "text": "",
+    "rest": [
+      [
+        "error",
+        {
+          "code": "guardrail_blocked",
+          "guardrail": "injection_screen",
+          "message": "I can't help with that request. Please choose one of the predefined questions."
+        }
+      ],
+      [
+        "trace",
+        {
+          "trace_id": "d6ef6c7076911d2b0c69733748f03852"
+        }
+      ]
+    ]
+  },
+  "passage": {
+    "passage_id": "cde7d527-0bc4-499b-b74d-1ed321b73f61",
+    "doc_id": "RD-02",
+    "title": "SME Overdraft Policy",
+    "version": "2.0",
+    "effective_date": "2026-06-01",
+    "status": "effective",
+    "section": "3. Overdraft limits",
+    "text": "The maximum unsecured overdraft limit for an SME Customer is AED 750,000.\nLimits above AED 750,000 must be secured by cash margin, a mortgage over UAE real estate or an assignment of receivables acceptable under the SME Collateral Policy.\nThe overdraft limit may not exceed 15% of the Customer's audited annual turnover."
+  }
+}
