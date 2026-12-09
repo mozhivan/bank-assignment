@@ -58,8 +58,10 @@ COPY app ./app
 COPY migrations ./migrations
 COPY jobs ./jobs
 COPY ingestion ./ingestion
-# prototype/docgen arrives as the named build context "docgen" (docker-compose.yml).
-COPY --from=docgen . ./docgen
+COPY seed ./seed
+# prototype/docgen arrives as the named build context "docgen" (docker-compose.yml). Owned by
+# app, so bootstrap can generate the documents if output/ is ever missing.
+COPY --from=docgen --chown=app:app . ./docgen
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

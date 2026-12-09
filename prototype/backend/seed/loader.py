@@ -17,12 +17,14 @@ METADATA: dict[str, MetaData] = {
 }
 
 
-async def load_dataset(dataset: Dataset, settings: Settings) -> dict[str, int]:
-    """Insert every row, one transaction per database, parents before children.
-    Returns the row count per `database.table`."""
+async def load_dataset(
+    dataset: Dataset, settings: Settings, databases: tuple[str, ...] = ("crm", "core_banking", "assistant")
+) -> dict[str, int]:
+    """Insert every row of the named databases, one transaction each, parents before children.
+    Refresh passes only `crm` and `core_banking`. Returns the row count per `database.table`."""
     counts: dict[str, int] = {}
-    for database, tables in (("crm", dataset.crm), ("core_banking", dataset.core_banking),
-                             ("assistant", dataset.assistant)):
+    for database in databases:
+        tables = getattr(dataset, database)
         engine = create_async_engine(settings.database_url(database, admin=True))
         try:
             async with engine.begin() as conn:

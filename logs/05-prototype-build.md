@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-020, T-021 and T-022 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-011, T-020, T-021 and T-022 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -342,3 +342,23 @@ The T-005 schema had the GIN index for full-text search but no vector index. Mig
 **By:** Claude · **Refs:** T-022
 
 `make ingest` on the dev database: 12 added and 1 passage quarantined in 3.0 s, then `0 added, 0 changed, 12 unchanged`. Fifteen new tests (7 unit, 8 acceptance) cover every Done-when item: 12 documents with RD-01 Superseded and 384-dimension embeddings, a second run with 12 unchanged, one edited file changed alone, a new version superseding the old, a corrupt PDF recorded as failed while 12 others succeed, RD-12's Q6 quarantined and nothing else, and `--if-empty`. 48 backend tests pass.
+
+### 2026-12-09 · CHOICE · Reset drops and recreates the databases in two hops, with the backend stopped
+**By:** Claude · **Refs:** T-011, FR-105, AS-8.2, [`jobs/reset.py`](../prototype/backend/jobs/reset.py), [`scripts/dev.py`](../scripts/dev.py)
+
+The init script revokes CONNECT on `postgres` from PUBLIC, so `job_admin` has no neutral database to run `DROP DATABASE` from, and connecting to `template1` would block `CREATE DATABASE` from it. Reset works from the first store to rebuild the other three, then from a rebuilt one to rebuild the first. New databases copy template1, so pgvector comes with them, and CONNECT is revoked and granted again as at init. `job_admin` can't end the backend's `app_rw` sessions, so `make reset` stops the backend first and starts it again afterwards if it was running; the job explains the error if a database is still in use. Alternatives considered: truncating every table (rejected: it doesn't recover from a broken migration history, which is what a reset is for), and granting `pg_signal_backend` to the job role (rejected: wider rights, and only fresh volumes would get it).
+
+### 2026-12-09 · CHOICE · Seed, refresh and bootstrap rules
+**By:** Claude · **Refs:** T-011, FR-102, FR-104, FR-105, AS-8.1a, AS-8.2b, [`jobs/`](../prototype/backend/jobs/)
+
+Seed does nothing when `seed_state` has its row. With no row, it first clears the business data and users, in case an earlier seed stopped half-way, then loads everything and writes the marker. Refresh truncates `crm`, `core_banking` and `digest_cache`, reloads the first two for today and updates the marker; users keep their rows and password hashes, and Drafts, traces, audit events, eval runs and the knowledge base aren't touched. Refresh also wipes Call Reports, Tasks and emails the app committed to `crm`, since AS-8.2b says CRM data is wiped. On a database that was never seeded, refresh seeds. Bootstrap generates documents only if `docgen/output/` is empty, migrates, seeds once, ingests with `--if-empty` and prints the stale warning when the seed day is more than `SEED_STALE_DAYS` old (7 days is not stale). `today` is the container's date (UTC).
+
+### 2026-12-09 · PROBLEM · The second `make up` printed the first run's bootstrap log too
+**By:** Claude · **Refs:** T-011, AS-8.1a, [`scripts/dev.py`](../scripts/dev.py)
+
+`compose up` restarts the same exited bootstrap container, and `compose logs` shows every run of it, so "seeded" appeared above "skipped". `make up` now removes the old bootstrap container first, so only this run's lines are printed.
+
+### 2026-12-09 · MILESTONE · T-011 done: seed, refresh, reset and bootstrap
+**By:** Claude · **Refs:** T-011
+
+Compose gains `bootstrap` (profile `app`; the backend waits for it to complete successfully), `refresh` and `reset` (profile `seed`); jobs share the anchor `x-job`. On the dev stack: the first `make up` seeded 24 Customers, the second printed skipped for seed and ingest; `make refresh` re-seeded; `make reset` stopped the backend, rebuilt the four databases, migrated, seeded, ingested 12 documents and restarted the backend, healthy; with the seed day set 8 days back, `make up` printed the warning. Six new acceptance tests cover the same against the test databases, including a Draft that survives refresh and points at the same Customer ID; 54 backend tests pass.

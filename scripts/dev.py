@@ -87,6 +87,8 @@ def one_off(service: str, profile: str, extra: list[str]) -> int:
 # --------------------------------------------------------------------------- commands
 
 def cmd_up(args: list[str]) -> int:
+    # Remove the last bootstrap container, so the log printed below is this run's only.
+    compose("rm", "--force", "--stop", "bootstrap", profiles=("app",))
     code = compose("up", "-d", "--build", *args, profiles=("app",))
     if code:
         return code
@@ -109,7 +111,18 @@ def cmd_refresh(args: list[str]) -> int:
 
 
 def cmd_reset(args: list[str]) -> int:
-    return one_off("reset", "seed", args)
+    # A database in use can't be dropped, so the backend stops for the reset and starts again
+    # afterwards if it was running.
+    running = subprocess.run(
+        compose_cmd("ps", "--status", "running", "--quiet", "backend", profiles=("app",)),
+        capture_output=True, text=True, check=False,
+    ).stdout.strip()
+    if running:
+        compose("stop", "backend", profiles=("app",))
+    code = one_off("reset", "seed", args)
+    if running:
+        compose("start", "backend", profiles=("app",))
+    return code
 
 
 def cmd_docs(args: list[str]) -> int:

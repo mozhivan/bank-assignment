@@ -6,7 +6,7 @@
 
 **Blocked by:** 07 (T-010), 10 (T-021), 11 (T-022). The last two were added in run 2: bootstrap and reset run document generation and ingestion.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -18,7 +18,7 @@
 
 ## Acceptance criteria
 
-- [ ] The first `make up` seeds and ingests, and the second prints "skipped" for both with unchanged row counts.
-- [ ] `make refresh` changes dates but keeps the IDs and the Drafts.
-- [ ] `make reset` restores the starting state.
-- [ ] Changing the seed day to 8 days ago prints the warning.
+- [x] The first `make up` seeds and ingests, and the second prints "skipped" for both with unchanged row counts.
+- [x] `make refresh` changes dates but keeps the IDs and the Drafts.
+- [x] `make reset` restores the starting state.
+- [x] Changing the seed day to 8 days ago prints the warning.

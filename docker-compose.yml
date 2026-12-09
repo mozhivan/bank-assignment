@@ -19,6 +19,19 @@ x-backend-build: &backend-build
     docgen: ./prototype/docgen
   target: runtime
 
+# What every job needs: the backend image, the settings and a healthy database.
+x-job: &job
+  build: *backend-build
+  image: rm-assistant-backend:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    POSTGRES_HOST: postgres
+  depends_on:
+    postgres:
+      condition: service_healthy
+
 services:
   # One server, four separate stores and their *_test twins (NFR-005, C-4).
   postgres:
@@ -67,6 +80,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
       aspire-dashboard:
         condition: service_started
 
@@ -80,20 +95,31 @@ services:
       - ./prototype/docgen:/app/docgen
     command: ["python", "-m", "docgen.generate"]
 
+  # Every `make up`, before the backend starts (AS-8.1, AS-8.1a): documents if missing, migrate,
+  # seed once, ingest into an empty knowledge base, and the stale-seed warning (FR-104).
+  bootstrap:
+    <<: *job
+    profiles: [app]
+    restart: "no"
+    command: ["python", "-m", "jobs.bootstrap"]
+
   # `make ingest`: ingests new and changed Reference Documents from the image's docgen/output.
   ingest:
-    build: *backend-build
-    image: rm-assistant-backend:local
+    <<: *job
     profiles: [ingest]
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      POSTGRES_HOST: postgres
-    depends_on:
-      postgres:
-        condition: service_healthy
     command: ["python", "-m", "jobs.ingest"]
+
+  # `make refresh`: business data re-seeded from today; knowledge and history kept (AS-8.2b).
+  refresh:
+    <<: *job
+    profiles: [seed]
+    command: ["python", "-m", "jobs.refresh"]
+
+  # `make reset`: all four databases dropped and rebuilt (AS-8.2). The wrapper stops the backend first.
+  reset:
+    <<: *job
+    profiles: [seed]
+    command: ["python", "-m", "jobs.reset"]
 
   # nginx on :8080: the built SPA, with /api proxied to the backend (plan §8).
   frontend:
