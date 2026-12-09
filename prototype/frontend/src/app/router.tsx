@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 
 import { AppShell, NAV_ITEMS } from "@/app/AppShell";
 import { RequireAuth } from "@/app/RequireAuth";
+import { DigestPage } from "@/routes/DigestPage";
 import { LoginPage } from "@/routes/LoginPage";
 import { PlaceholderPage } from "@/routes/PlaceholderPage";
 
@@ -15,7 +16,11 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           { index: true, element: <Navigate to="/digest" replace /> },
-          ...NAV_ITEMS.map((item) => ({ path: item.to, element: <PlaceholderPage titleKey={item.key} /> })),
+          { path: "/digest", element: <DigestPage /> },
+          ...NAV_ITEMS.filter((item) => item.to !== "/digest").map((item) => ({
+            path: item.to,
+            element: <PlaceholderPage titleKey={item.key} />,
+          })),
           { path: "*", element: <Navigate to="/digest" replace /> },
         ],
       },

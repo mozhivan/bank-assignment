@@ -47,5 +47,51 @@
   },
   "error": {
     "generic": "Something went wrong. Try again."
+  },
+  "digest": {
+    "loading": "Building today's Digest…",
+    "showingFor": "Digest for",
+    "listLabel": "Customers to contact today",
+    "noAction_one": "{{count}} of the {{total}} Customers in the Portfolio needs no action today.",
+    "noAction_other": "{{count}} of the {{total}} Customers in the Portfolio need no action today.",
+    "empty": "No Customer needs a call today.",
+    "rank": "Rank {{rank}}",
+    "exposure": "Exposure {{amount}}",
+    "alerts": "Alerts",
+    "noReason": "The reason couldn't be written for this Customer. The Alerts and figures above come from the rules.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "figures": {
+      "overdraft": "Utilisation {{pct}}%: {{used}} used of a {{limit}} limit",
+      "kyc": "KYC Review due {{date}}, in {{days}}",
+      "kycOverdue": "KYC Review was due {{date}}, {{days}} ago",
+      "expiry": "{{kind}} of {{limit}} expires {{date}}, in {{days}}",
+      "payment": "{{amount}}, {{multiple}}× the average payment of {{average}}, {{days}} ago, to",
+      "news": {
+        "adverse": "Adverse news, {{days}} ago:",
+        "positive": "Positive news, {{days}} ago:",
+        "neutral": "News, {{days}} ago:"
+      }
+    },
+    "facilityKinds": {
+      "working_capital": "Working capital facility",
+      "trade_line": "Trade finance line",
+      "term_loan": "Term loan"
+    }
+  },
+  "alertTypes": {
+    "Overdraft Limit Breach": "Overdraft Limit Breach",
+    "KYC Review Due": "KYC Review Due",
+    "Facility Expiry": "Facility Expiry",
+    "Unusual Payment": "Unusual Payment",
+    "Customer News": "Customer News"
+  },
+  "severity": {
+    "High": "High",
+    "Medium": "Medium",
+    "Low": "Low"
+  },
+  "trace": {
+    "show": "Show reasoning trace"
   }
 }

@@ -1,0 +1,158 @@
+{
+  "rm": {
+    "id": "b60d9939-f4cf-5ac2-9c50-25959477f0f5",
+    "display_name": "Aisha Al Mansoori"
+  },
+  "as_of": "2026-12-09",
+  "entries": [
+    {
+      "alerts": [
+        {
+          "rule": "overdraft_limit_breach: utilisation > 100% of limit",
+          "score": 7.083141,
+          "figures": {
+            "limit_aed": 750000.0,
+            "utilised_aed": 780000.0,
+            "utilisation_pct": 104.0
+          },
+          "urgency": "overdue",
+          "severity": "High",
+          "alert_type": "Overdraft Limit Breach",
+          "urgency_factor": 1.5,
+          "exposure_factor": 1.574031,
+          "severity_weight": 3
+        },
+        {
+          "rule": "kyc_review_due: due within 30 days",
+          "score": 3.148063,
+          "figures": {
+            "due_on": "2026-12-29",
+            "days_to_due": 20
+          },
+          "urgency": "normal",
+          "severity": "Medium",
+          "alert_type": "KYC Review Due",
+          "urgency_factor": 1.0,
+          "exposure_factor": 1.574031,
+          "severity_weight": 2
+        }
+      ],
+      "reason": "The overdraft is at 104% of its AED 750,000 limit. The KYC Review is due in 20 days.",
+      "customer": {
+        "id": "67527a11-26bf-5ad1-a03f-1885c99b1d30",
+        "code": "C-RM1-01",
+        "trade_name": "Al Noor Building Materials Trading"
+      },
+      "trace_id": "d2f50b1356d57766e3afa7dddba4af09",
+      "exposure_aed": 2750000.0,
+      "priority_score": 10.231204,
+      "talking_points": [
+        "Agree how to bring the overdraft back within its limit",
+        "Ask for the documents the KYC Review needs"
+      ],
+      "narrative_blocked": false
+    },
+    {
+      "alerts": [
+        {
+          "rule": "customer_news: adverse news in the last 7 days",
+          "score": 5.122711,
+          "figures": {
+            "tone": "adverse",
+            "days_ago": 2,
+            "headline": "Desert Falcon Logistics named in delayed-payment dispute with port operator"
+          },
+          "urgency": "normal",
+          "severity": "High",
+          "alert_type": "Customer News",
+          "urgency_factor": 1.0,
+          "exposure_factor": 1.70757,
+          "severity_weight": 3
+        }
+      ],
+      "reason": "Adverse news 2 days ago: \"Desert Falcon Logistics named in delayed-payment dispute with port operator\".",
+      "customer": {
+        "id": "ae579621-02f6-5721-818d-4606b62a51db",
+        "code": "C-RM1-03",
+        "trade_name": "Desert Falcon Logistics"
+      },
+      "trace_id": "d2f50b1356d57766e3afa7dddba4af09",
+      "exposure_aed": 4100000.0,
+      "priority_score": 5.122711,
+      "talking_points": [
+        "Ask how the news affects the business"
+      ],
+      "narrative_blocked": false
+    },
+    {
+      "alerts": [
+        {
+          "rule": "facility_expiry: expires within 30 days",
+          "score": 4.387194,
+          "figures": {
+            "limit_aed": 1500000.0,
+            "expires_on": "2026-12-21",
+            "facility_kind": "trade_line",
+            "days_to_expiry": 12
+          },
+          "urgency": "normal",
+          "severity": "High",
+          "alert_type": "Facility Expiry",
+          "urgency_factor": 1.0,
+          "exposure_factor": 1.462398,
+          "severity_weight": 3
+        }
+      ],
+      "reason": "The AED 1,500,000 trade finance Facility expires in 12 days.",
+      "customer": {
+        "id": "1ce4c3f7-ece0-5334-a012-878de486f800",
+        "code": "C-RM1-02",
+        "trade_name": "Gulf Pearl Foodstuff Trading"
+      },
+      "trace_id": "d2f50b1356d57766e3afa7dddba4af09",
+      "exposure_aed": 1900000.0,
+      "priority_score": 4.387194,
+      "talking_points": [
+        "Start the renewal of the trade finance Facility"
+      ],
+      "narrative_blocked": false
+    },
+    {
+      "alerts": [
+        {
+          "rule": "unusual_payment: > 3× the 90-day average payment and > AED 100,000, in the last 3 days",
+          "score": 3.20412,
+          "figures": {
+            "days_ago": 2,
+            "amount_aed": 420000.0,
+            "counterparty": "Shea, Jackson and Sanders (equipment purchase)",
+            "average_payment_aed": 32728.57,
+            "multiple_of_average": 12.8
+          },
+          "urgency": "normal",
+          "severity": "Medium",
+          "alert_type": "Unusual Payment",
+          "urgency_factor": 1.0,
+          "exposure_factor": 1.60206,
+          "severity_weight": 2
+        }
+      ],
+      "reason": null,
+      "customer": {
+        "id": "48b0244a-b225-58ba-8ad1-94a3405cf390",
+        "code": "C-RM1-05",
+        "trade_name": "Emirates Precision Engineering"
+      },
+      "trace_id": "d2f50b1356d57766e3afa7dddba4af09",
+      "exposure_aed": 3000000.0,
+      "priority_score": 3.20412,
+      "talking_points": [],
+      "narrative_blocked": true
+    }
+  ],
+  "built_at": "2026-12-09T14:25:02.108869+00:00",
+  "trace_id": "d2f50b1356d57766e3afa7dddba4af09",
+  "no_action_count": 5,
+  "portfolio_count": 12,
+  "cached": true
+}

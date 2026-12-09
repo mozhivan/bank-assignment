@@ -47,5 +47,59 @@
   },
   "error": {
     "generic": "حدث خطأ. حاول مرة أخرى."
+  },
+  "digest": {
+    "loading": "جارٍ إعداد ملخص اليوم…",
+    "showingFor": "ملخص",
+    "listLabel": "العملاء المطلوب التواصل معهم اليوم",
+    "noAction_zero": "{{count}} من أصل {{total}} عميلًا في المحفظة لا يحتاجون إلى إجراء اليوم.",
+    "noAction_one": "عميل واحد من أصل {{total}} في المحفظة لا يحتاج إلى إجراء اليوم.",
+    "noAction_two": "عميلان من أصل {{total}} في المحفظة لا يحتاجان إلى إجراء اليوم.",
+    "noAction_few": "{{count}} عملاء من أصل {{total}} في المحفظة لا يحتاجون إلى إجراء اليوم.",
+    "noAction_many": "{{count}} عميلًا من أصل {{total}} في المحفظة لا يحتاجون إلى إجراء اليوم.",
+    "noAction_other": "{{count}} عميل من أصل {{total}} في المحفظة لا يحتاجون إلى إجراء اليوم.",
+    "empty": "لا يحتاج أي عميل إلى اتصال اليوم.",
+    "rank": "الترتيب {{rank}}",
+    "exposure": "التعرض {{amount}}",
+    "alerts": "التنبيهات",
+    "noReason": "تعذّرت كتابة السبب لهذا العميل. التنبيهات والأرقام أعلاه مصدرها القواعد.",
+    "days_zero": "{{count}} يوم",
+    "days_one": "يوم واحد",
+    "days_two": "يومين",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم",
+    "figures": {
+      "overdraft": "نسبة الاستخدام {{pct}}%: مستخدم {{used}} من حد {{limit}}",
+      "kyc": "مراجعة اعرف عميلك مستحقة في {{date}}، بعد {{days}}",
+      "kycOverdue": "كانت مراجعة اعرف عميلك مستحقة في {{date}}، قبل {{days}}",
+      "expiry": "{{kind}} بقيمة {{limit}} ينتهي في {{date}}، بعد {{days}}",
+      "payment": "{{amount}}، أي {{multiple}} ضعف متوسط الدفعات البالغ {{average}}، قبل {{days}}، إلى",
+      "news": {
+        "adverse": "خبر سلبي، قبل {{days}}:",
+        "positive": "خبر إيجابي، قبل {{days}}:",
+        "neutral": "خبر، قبل {{days}}:"
+      }
+    },
+    "facilityKinds": {
+      "working_capital": "تسهيل رأس المال العامل",
+      "trade_line": "خط تمويل تجاري",
+      "term_loan": "قرض لأجل"
+    }
+  },
+  "alertTypes": {
+    "Overdraft Limit Breach": "تجاوز حد السحب على المكشوف",
+    "KYC Review Due": "استحقاق مراجعة اعرف عميلك",
+    "Facility Expiry": "انتهاء التسهيل",
+    "Unusual Payment": "دفعة غير معتادة",
+    "Customer News": "أخبار العميل"
+  },
+  "severity": {
+    "High": "مرتفعة",
+    "Medium": "متوسطة",
+    "Low": "منخفضة"
+  },
+  "trace": {
+    "show": "عرض مسار الاستدلال"
   }
 }

@@ -6,7 +6,7 @@
 
 **Blocked by:** 24 (T-050), 19 (T-041)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] The seeded Digest shows correctly for both RMs and for the Team Lead.
+- [x] The seeded Digest shows correctly for both RMs and for the Team Lead. (`src/__tests__/digest.test.tsx`; the three real seeded Digests were also rendered once, in both languages)

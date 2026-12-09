@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 and T-051 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -695,3 +695,23 @@ Plan §11 names Vitest and React Testing Library but not the seam. Each test lis
 **By:** Claude · **Refs:** T-050, US-1, AS-1.1 to AS-1.1d, AS-1.5
 
 Every page but `/login` sits behind `RequireAuth`. The sign-in page has the password form and, when `/auth/config` says quick sign-in is on, the "Sign in as" panel labelled Demo only, listing each identity with their role. The user menu shows who is signed in and signs out. Seven component tests cover AS-1.1, AS-1.1a to AS-1.1d, AS-1.5 and expiry (FR-007). The production image builds and serves the page; the real `/auth/config` and wrong-password answers match the stubs. The sign-in strings' Arabic joins the native-speaker review already OPEN for the question labels.
+
+### 2026-12-09 · CHOICE · Figures keep Latin digits in Arabic; dates follow the interface language
+**By:** Claude · **Refs:** T-051, FR-110, FR-111
+
+Amounts, percentages and counts are data, so they read the same in both languages: Latin digits, English grouping, `AED 750,000` (`lib/format.ts`). Dates use the interface language's month names but Latin digits (`ar-AE-u-nu-latn`), so a date and the figures beside it read alike. Generated text (reasons, talking points) and seeded names and headlines sit in `dir="ltr" lang="en"` blocks (AS-7.2). T-056 can revisit this in its RTL pass.
+
+### 2026-12-09 · CHOICE · A Team Lead's chosen RM lives in the address
+**By:** Claude · **Refs:** T-051, AS-1.4, FR-015
+
+The backend needs `rm_id` from a Team Lead (400 without it), so the page asks for the first RM in the team until the Team Lead picks another. The choice is `?rm=<id>`, so a reload or a shared link keeps it.
+
+### 2026-12-09 · PROBLEM · Customer News with a neutral tone showed the raw word "neutral"
+**By:** Claude · **Refs:** T-051, AS-2.2
+
+The unit tests used only adverse news. Rendering the three real seeded Digests once in a throwaway test (both languages, failing on `NaN`, `undefined` or an untranslated key) found Omar's Low-severity Customer News reading "neutral Jumeirah Green Landscaping…" with no date. `rules.yaml` maps three tones; each now has wording, an unknown one falls back to the neutral wording, and a test covers all three. The throwaway test and its data were deleted.
+
+### 2026-12-09 · MILESTONE · T-051 done: the Daily Digest page
+**By:** Claude · **Refs:** T-051, US-2, AS-1.4, AS-2.1, AS-2.2, AS-2.5, FR-016
+
+The ranked list in the API's order, each `DigestEntryCard` with Alert chips coloured by severity, the figures per Alert Type, the reason and talking points (or a note when the reason couldn't be written), and the no-action line. A Team Lead picks the RM. The trace button is drawn only when a handler is passed, which T-052 adds. Seven component tests; the real seeded Digests for both RMs and for the Team Lead render without gaps in English and Arabic.
