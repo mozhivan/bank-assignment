@@ -217,3 +217,13 @@ The test fixtures need the identities before the seed job (T-010) exists, so the
 **By:** Claude · **Refs:** T-004, NFR-001, SC-007, [`app/api/docs.py`](../prototype/backend/app/api/docs.py)
 
 This resolves the earlier OPEN "The API docs page loads Swagger UI from a CDN", found again in the run review: `make up` prints the docs URL, so an offline demo could open a blank page. A `swagger` build stage downloads `swagger-ui-dist` 5.36.0 from npm, checks it against the registry's published sha512 integrity, and keeps the bundle, the stylesheet, the favicon and the licence. The app serves them under `/api/docs/assets` and points its docs page there. Checked with `--network none`: the page references only local paths, and all four load. Run outside the image, the app falls back to FastAPI's default page. Alternative considered: the `swagger-ui-bundle` PyPI package, rejected as unmaintained since 2023.
+
+### 2026-12-09 · PROBLEM · A second encoding slip garbled the T-004 to T-007 log entries
+**By:** Claude · **Refs:** T-004 to T-007, [`coverage_matrix.py`](../prototype/backend/tests/coverage_matrix.py)
+
+After the first slip, edits went through a small helper that wrote UTF-8 but read its input through Windows' default code page, so every `·`, `§` and `→` in the appended entries was stored as mojibake (`Â·`, `Â§`, `â†’`), as was one comment in `coverage_matrix.py`. The run review caught it when an Arabic label failed to match. The 44 affected lines were reversed exactly (cp1252 back to UTF-8), and a scan of every file changed in the run now finds no mojibake. The helper reads UTF-8 now.
+
+### 2026-12-09 · MILESTONE · Run 1 (tickets 01–06, Track A) reviewed and closed
+**By:** Claude · **Refs:** T-002 to T-007, [`implement-spec`](../.claude/skills/implement-spec/SKILL.md)
+
+The end-of-run review covered the diff from `46c3325` on both axes. **Standards:** the follow-up page was labelled "Meeting follow-up" rather than the spec's "Post-Meeting Follow-up"; `Databases.sessions` (session factories) read like the user `sessions` table; the backend test service ignored `.env`, so changed database passwords would break `make test`; and the log encoding above. **Spec:** `/api/docs` loaded Swagger UI from a CDN (NFR-001), and no test covered the unhandled-error shape. All six were fixed in follow-up commits. Left as they are: the backend's `ApiError` and the frontend's `lib/api.ts` have no callers yet, since the first routes that use them arrive in run 3; the sign-in fixtures can't run until T-030.

@@ -22,7 +22,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# prototype/backend/tests/coverage_matrix.py â†’ the repository root. In the backend image the file
+# prototype/backend/tests/coverage_matrix.py → the repository root. In the backend image the file
 # sits at /app/tests and the spec isn't there; only the parsing is unit-tested in that case.
 _HERE = Path(__file__).resolve()
 REPO = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parent
