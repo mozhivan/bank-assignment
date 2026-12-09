@@ -1,0 +1,35 @@
+# Alert rules and scoring (spec §6). Starting values: configuration, not code (FR-012).
+# Day counts are relative to the Digest date; "within N days" includes day N.
+
+overdraft_limit_breach:
+  high_above: 1.00     # utilisation > 100% of limit: High, and already breached
+  medium_above: 0.90   # utilisation > 90% and ≤ 100%: Medium
+
+kyc_review_due:
+  medium_within_days: 30   # already passed: High (overdue); due within 30 days: Medium
+
+facility_expiry:
+  high_within_days: 30     # expires within 30 days (or has expired): High
+  medium_within_days: 60   # expires within 31–60 days: Medium
+
+unusual_payment:
+  recent_days: 3           # payments out of the account today and the 2 days before
+  baseline_days: 90        # the 90 days before those, for the average payment
+  multiple_of_average: 3   # more than 3× the average ...
+  min_amount_aed: 100000   # ... and more than AED 100,000: Medium
+
+customer_news:
+  recent_days: 7           # today and the 6 days before
+  severity_by_tone:
+    adverse: High
+    neutral: Low
+    positive: Low
+
+scoring:
+  severity_weights: {High: 3, Medium: 2, Low: 1}
+  urgency_factors:
+    overdue: 1.5    # overdue or already breached
+    due_soon: 1.2   # due within due_soon_days
+    normal: 1.0
+  due_soon_days: 7
+  # Exposure factor: 1 + log10(1 + total Facility limits in AED millions).

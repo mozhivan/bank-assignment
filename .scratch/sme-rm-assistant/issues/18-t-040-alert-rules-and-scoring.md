@@ -6,7 +6,7 @@
 
 **Blocked by:** 14 (T-031)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,5 +14,5 @@
 
 ## Acceptance criteria
 
-- [ ] Unit tests with hand-worked cases cover every severity band, the urgency factor, the exposure factor and the tie-break order.
-- [ ] AS-2.3 passes on seeded data.
+- [x] Unit tests with hand-worked cases cover every severity band, the urgency factor, the exposure factor and the tie-break order.
+- [x] AS-2.3 passes on seeded data.

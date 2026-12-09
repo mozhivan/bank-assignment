@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -527,3 +527,23 @@ All seven OPEN entries in `logs/` were checked. Only one is still open: the samp
 - Presentation review ([04](./04-presentation.md)): closed by "Presentation reviewed, Phase 04 closed".
 - Swagger UI from a CDN (above, T-004): closed by "Swagger UI is baked into the backend image"; `/api/docs` loads only from `/api/docs/assets`.
 - Relevance threshold (above, T-023): closed by the DECISION above.
+
+### 2026-12-09 · CHOICE · How spec §6 reads where it leaves room
+**By:** Claude · **Refs:** T-040, FR-010–FR-013, spec §6, [`alerts/rules.yaml`](../prototype/backend/app/alerts/rules.yaml), [`alerts/rules.py`](../prototype/backend/app/alerts/rules.py), [`alerts/scoring.py`](../prototype/backend/app/alerts/scoring.py)
+
+- **Windows:** "within N days" includes day N. "The last 3 days" and "the last 7 days" are the Digest date and the 2 (or 6) days before it. The unusual-payment average is over payments out in the 90 days before that window, so the payment being judged doesn't raise its own baseline; with no baseline payments there is no Alert.
+- **Bands:** exactly 100% utilisation is Medium and exactly 90% is nothing, since the spec says "> 100%" and "> 90%". A KYC Review due today is Medium (not yet passed). An already-expired Facility counts as a High Facility Expiry with the overdue factor, rather than dropping out of the Digest; the seed data has none.
+- **Urgency:** an overdraft over its limit is "already breached" (1.5); an overdue KYC Review or expired Facility is "overdue" (1.5); one due within 7 days gets 1.2; an Unusual Payment and Customer News always get 1.0.
+- **One Alert per Facility** that is expiring, and per news item; for Unusual Payment, one Alert naming the largest qualifying payment.
+- **Ranking:** scores are kept to 6 decimals so equal sums compare equal; after Priority Score, highest single severity and Customer name (case-insensitive), the Customer code breaks any remaining tie, so the order is total. Inside an entry, Alerts are listed highest score first.
+- **Configuration:** every threshold, weight and factor is in `rules.yaml`; rule descriptions in Alerts are built from those values, so changing a threshold changes what the trace says.
+
+### 2026-12-09 · CHOICE · The spec §6.1 reference from the seed tests becomes the rules' test oracle
+**By:** Claude · **Refs:** T-040, T-010, [`tests/spec_reference.py`](../prototype/backend/tests/spec_reference.py)
+
+T-010 wrote an independent reading of spec §6.1 to check the seed distribution. It moved to `tests/spec_reference.py`, and an acceptance test checks that the product's rules, reading the same data through the adapters, raise exactly the same Alerts for all 24 seeded Customers.
+
+### 2026-12-09 · MILESTONE · T-040 done: alert rules and scoring
+**By:** Claude · **Refs:** T-040
+
+`app/alerts/` has the Alert model, five pure rules, the scoring and ranking, and a loader that reads a Portfolio through the CRM and core banking adapters. 49 unit tests with hand-worked values cover every band of every Alert Type, the urgency and exposure factors, the alert score, the Priority Score and both tie-breaks. On seeded data, C-RM1-01 gets a High Overdraft Limit Breach at 104% (AS-2.3), the rules match the reference for every Customer, and two builds give identical results. 193 backend tests pass.
