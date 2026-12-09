@@ -6,7 +6,7 @@
 
 **Blocked by:** 25 (T-051), 27 (T-053), 28 (T-054), 30 (T-056)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] They pass in `make test`.
+- [x] They pass in `make test`. (`src/__tests__/components.test.tsx`, 9 tests; `python scripts/dev.py test`: 275 backend and 63 frontend tests pass)

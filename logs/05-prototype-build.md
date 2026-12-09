@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-056 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. T-050 to T-057 done (2026-12-09): Track E, the frontend, is complete; end-of-run review next.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -795,3 +795,8 @@ The keyboard-only test found focus going to `<body>` when the drawer closed: Rad
 **By:** Claude · **Refs:** T-056, FR-110, FR-111, AS-7.1 to AS-7.3, NFR-009
 
 Arabic covers every page; generated content stays English, left to right; the choice survives a reload, and English is the default (tested by re-importing the i18n module). Keyboard: a skip link first, then sign-in, the Digest trace (focus back to its button on close), Q&A with a citation, and Follow-up to approval, all by Tab, Enter, Space, arrows and Escape. Every focusable element gets a visible 2px outline in the theme's ring colour unless it draws its own ring. Theme text colours meet AA: the closest pair is citation markers at 5.14:1. Fourteen tests, all also passing in the test container. The new Arabic strings join the native-speaker review already OPEN; seeing the mirrored layout with one's own eyes is part of T-066.
+
+### 2026-12-09 · MILESTONE · T-057 done: frontend component tests
+**By:** Claude · **Refs:** T-057, FR-131
+
+Nine tests render the four FR-131 components on their own. `DigestEntryCard`: severity colours, figures, the reason and talking points left to right, and a trace button only when a page wires one. `CitationPopover`: the quote at once, then the passage with the quote marked, or unmarked if the passage no longer contains it. `DraftEditor`: only changed fields go to approval, a field changed back is dropped, list fields drop blank lines, read-only lets nothing change. `LanguageSwitch`: labelled in the language it switches to; switches language, direction and the stored choice, and back. The T-007 placeholder harness test is gone: these cover what it proved. `python scripts/dev.py test`: 275 backend and 63 frontend tests pass. The coverage matrix lists FR-131 covered; it also showed FR-111 unnamed by any test, fixed next.
