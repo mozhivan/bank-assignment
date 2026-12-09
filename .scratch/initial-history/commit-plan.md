@@ -44,6 +44,8 @@ The remaining tasks are built by `/implement-spec`, one run per track, as listed
 
 Feature requests and bug fixes after that are tickets from 40 on. They run with `--branch fix/<slug>` or `--branch feat/<slug>`, get a PR, and the user merges it with **Rebase and merge**, so `main` still has one commit per ticket.
 
+**Changed on 2026-12-09:** the user chose to have change requests committed straight to `main` as well. Tickets 40 (Restricted Documents hidden from the Knowledge Base page) and 41 (chat-style Q&A) went in as `876ea81` (the spec amendment), `652c57c` and `cc75d09`, without a branch or PR. The branch-and-PR route stays available for changes the user wants to review first.
+
 The planned messages for Track A (T-002 to T-007) from the previous version of this file still apply as a guide. Messages may be adjusted to what each ticket actually delivers.
 
 ## Notes
