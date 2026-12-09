@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -19,5 +19,9 @@
 
 ## Acceptance criteria
 
-- [ ] A unit test: no generated email domain ends mid-word. Every domain is built from whole words of the trade name.
-- [ ] The seed's determinism tests still pass.
+- [x] A unit test: no generated email domain ends mid-word. Every domain is built from whole words of the trade name. (`test_FR_100_contact_email_domains_keep_the_whole_trade_name`)
+- [x] The seed's determinism tests still pass. (`tests/unit/test_seed_dataset.py`, 9 tests)
+
+## Comments
+
+The data set version was **not** bumped, contrary to what this ticket suggested. It seeds the random draws, so bumping it renamed every Contact and broke ticket 43's samples. Existing databases pick up the new emails with `make refresh` (or `make reset`).

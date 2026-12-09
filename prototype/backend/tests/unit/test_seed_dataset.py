@@ -106,3 +106,16 @@ def test_exposure_is_positive_for_every_scenario_customer(dataset):
         limits[f["customer_id"]] += f["limit_aed"]
     assert all(limits[c["id"]] > 0 for c in dataset.crm["customers"])
     assert all(math.isfinite(float(v)) for v in limits.values())
+
+
+def test_FR_100_contact_email_domains_keep_the_whole_trade_name(dataset):
+    """Ticket 44: a domain is the whole trade name, never cut mid-word."""
+    customers = {c["id"]: c for c in dataset.crm["customers"]}
+    for contact in dataset.crm["contacts"]:
+        domain = contact["email"].split("@")[1].removesuffix(".example")
+        last_word = "".join(ch for ch in customers[contact["customer_id"]]["trade_name"].split()[-1].lower() if ch.isalnum())
+        assert domain.endswith(last_word), (contact["email"], customers[contact["customer_id"]]["trade_name"])
+    gulf_pearl = next(c for c in dataset.crm["customers"] if c["trade_name"] == "Gulf Pearl Foodstuff Trading")
+    assert {c["email"].split("@")[1] for c in dataset.crm["contacts"] if c["customer_id"] == gulf_pearl["id"]} == {
+        "gulfpearlfoodstufftrading.example"
+    }

@@ -1113,3 +1113,15 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 **Also updated:** the samples' `notes_sha256` were recomputed, and the frontend fixtures that quote them were updated. 66 backend and 12 frontend Follow-up tests pass. The VTT tests still use "Rania" as made-up transcript text, unrelated to MN-1.
 
+### 2026-12-10 · MILESTONE · Ticket 44 done: email domains keep the whole trade name
+**By:** Claude · **Refs:** ticket 44, FR-100
+
+**Fix:** `_slug` in `seed/generators.py` no longer cuts at 24 characters, so Gulf Pearl's Contacts are `…@gulfpearlfoodstufftrading.example`. A unit test checks that every domain ends with the trade name's last word. One frontend fixture email was updated.
+
+### 2026-12-10 · PROBLEM · Bumping the data set version renames every Contact
+**By:** Claude · **Refs:** ticket 44, ticket 43, FR-100
+
+**What happened:** ticket 44 suggested bumping `DATASET_VERSION` so that `up` would re-seed. But `_rng` seeds its random draws with that version, so the bump renamed every Contact. Ticket 43's new test caught it at once, because the samples' people were no longer Contacts.
+
+**Decision:** the version stays at `2026.12-1`. Existing databases get the full email domains with `make refresh`, which re-seeds the business data and keeps the history.
+

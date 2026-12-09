@@ -123,7 +123,7 @@ _CONTACT_ROLES = ("owner", "finance manager", "authorised signatory")
 
 
 def _slug(text: str) -> str:
-    return "".join(ch for ch in text.lower() if ch.isalnum())[:24]
+    return "".join(ch for ch in text.lower() if ch.isalnum())
 
 
 # ------------------------------------------------------------------ builders
