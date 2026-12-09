@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. T-050 to T-057 done (2026-12-09): Track E, the frontend, is complete; end-of-run review next.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. T-050 to T-057 done (2026-12-09): Track E, the frontend, is complete and reviewed.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -800,3 +800,23 @@ Arabic covers every page; generated content stays English, left to right; the ch
 **By:** Claude · **Refs:** T-057, FR-131
 
 Nine tests render the four FR-131 components on their own. `DigestEntryCard`: severity colours, figures, the reason and talking points left to right, and a trace button only when a page wires one. `CitationPopover`: the quote at once, then the passage with the quote marked, or unmarked if the passage no longer contains it. `DraftEditor`: only changed fields go to approval, a field changed back is dropped, list fields drop blank lines, read-only lets nothing change. `LanguageSwitch`: labelled in the language it switches to; switches language, direction and the stored choice, and back. The T-007 placeholder harness test is gone: these cover what it proved. `python scripts/dev.py test`: 275 backend and 63 frontend tests pass. The coverage matrix lists FR-131 covered; it also showed FR-111 unnamed by any test, fixed next.
+
+### 2026-12-09 · OPEN · The frontend's API types are written by hand, not generated as plan §7 says
+**By:** Claude · **Refs:** T-050 to T-055, plan §7
+
+Plan §7: "FastAPI serves its OpenAPI schema at `/api/docs`, which the frontend's typed client is generated from." In the schema, 16 of the 23 routes have no response model (the Digest, Q&A, Follow-up, Drafts, Outbox and Knowledge Base routes return plain dicts), so a generated client would type them as `unknown`. The types in `src/lib/*.ts` are written by hand instead, and each page ticket checked them once against the running stack. Following the plan means adding response models to those 16 routes (run 4's backend) and generating `src/lib/api-types.ts` from the schema, so a backend change that breaks the frontend fails the typecheck. Decision for the user: do that as its own change, or amend plan §7 to the hand-written types.
+
+### 2026-12-09 · MILESTONE · Run 5 reviewed: one Spec finding and five Standards findings; five fixed, one open
+**By:** Claude · **Refs:** T-050 to T-057, review of `96c07b3..7311503`
+
+**Spec:**
+- AS-4.4 asks that Drafts be marked Approved "with my identity and a timestamp". The review page said when, not who; it now names who approved or rejected (`409915e`).
+- FR-111, on T-056's Delivers line, was proved by the Arabic tests but named by none; the coverage matrix showed it missing. Named (`a36d1aa`).
+
+**Standards:**
+- Glossary: facility kinds read "Working capital facility" and "Trade finance line"; **Facility** is the term, and "credit line" is to be avoided. Now "Working capital Facility" and "Trade finance Facility", with a test (`f59fc43`).
+- Duplicated Code: the Team Lead's RM picker was written out on the Digest, Drafts and Outbox pages; it is `RmPicker` with `useChosenRm` now. The Drafts list imported its status colours from the review page; both use `DraftStatusBadge` (`6130234`).
+- The dictation hook assigned a ref during render, the trace drawer closed through a comma expression, and the two date formatters repeated their locale (`7311503`).
+- Plan §7's generated API client isn't done: logged OPEN above, for the user to decide.
+
+Checked and fine: every page uses the plan §8 components by name; layout uses logical classes only; no page writes anything except through Approve; the synthetic-data badge is on every screen. `python scripts/dev.py test` before the review: 275 backend and 63 frontend tests; after the fixes, 63 frontend tests pass and the typecheck is clean.
