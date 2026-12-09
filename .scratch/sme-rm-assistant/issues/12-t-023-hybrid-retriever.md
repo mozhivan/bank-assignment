@@ -6,7 +6,7 @@
 
 **Blocked by:** 11 (T-022)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] Unit tests confirm that fusion orders results correctly, a query about overdraft limits returns only v2 passages, an RM never gets RD-10 passages, and a Team Lead can.
+- [x] Unit tests confirm that fusion orders results correctly, a query about overdraft limits returns only v2 passages, an RM never gets RD-10 passages, and a Team Lead can.

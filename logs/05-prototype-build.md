@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B) under way: T-010, T-011, T-020, T-021 and T-022 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. Run 2 (Track B): T-010, T-011 and T-020 to T-023 done; review pending.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -362,3 +362,23 @@ Seed does nothing when `seed_state` has its row. With no row, it first clears th
 **By:** Claude · **Refs:** T-011
 
 Compose gains `bootstrap` (profile `app`; the backend waits for it to complete successfully), `refresh` and `reset` (profile `seed`); jobs share the anchor `x-job`. On the dev stack: the first `make up` seeded 24 Customers, the second printed skipped for seed and ingest; `make refresh` re-seeded; `make reset` stopped the backend, rebuilt the four databases, migrated, seeded, ingested 12 documents and restarted the backend, healthy; with the seed day set 8 days back, `make up` printed the warning. Six new acceptance tests cover the same against the test databases, including a Draft that survives refresh and points at the same Customer ID; 54 backend tests pass.
+
+### 2026-12-09 · CHOICE · Retriever details: OR-ed full-text query, deterministic ties, exclusions counted among unfiltered candidates
+**By:** Claude · **Refs:** T-023, FR-004, FR-022, FR-025, plan §5.4, [`hybrid.py`](../prototype/backend/app/retrieval/hybrid.py), [`rrf.py`](../prototype/backend/app/retrieval/rrf.py)
+
+`websearch_to_tsquery` joins words with AND, so a full question rarely matches any passage; the retriever turns its `&` into `|` and lets `ts_rank_cd` rank by coverage. Both searches break ties by document, version and position: breaking them by passage UUID made the PQ-09 result change between ingestions. The excluded counts (FR-004, FR-025) come from running the same two searches without the filter and classifying what the filter removed (superseded, then restricted, then quarantined); only counts leave the retriever. The retriever takes the allowed access levels as an argument; T-031's `AccessPolicy.allowed_access_levels` will supply them. It runs as `app_rw`, which may only read `knowledge`. RRF breaks equal scores by the better single rank, then by list order.
+
+### 2026-12-09 · PROBLEM · Two scripted answers cited passages that retrieval doesn't return for their question
+**By:** Claude · **Refs:** T-023, T-020, FR-023, AS-3.7, [`RD-10.yaml`](../prototype/docgen/content/RD-10.yaml), [`PQ-06.yaml`](../prototype/backend/app/llm/scripts/qa/PQ-06.yaml), [`PQ-09.yaml`](../prototype/backend/app/llm/scripts/qa/PQ-09.yaml)
+
+A new test retrieves every question for each role and checks that the cited sections are in the top 5, since citation verification (T-042) only accepts retrieved passages. PQ-06 cited the two "Types offered" sections, which rank below 8; it now cites RD-06 §1, RD-07 §3 "Use for importers" and RD-06 §3, which rank 1, 2 and 4. For the Team Lead's PQ-09, RD-10 spoke of a "margin reduction" for a "relationship of at least 5 years" while the question asks about a "discount" for a "long-standing Customer", so RD-10 §2 sat at the cut-off and §3 never made it. RD-10 now uses the discount wording a pricing-exceptions guideline would, with the Head of SME Banking rule moved into §2 (the old §4 is now §3); RD-10 §2 ranks 2nd. `docgen/output/` is regenerated.
+
+### 2026-12-09 · OPEN · The default relevance threshold of 0.45 would let PQ-12 through
+**By:** Claude · **Refs:** T-023, T-042, T-061, FR-024, AS-3.4, `QA_MIN_SIMILARITY`
+
+Best cosine similarity in the top 5, as an RM: PQ-12 (cryptocurrency, should be refused) 0.453; the answerable questions from 0.566 (PQ-09) to 0.906 (PQ-01); PQ-13 0.381 (blocked earlier anyway). With the default 0.45, PQ-12 would not be refused. T-061 calibrates the threshold with the eval set, but T-042's AS-3.4 test comes first: a value around 0.50 separates today's numbers. Not changed here, since the threshold check isn't part of T-023.
+
+### 2026-12-09 · MILESTONE · T-023 done: hybrid retriever
+**By:** Claude · **Refs:** T-023
+
+`HybridRetriever.retrieve(query, allowed_access_levels)` returns the top 5 passages with fused score, cosine and both ranks, the best cosine, and the excluded counts. Tests: fusion order, ties and scores (3 unit tests); PQ-01 returns only v2 with RD-02 §3 first and superseded passages counted; an RM never gets RD-10 and sees a restricted count, a Team Lead gets it; the quarantined Q6 never comes back; every scripted citation is in the top 5 for its question and role (6 acceptance tests). 63 backend tests pass.

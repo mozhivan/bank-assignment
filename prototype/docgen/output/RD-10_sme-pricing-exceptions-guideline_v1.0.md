@@ -32,15 +32,13 @@ This guideline is for Team Leads only. It sets how far a Team Lead may approve p
 
 ## 2. Team Lead discretion
 
-A Team Lead may approve a margin reduction of up to 0.50% per year for a Customer with a relationship of at least 5 years and no arrears in the last 12 months.
+A Team Lead may approve a pricing discount for a long-standing Customer: a margin reduction of up to 0.50% per year, for a Customer with a relationship of at least 5 years and no arrears in the last 12 months.
 
-Arrangement fees may be reduced by up to 50% under the same conditions.
+Arrangement fees may be discounted by up to 50% under the same conditions.
 
-## 3. Larger exceptions
+A discount above 0.50% per year needs approval from the Head of SME Banking.
 
-A margin reduction above 0.50% per year needs approval from the Head of SME Banking.
-
-## 4. Record keeping
+## 3. Record keeping
 
 Every approved exception is recorded in the CRM with the reason and is reviewed at the next Facility renewal.
 
