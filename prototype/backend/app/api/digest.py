@@ -20,17 +20,13 @@ from app.alerts.rules import load_rules
 from app.audit.writer import record_audit
 from app.auth.dependencies import AppDatabases, AppSettings, AssistantDb
 from app.auth.principal import CurrentPrincipal
+from app.clock import get_today
 from app.db.models.assistant import DigestCache, User
 from app.errors import ApiError
 from app.guardrails.access import refuse
 from app.tracing.recorder import recording
 
 router = APIRouter(tags=["digest"])
-
-
-def get_today() -> date:
-    """The Digest date: today, in the backend's clock (UTC in the container). Tests override it."""
-    return datetime.now(UTC).date()
 
 
 def _payload(build: DigestBuild, rm: User, as_of: date, trace_id: str) -> dict[str, Any]:

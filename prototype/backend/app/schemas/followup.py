@@ -27,14 +27,14 @@ class SalesOpportunity(BaseModel):
 
 
 class CallReport(BaseModel):
-    summary: str
+    summary: str = Field(min_length=1)
     customer_needs: list[str]
     sales_opportunities: list[SalesOpportunity]
     risks: list[str]
 
 
 class FollowUpTask(BaseModel):
-    description: str
+    description: str = Field(min_length=1)
     due_text: str
     due_date: date
     due_date_from_notes: bool  # False: no date in the notes, so the default (a week after the meeting)
@@ -46,8 +46,39 @@ class FollowUpEmail(BaseModel):
     to_contact_id: uuid.UUID
     to_name: str
     to_email: str | None
-    subject: str
-    body: str
+    subject: str = Field(min_length=1, max_length=300)
+    body: str = Field(min_length=1)
+
+
+class CallReportPayload(CallReport):
+    """A stored `call_report` Draft: the report and the meeting it records."""
+
+    meeting_date: date
+    contact_ids: list[uuid.UUID]
+
+
+class TaskPayload(FollowUpTask):
+    """A stored `task` Draft; `position` keeps the order the tasks were drafted in."""
+
+    position: int
+
+
+DRAFT_PAYLOADS: dict[str, type[BaseModel]] = {"call_report": CallReportPayload, "task": TaskPayload, "email": FollowUpEmail}
+# What the RM may change before deciding (FR-041). Owners, links and positions are kept.
+EDITABLE_FIELDS: dict[str, frozenset[str]] = {
+    "call_report": frozenset({"summary", "customer_needs", "sales_opportunities", "risks", "meeting_date"}),
+    "task": frozenset({"description", "due_date"}),
+    "email": frozenset({"subject", "body", "to_contact_id"}),
+}
+
+
+class FollowUpStart(BaseModel):
+    """POST /followup. The meeting date defaults to today (FR-030)."""
+
+    customer_id: uuid.UUID
+    contact_ids: list[uuid.UUID] = Field(min_length=1)
+    meeting_date: date | None = None
+    notes: str = Field(min_length=1, max_length=MAX_NOTES_CHARS)
 
 
 class FollowUpDrafts(BaseModel):

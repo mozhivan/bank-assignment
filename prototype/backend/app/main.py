@@ -11,10 +11,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import auth, customers, digest, docs, followup, health, qa, traces
+from app.api import auth, customers, digest, docs, drafts, followup, health, outbox, qa, traces
 from app.config import Settings, get_settings
 from app.db.engines import Databases
 from app.errors import install_error_handlers
+from app.followup.reconcile import reconcile_batches
 from app.llm.factory import create_chat_client
 from app.llm.mock_scripts import MOCK_SCRIPTS
 from app.tracing.otel import setup_telemetry, shutdown_telemetry
@@ -26,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        await reconcile_batches(databases)  # finish any Follow-up batch a stop left half done (FR-042)
         yield
         await databases.dispose()
         shutdown_telemetry()
@@ -53,6 +55,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(digest.router, prefix="/api")
     app.include_router(qa.router, prefix="/api")
     app.include_router(followup.router, prefix="/api")
+    app.include_router(drafts.router, prefix="/api")
+    app.include_router(outbox.router, prefix="/api")
     setup_telemetry(app, settings, databases)
     return app
 

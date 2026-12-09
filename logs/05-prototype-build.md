@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-043 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. Run 4 (Track D, tickets 18–23) in progress: T-040 to T-044 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -618,3 +618,33 @@ T-043 delivers extraction, and `POST /followup` comes with T-044's workflow. So 
 **By:** Claude · **Refs:** T-043
 
 MN-1 to MN-3 are in `llm/scripts/followup/` with their scripted Drafts and hashes, the mock gained `followup_extract`, and `POST /api/followup/upload` and `GET /api/followup/samples` work. 29 unit tests cover date resolution, sample matching, product linking, the classifier, the email and `.vtt` conversion. 17 tests at the service seam and the API cover AS-4.2 (each sample's Drafts, with products, risks, due dates worked by hand, the RM as owner and the email to the selected Contact), FR-035 (no risks or internal steps in any email), AS-4.3 (a free-form note gives schema-valid Drafts with resolved dates), AS-4.7 (MN-3's Emirates ID and phone number appear only masked in the trace), injection in notes, and uploads: over 800 KB, the wrong type or encoding, an empty file and no session are all refused. 259 backend tests pass.
+
+### 2026-12-09 · CHOICE · How the Follow-up workflow pauses, resumes and commits
+**By:** Claude · **Refs:** T-044, FR-036, FR-042, FR-044, AS-4.6, plan §5.5, §5.7, [`agents/followup_workflow.py`](../prototype/backend/app/agents/followup_workflow.py), [`agents/checkpoints.py`](../prototype/backend/app/agents/checkpoints.py)
+
+- **The run:** `GuardInput → Extract → Normalise → AwaitDecision`, then `Commit` or `Discard` on a conditional edge. `AwaitDecision` stores the Drafts and audits `drafts_created`, then calls MAF's `request_info`. The steps before the pause share the request's live objects (the guardrails, whose mask map must survive from masking to restoring, and the Principal); messages between steps are plain JSON dicts, so checkpoints need no pickled application types except the decision request and answer, which are registered.
+- **Checkpoints:** a `CheckpointStorage` over `assistant.workflow_checkpoints`, one per run, keyed by the batch ID as `run_id`. A decision rebuilds the workflow with the deciding RM, loads the run's latest checkpoint and answers its pending request. A real container restart between drafting and approving was checked on the dev stack, as well as the test's fresh app instance.
+- **The decision:** taken under a Postgres advisory lock on the batch, so two decisions at once can't both act; the second sees the batch decided and gets 409. Edits are validated per Draft kind (only the listed fields, then the schema) and saved with one `draft_edits` row per changed field and a `draft_edited` audit event. The owner can't be changed, and an email can only be redirected to a Contact of the same Customer.
+- **The commit:** `Commit` writes the batch as stored, with the edits, through `CrmAdapter.commit_followup`: Call Report, Tasks and outbox email in one CRM transaction, `ON CONFLICT (batch_id) DO NOTHING` on the Call Report, so a repeat writes nothing. Then the Drafts are marked approved with the RM and time. The reconciler, run at startup, marks pending batches already in the CRM as approved by their owner at the CRM's approval time.
+- **Who may:** only an RM starts a Follow-up, since the Drafts' owner must be an RM. A Team Lead reads the team's batches and outbox, and gets 403, audited, on approve or reject.
+- **The meeting date** defaults to today through a shared `app/clock.py` dependency, which the Digest now uses too.
+
+### 2026-12-09 · CHOICE · Drafts are stored with personal data restored, unlike plan §5.5's encrypted mask map
+**By:** Claude · **Refs:** T-044, FR-050, plan §5.5
+
+Plan §5.5 says to keep the mask map encrypted in the Draft row and restore values only for the owning RM. FR-050 asks for less: values restored only in output shown to an authorised user. The Drafts are readable only by their owner and the owner's Team Lead, who may see the same Customers' Contact details in the CRM; the prototype has no key to encrypt with (`.env` holds no real secrets); and on approval the same values go into the CRM unmasked anyway. So Drafts hold the restored values, and masking applies where FR-050 puts it: everything sent to the model, and the trace (AS-4.7).
+
+### 2026-12-09 · CHOICE · SC-006 reads the write routes from the OpenAPI schema
+**By:** Claude · **Refs:** T-044, SC-006, FR-044, [`test_us4_followup.py`](../prototype/backend/tests/acceptance/test_us4_followup.py)
+
+The test lists every POST, PUT, PATCH and DELETE route the API serves and fails if the set differs from its own list, so a new write route has to be judged there. It then calls each one with RM A's pending batch as a signed-out user, RM B and the Team Lead, and checks that the CRM's Call Reports, Tasks and outbox are unchanged and the batch is still pending; only RM A's approval then adds exactly one Call Report, its Tasks and one email. FastAPI 0.166 nests included routers inside `app.routes`, so the list comes from `app.openapi()`, which every route appears in.
+
+### 2026-12-09 · PROBLEM · Follow-up Drafts measured at 2.7 to 3.8 s against the 3 s target
+**By:** Claude · **Refs:** T-044, NFR-003
+
+Three warm runs of `POST /api/followup` on the dev stack took 3.8 s (MN-1), 3.6 s (MN-2) and 2.7 s (MN-3). Nearly all of it is the mock streaming the extraction JSON word by word at its demo delay (15 ms a word after a 300 ms first token); the guardrails, database writes and checkpoints take little. NFR-003 says to measure and report only, so it isn't tuned; T-064 measures p50 and p95.
+
+### 2026-12-09 · MILESTONE · T-044 done: Follow-up workflow, Drafts, approval and outbox
+**By:** Claude · **Refs:** T-044
+
+`POST /api/followup`, `GET /api/drafts`, `GET /api/drafts/{batch}`, `POST …/approve`, `POST …/reject` and `GET /api/outbox` work, with the MAF workflow pausing in Postgres for the RM. Ten acceptance tests cover FR-030 and FR-040 (pending Drafts, nothing in the CRM), AS-4.4 with FR-041, FR-042 and FR-045 (edits approved into the CRM and outbox, Drafts marked approved with the RM and time, edits recorded), refused edits, AS-4.5 and FR-043, AS-4.6 (a reload and a fresh backend), AS-4.8 (the Team Lead reads but gets 403), Portfolio and Contact checks, an injection in the notes, FR-042 (exactly once, and the reconciler finishing a half-done batch) and SC-006. 269 backend tests pass.

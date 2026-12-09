@@ -9,7 +9,7 @@ import re
 
 import pytest
 
-from app.api.digest import get_today
+from app.clock import get_today
 from app.llm.mock_client import MockReply
 from seed.identities import RM_A, RM_B
 from tests.conftest import SEED_DAY

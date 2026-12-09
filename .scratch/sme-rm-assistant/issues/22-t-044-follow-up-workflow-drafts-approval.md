@@ -6,7 +6,7 @@
 
 **Blocked by:** 21 (T-043), 14 (T-031)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -16,7 +16,7 @@
 
 ## Acceptance criteria
 
-- [ ] The US-4 acceptance tests pass.
-- [ ] Restarting the backend while Drafts are pending leaves them resumable.
-- [ ] The SC-006 test, which tries every route that writes, finds no way to write to CRM or the outbox without the owner's approval.
-- [ ] A Team Lead gets 403 on approve and reject.
+- [x] The US-4 acceptance tests pass.
+- [x] Restarting the backend while Drafts are pending leaves them resumable.
+- [x] The SC-006 test, which tries every route that writes, finds no way to write to CRM or the outbox without the owner's approval.
+- [x] A Team Lead gets 403 on approve and reject.
