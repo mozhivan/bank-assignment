@@ -17,6 +17,7 @@ from app.db.engines import Databases
 from app.db.models.knowledge import Document, IngestionRun, Passage
 from app.guardrails.access import refuse
 from app.retrieval.hybrid import HybridRetriever, RetrievalResult
+from app.tracing.recorder import current_recorder
 
 if TYPE_CHECKING:
     from app.auth.principal import Principal
@@ -68,7 +69,27 @@ class KnowledgeAdapter(Adapter):
         self._retriever = HybridRetriever(self.engine, settings.embedding_model, top_k=settings.retrieval_top_k)
 
     async def retrieve(self, principal: Principal, query: str) -> RetrievalResult:
-        return await self._retriever.retrieve(query, AccessPolicy.allowed_access_levels(principal))
+        """Hybrid search over what the Principal may see, recorded as a `retrieval` step: each
+        passage with its scores, and what the filter excluded as counts only (FR-004, AS-5.1)."""
+        recorder = current_recorder()
+        if recorder is None:
+            return await self._retriever.retrieve(query, AccessPolicy.allowed_access_levels(principal))
+        with recorder.step("retrieval", "hybrid_search", input_summary=query) as step:
+            result = await self._retriever.retrieve(query, AccessPolicy.allowed_access_levels(principal))
+            step.output_summary = f"{len(result.passages)} passages"
+            step.detail = {
+                "passages": [
+                    {
+                        "passage_id": str(p.passage_id), "doc_id": p.doc_id, "version": p.version,
+                        "section_path": p.section_path, "score": round(p.score, 5), "cosine": round(p.cosine, 3),
+                        "fts_rank": p.fts_rank, "vector_rank": p.vector_rank,
+                    }
+                    for p in result.passages
+                ],
+                "best_similarity": round(result.best_similarity, 3),
+                "excluded": result.excluded,
+            }
+        return result
 
     async def passage(self, principal: Principal, passage_id: uuid.UUID) -> PassageRecord:
         """One passage, for a citation. A passage in a document the Principal may not see is refused

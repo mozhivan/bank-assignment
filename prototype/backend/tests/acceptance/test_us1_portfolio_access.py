@@ -148,6 +148,3 @@ async def test_FR_004_the_knowledge_adapter_keeps_restricted_documents_from_an_r
     assert as_rm["RD-02"].version is not None
     assert all(d.version is not None for d in await knowledge.documents(lead))
 
-    question = "Can I give a long-standing Customer a discount on fees?"
-    assert "RD-10" not in {p.doc_id for p in (await knowledge.retrieve(rm_a, question)).passages}
-    assert (await knowledge.retrieve(rm_a, question)).excluded["restricted"] > 0

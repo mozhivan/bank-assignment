@@ -8,33 +8,16 @@ from __future__ import annotations
 
 import pytest
 from fastapi import FastAPI
-from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from app.adapters.knowledge import KnowledgeAdapter
 from app.audit.writer import record_audit
 from app.auth.principal import CurrentPrincipal
 from app.tracing.recorder import current_recorder, recording
+from ingestion.runs import ingest
 from seed.identities import RM_A
 from seed.ids import uuid_for
-from tests.db import audit_events
-
-
-_EXPORTER = InMemorySpanExporter()
-
-
-@pytest.fixture
-def spans(app: FastAPI) -> InMemorySpanExporter:
-    """Every finished span, as the dashboard would receive it over OTLP. The app has installed the
-    process-wide provider by now; the exporter is attached to it once."""
-    provider = trace.get_tracer_provider()
-    assert isinstance(provider, TracerProvider)
-    if not getattr(provider, "_test_exporter", None):
-        provider.add_span_processor(SimpleSpanProcessor(_EXPORTER))
-        provider._test_exporter = _EXPORTER
-    _EXPORTER.clear()
-    return _EXPORTER
+from tests.db import audit_events, saved_steps
+from tests.principals import principal_of
 
 
 @pytest.fixture(autouse=True)
@@ -98,3 +81,25 @@ async def test_FR_061_audit_events_carry_identity_action_target_outcome_and_time
     events = await audit_events(settings)
     assert [e["action"] for e in events] == ["sign_in", "question_asked"]
     assert all(e["user_id"] == uuid_for("user", RM_A.username) and e["at"] and e["outcome"] for e in events)
+
+
+async def test_FR_060_FR_004_retrieval_is_a_trace_step_with_scores_and_excluded_counts_but_no_restricted_content(
+    app, seeded, settings
+):
+    await ingest(settings)
+    rm_a = await principal_of(app, seeded, RM_A)
+    question = "Can I give a long-standing Customer a discount on fees?"
+
+    async with recording(app.state.databases, kind="qa", user_id=rm_a.user_id) as recorder:
+        result = await KnowledgeAdapter(app.state.databases, settings).retrieve(rm_a, question)
+
+    assert "RD-10" not in {p.doc_id for p in result.passages}
+    [step] = await saved_steps(settings, recorder.trace_id)
+    assert (step["kind"], step["name"], step["input_summary"]) == ("retrieval", "hybrid_search", question)
+    detail = step["detail"]
+    assert [(p["doc_id"], p["section_path"]) for p in detail["passages"]] == [
+        (p.doc_id, p.section_path) for p in result.passages
+    ]
+    assert all({"score", "cosine", "fts_rank", "vector_rank", "version"} <= set(p) for p in detail["passages"])
+    assert detail["excluded"]["restricted"] > 0 and detail["best_similarity"] == round(result.best_similarity, 3)
+    assert "RD-10" not in str(step)  # an exclusion is a count, never content (FR-004)
