@@ -1139,3 +1139,23 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 
 **Open:** the six Arabic strings join the native-speaker review. 13 Arabic and Knowledge Base tests pass.
 
+### 2026-12-10 · MILESTONE · Run 7 (tickets 42 to 47) done and reviewed
+**By:** Claude · **Refs:** tickets 42 to 47, review of `a7bdcef..df4112e`
+
+**Browser checks**, in Chrome on the user's stack after a rebuild and `make refresh`:
+- **42:** the Digest is dated 10 December at 02:55 Dubai time, the seed day is 2026-12-10, and the meeting date defaults to the same day.
+- **43:** MN-1 names Saeed, the finance manager, who can be ticked, and the Draft summary names him.
+- **44:** the email goes to `saeed.alsuwaidi@gulfpearlfoodstufftrading.example`. These test Drafts were rejected, so nothing reached the Outbox.
+- **45:** the cryptocurrency answer says "Not found in CBD policy" once.
+- **46:** in Arabic, the Knowledge Base shows the document types translated.
+- **47:** the widget button sits bottom-left in Arabic.
+
+**Spec:** every acceptance criterion of tickets 42 to 47 is met and tested. The one deviation, not bumping the data set version in ticket 44, is logged as a PROBLEM above.
+
+**Standards:**
+- **Documentation:** plan §9.3 didn't list the new `BUSINESS_TIMEZONE` setting. Fixed in `a3bfc42`.
+- **Duplicated Code:** the Q&A page and the widget each loaded the catalogue and held a trace drawer. They now share `QaChatPanel` (`df4112e`).
+- **Judgement call, kept:** `AnswerStream` matches the backend's English not-found phrase. The frontend test pins it, and the backend text is fixed by FR-024's tests.
+
+**Tests:** `make test` passed with 311 backend and 68 frontend tests, coverage 135 covered, 3 manual and 0 missing. The refactor was then checked with 25 Q&A, widget, Arabic and accessibility tests, and CI runs the full suite on the push.
+
