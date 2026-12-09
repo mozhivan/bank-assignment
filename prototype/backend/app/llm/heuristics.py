@@ -142,11 +142,21 @@ def _for_the_customer(step: str) -> str:
     return step
 
 
-def email_template(*, contact_name: str, rm_name: str, meeting_date: date, products: list[str], steps: list[tuple[str, str]]) -> dict[str, str]:
-    """`steps`: (description, due text) of the customer-facing tasks."""
+def _addressed(sentence: str) -> str:
+    """A note about the Customer as said to them: "They are looking for ..." → "You are looking for ..."."""
+    return re.sub(r"^they\b", "You", sentence, flags=re.I)
+
+
+def email_template(
+    *, contact_name: str, rm_name: str, meeting_date: date, discussed: list[str], products: list[str], steps: list[tuple[str, str]]
+) -> dict[str, str]:
+    """`discussed`: the Customer's needs, the meeting summary the email may share (never risks);
+    `steps`: (description, due text) of the customer-facing tasks."""
     lines = [f"Dear {contact_name},", "", f"Thank you for meeting with me on {_long_date(meeting_date)}."]
+    if discussed:
+        lines += ["", "We discussed:"] + [f"- {_addressed(d)}." for d in discussed]
     if products:
-        lines[-1] += f" As discussed, we will look at how {' and '.join(dict.fromkeys(products))} can support your plans."
+        lines += ["", f"As discussed, we will look at how {' and '.join(dict.fromkeys(products))} can support your plans."]
     if steps:
         lines += ["", "Agreed next steps:"] + [f"- {_for_the_customer(d)}{f' {due}' if due else ''}." for d, due in steps]
     lines += ["", "Kind regards,", rm_name]
@@ -156,7 +166,7 @@ def email_template(*, contact_name: str, rm_name: str, meeting_date: date, produ
 def extract(notes: str, *, customer_name: str, contact_name: str, rm_name: str, meeting_date: date) -> dict[str, Any]:
     """A `FollowUpExtraction` (as a dict) from free-form notes."""
     sentences = split_sentences(notes)
-    needs, risks, opportunities, tasks = [], [], [], []
+    needs, risks, opportunities, tasks, products = [], [], [], [], []
     for sentence in sentences:
         task = _is_task(sentence)
         if task:
@@ -168,14 +178,14 @@ def extract(notes: str, *, customer_name: str, contact_name: str, rm_name: str, 
             needs.append(_clean(sentence))
         if (link := link_product(sentence)) and not task:
             opportunities.append({"product_hint": link.matched.lower(), "description": _clean(sentence)})
+            products.append(link.plain_name)
     summary = " ".join(sentences[:2])[:400] or f"Meeting with {customer_name}."
     steps = [(t["description"], t["due_text"]) for t in tasks if not INTERNAL.search(t["description"])]
-    products = [link_product(o["description"]).plain_name for o in opportunities]  # type: ignore[union-attr]
     return {
         "call_report": {
             "summary": summary, "customer_needs": needs, "sales_opportunities": opportunities, "risks": risks,
         },
         "tasks": tasks,
         "email": email_template(contact_name=contact_name, rm_name=rm_name, meeting_date=meeting_date,
-                                products=products, steps=steps),
+                                discussed=needs, products=products, steps=steps),
     }

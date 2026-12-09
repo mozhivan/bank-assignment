@@ -123,6 +123,7 @@ def test_FR_035_the_heuristic_email_greets_the_contact_lists_next_steps_and_leav
     assert "- Hamad will share the audited accounts by 15 Jan." in body  # named, so left as written
     assert "how a term loan can support" in body and "Pricing Grid" not in body
     assert "9 December 2026" in body
+    assert "We discussed:\n- You are looking for funding to buy two new forklifts." in body  # the summary (FR-035)
     assert "dropped" not in body.lower() and "concern" not in body.lower()
 
 
