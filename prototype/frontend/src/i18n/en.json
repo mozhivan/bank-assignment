@@ -71,8 +71,8 @@
       }
     },
     "facilityKinds": {
-      "working_capital": "Working capital facility",
-      "trade_line": "Trade finance line",
+      "working_capital": "Working capital Facility",
+      "trade_line": "Trade finance Facility",
       "term_loan": "Term loan"
     },
     "talkingPoints": "Talking points"

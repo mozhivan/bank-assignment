@@ -40,6 +40,9 @@ describe("Daily Digest page", () => {
     expect(alerts[1]).toHaveTextContent("KYC Review Due · Medium");
     expect(alerts[1]).toHaveTextContent("KYC Review due 29 December 2026, in 20 days");
     expect(first).toHaveTextContent("The overdraft is at 104% of its AED 750,000 limit. The KYC Review is due in 20 days.");
+    expect(within(entries()[2]).getByRole("list", { name: "Alerts" })).toHaveTextContent(
+      "Facility Expiry · HighTrade finance Facility of AED 1,500,000 expires 21 December 2026, in 12 days",
+    );
     expect(within(within(first).getByRole("list", { name: "Talking points" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "Agree how to bring the overdraft back within its limit",
       "Ask for the documents the KYC Review needs",
