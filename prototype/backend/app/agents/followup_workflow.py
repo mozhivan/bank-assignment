@@ -41,7 +41,7 @@ from app.db.engines import Databases
 from app.followup.drafts import load_batch, mark_decided, save_batch
 from app.guardrails.pipeline import GuardrailPipeline
 from app.guardrails.result import GuardrailBlocked
-from app.schemas.followup import FollowUpRequest
+from app.schemas.followup import FollowUpDrafts, FollowUpRequest
 from app.schemas.llm import FollowUpExtraction
 
 if TYPE_CHECKING:
@@ -143,8 +143,6 @@ class AwaitDecision(Executor):
 
     @handler
     async def hold(self, message: dict, ctx: WorkflowContext[dict]) -> None:
-        from app.schemas.followup import FollowUpDrafts
-
         run = self._run
         assert run is not None
         batch_id = uuid.UUID(message["batch_id"])

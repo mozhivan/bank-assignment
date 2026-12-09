@@ -45,6 +45,14 @@ class AccessPolicy:
         return owner_id == principal.user_id or (principal.role == "team_lead" and owner_id in principal.rm_ids)
 
     @staticmethod
+    def owners_in_view(principal: Principal, rm_id: uuid.UUID | None = None) -> list[uuid.UUID]:
+        """Whose Drafts or outbox a list shows: the one RM asked for, else an RM's own, else
+        the Team Lead's whole team. Whether `rm_id` may be seen is checked where it is read."""
+        if rm_id is not None:
+            return [rm_id]
+        return [principal.user_id] if principal.role == "rm" else sorted(principal.rm_ids)
+
+    @staticmethod
     def can_decide_draft(principal: Principal, owner_id: uuid.UUID) -> bool:
         """Only the RM who owns a Draft approves or rejects it (FR-005); a Team Lead only views."""
         return principal.role == "rm" and principal.user_id == owner_id

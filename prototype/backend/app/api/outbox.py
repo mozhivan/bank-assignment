@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from app.access.policy import AccessPolicy
 from app.adapters.crm import CrmAdapter
 from app.auth.dependencies import AppDatabases
 from app.auth.principal import CurrentPrincipal
@@ -17,8 +18,7 @@ router = APIRouter(tags=["outbox"])
 @router.get("/outbox")
 async def outbox(principal: CurrentPrincipal, databases: AppDatabases, rm_id: uuid.UUID | None = None) -> dict[str, Any]:
     """An RM's own outbox; a Team Lead's view of one RM's, or the team's."""
-    owners = [rm_id] if rm_id else ([principal.user_id] if principal.role == "rm" else sorted(principal.rm_ids))
-    emails = await CrmAdapter(databases).outbox(principal, owners)
+    emails = await CrmAdapter(databases).outbox(principal, AccessPolicy.owners_in_view(principal, rm_id))
     return {
         "emails": [
             {

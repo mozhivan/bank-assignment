@@ -81,8 +81,7 @@ async def drafts(
     """Batches, newest first: an RM's own, or for a Team Lead the team's (or one RM's)."""
     if rm_id is not None and not AccessPolicy.can_see_records_of(principal, rm_id):
         raise await refuse(databases, principal, f"rm:{rm_id}", "drafts")
-    owners = [rm_id] if rm_id else ([principal.user_id] if principal.role == "rm" else sorted(principal.rm_ids))
-    batches = await list_batches(databases, owners, status)
+    batches = await list_batches(databases, AccessPolicy.owners_in_view(principal, rm_id), status)
     views = [await batch_view(databases, principal, b) for b in batches]
     return {"batches": [{k: v for k, v in view.items() if k != "drafts"} for view in views]}
 

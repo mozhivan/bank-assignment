@@ -13,6 +13,7 @@ pauses for the RM's decision; `extract_followup` runs all three in order.
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
@@ -56,7 +57,7 @@ DEFAULT_DUE = timedelta(days=7)
 class FollowUpContext:
     customer: CustomerProfile
     contacts: list[ContactRecord]  # those selected, in the order given
-    rm_id: Any
+    rm_id: uuid.UUID
     rm_name: str
 
 
