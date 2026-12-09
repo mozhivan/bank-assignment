@@ -23,9 +23,6 @@
     "menu": "User menu",
     "signOut": "Sign out"
   },
-  "page": {
-    "comingSoon": "This page is built in a later task."
-  },
   "auth": {
     "title": "Sign in",
     "username": "Username",
@@ -246,5 +243,35 @@
     "empty": "No approved emails yet.",
     "to": "To:",
     "approvedAt": "Approved {{date}}"
+  },
+  "kb": {
+    "intro": "The Reference Documents the assistant answers from, and each time they were ingested.",
+    "documents": "Reference Documents",
+    "id": "ID",
+    "title": "Title",
+    "type": "Type",
+    "format": "Format",
+    "version": "Version",
+    "effectiveDate": "Effective date",
+    "status": "Status",
+    "access": "Access",
+    "passages": "Passages",
+    "statuses": {
+      "effective": "Effective",
+      "superseded": "Superseded"
+    },
+    "restricted": "Restricted",
+    "standard": "Standard",
+    "notViewable": "Not viewable for your role",
+    "runs": "Ingestion runs",
+    "noRuns": "No ingestion has run yet.",
+    "started": "Started",
+    "duration": "Duration",
+    "added": "Added",
+    "changed": "Changed",
+    "unchanged": "Unchanged",
+    "failed": "Failed",
+    "quarantined": "Passages quarantined",
+    "failures": "Failed documents"
   }
 }

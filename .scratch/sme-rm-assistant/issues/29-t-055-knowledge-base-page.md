@@ -6,7 +6,7 @@
 
 **Blocked by:** 24 (T-050), 23 (T-045)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What to build
 
@@ -14,4 +14,4 @@
 
 ## Acceptance criteria
 
-- [ ] It matches the API for both roles.
+- [x] It matches the API for both roles. (`src/__tests__/knowledge-base.test.tsx`, on responses recorded for each role; also compared row by row with the live API as an RM and as the Team Lead)

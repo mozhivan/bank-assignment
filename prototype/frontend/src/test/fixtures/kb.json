@@ -1,0 +1,367 @@
+{
+  "rm": {
+    "documents": [
+      {
+        "doc_id": "RD-01",
+        "title": "SME Overdraft Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2024-03-01",
+        "status": "superseded",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-02",
+        "title": "SME Overdraft Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "2.0",
+        "effective_date": "2026-06-01",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 6
+      },
+      {
+        "doc_id": "RD-03",
+        "title": "KYC Periodic Review Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2025-09-01",
+        "status": "effective",
+        "owner_dept": "Compliance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-04",
+        "title": "SME Collateral Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2025-11-15",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-05",
+        "title": "Credit Facility Renewal Procedure",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Procedure",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2026-01-10",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-06",
+        "title": "Trade Finance: Letters of Credit",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2025-10-01",
+        "status": "effective",
+        "owner_dept": "Trade Finance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-07",
+        "title": "Trade Finance: Bank Guarantees",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2025-10-01",
+        "status": "effective",
+        "owner_dept": "Trade Finance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-08",
+        "title": "SME Working Capital Facility",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2026-02-01",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-09",
+        "title": "SME Pricing Grid",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Pricing",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2026-04-01",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-10",
+        "title": "SME Pricing Exceptions Guideline",
+        "access_level": "restricted",
+        "viewable": false,
+        "type": null,
+        "format": null,
+        "version": null,
+        "effective_date": null,
+        "status": null,
+        "owner_dept": null,
+        "passage_count": null
+      },
+      {
+        "doc_id": "RD-11",
+        "title": "Customer Complaints Handling Standard",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Standard",
+        "format": "md",
+        "version": "1.0",
+        "effective_date": "2025-07-01",
+        "status": "effective",
+        "owner_dept": "Customer Experience",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-12",
+        "title": "Business Account Packages FAQ",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "FAQ",
+        "format": "md",
+        "version": "1.0",
+        "effective_date": "2026-03-15",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 6
+      }
+    ]
+  },
+  "lead": {
+    "documents": [
+      {
+        "doc_id": "RD-01",
+        "title": "SME Overdraft Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2024-03-01",
+        "status": "superseded",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-02",
+        "title": "SME Overdraft Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "2.0",
+        "effective_date": "2026-06-01",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 6
+      },
+      {
+        "doc_id": "RD-03",
+        "title": "KYC Periodic Review Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2025-09-01",
+        "status": "effective",
+        "owner_dept": "Compliance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-04",
+        "title": "SME Collateral Policy",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Policy",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2025-11-15",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-05",
+        "title": "Credit Facility Renewal Procedure",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Procedure",
+        "format": "pdf",
+        "version": "1.0",
+        "effective_date": "2026-01-10",
+        "status": "effective",
+        "owner_dept": "SME Credit Risk",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-06",
+        "title": "Trade Finance: Letters of Credit",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2025-10-01",
+        "status": "effective",
+        "owner_dept": "Trade Finance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-07",
+        "title": "Trade Finance: Bank Guarantees",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2025-10-01",
+        "status": "effective",
+        "owner_dept": "Trade Finance",
+        "passage_count": 5
+      },
+      {
+        "doc_id": "RD-08",
+        "title": "SME Working Capital Facility",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Product Sheet",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2026-02-01",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-09",
+        "title": "SME Pricing Grid",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Pricing",
+        "format": "docx",
+        "version": "1.0",
+        "effective_date": "2026-04-01",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-10",
+        "title": "SME Pricing Exceptions Guideline",
+        "access_level": "restricted",
+        "viewable": true,
+        "type": "Pricing",
+        "format": "md",
+        "version": "1.0",
+        "effective_date": "2026-04-01",
+        "status": "effective",
+        "owner_dept": "SME Banking",
+        "passage_count": 3
+      },
+      {
+        "doc_id": "RD-11",
+        "title": "Customer Complaints Handling Standard",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "Standard",
+        "format": "md",
+        "version": "1.0",
+        "effective_date": "2025-07-01",
+        "status": "effective",
+        "owner_dept": "Customer Experience",
+        "passage_count": 4
+      },
+      {
+        "doc_id": "RD-12",
+        "title": "Business Account Packages FAQ",
+        "access_level": "standard",
+        "viewable": true,
+        "type": "FAQ",
+        "format": "md",
+        "version": "1.0",
+        "effective_date": "2026-03-15",
+        "status": "effective",
+        "owner_dept": "SME Banking Products",
+        "passage_count": 6
+      }
+    ]
+  },
+  "runs": {
+    "runs": [
+      {
+        "id": "bdabfad9-f978-4ef4-973c-2dfa2ba57eda",
+        "started_at": "2026-12-09T17:59:29.472843Z",
+        "finished_at": "2026-12-09T17:59:31.989672Z",
+        "added": 0,
+        "changed": 2,
+        "unchanged": 10,
+        "failed": 0,
+        "quarantined": 0,
+        "failures": [],
+        "duration_s": 2.5
+      },
+      {
+        "id": "b3383c22-79a1-4176-a019-d343d92e41c5",
+        "started_at": "2026-12-09T12:57:22.419887Z",
+        "finished_at": "2026-12-09T12:57:25.173371Z",
+        "added": 12,
+        "changed": 0,
+        "unchanged": 0,
+        "failed": 0,
+        "quarantined": 1,
+        "failures": [],
+        "duration_s": 2.8
+      },
+      {
+        "id": "r-fail",
+        "started_at": "2026-12-09T12:57:22.419887Z",
+        "finished_at": "2026-12-09T12:57:25.173371Z",
+        "added": 11,
+        "changed": 0,
+        "unchanged": 0,
+        "failed": 1,
+        "quarantined": 1,
+        "failures": [
+          {
+            "source_path": "RD-13_broken.pdf",
+            "reason": "could not parse PDF"
+          }
+        ],
+        "duration_s": 2.8
+      }
+    ]
+  }
+}

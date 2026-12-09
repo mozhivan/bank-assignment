@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-054 done.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 5 (Track E, tickets 24–31) in progress: T-050 to T-055 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -770,3 +770,8 @@ Dictation is tested with a stand-in for `webkitSpeechRecognition`. Someone with 
 **By:** Claude · **Refs:** T-054, US-4, AS-4.1, AS-4.2, AS-4.4 to AS-4.6, AS-4.8, FR-045, NFR-008
 
 Follow-up (`/follow-up`): Customer, Contacts who attended, meeting date, `NotesInput`. Drafts (`/drafts`): pending, approved or rejected batches, the Team Lead's by RM. Review (`/drafts/:id`): `DraftEditor` with Approve, Reject and the trace. Outbox (`/outbox`): recipient, subject, body and approval time. Thirteen component tests. Through the page against the running stack: MN-1 for Gulf Pearl Foodstuff Trading, subject edited, approved; the CRM got 1 Call Report, 2 Tasks and the email with the edited subject, and the Outbox page shows it. MN-2 for Desert Falcon Logistics, rejected; the CRM got nothing and the 4 Drafts are marked rejected.
+
+### 2026-12-09 · MILESTONE · T-055 done: the Knowledge Base page
+**By:** Claude · **Refs:** T-055, US-6, AS-6.1 to AS-6.3
+
+A table of Reference Documents (ID, title, type, format, version, effective date, status, access level, passage count; Superseded versions greyed) and one of ingestion runs (start, duration, added, changed, unchanged, failed, quarantined, with each failed document and its reason). For an RM, a Restricted Document shows its ID, title and a Restricted badge, with "Not viewable for your role" across the detail columns, since the API returns nothing more. Every page now exists, so the placeholder page is gone. Four component tests on responses recorded for each role; against the live stack the page matches the API row by row for both (12 documents each; RD-10 hidden from the RM only).
