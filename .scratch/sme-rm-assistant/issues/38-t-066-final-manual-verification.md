@@ -20,3 +20,18 @@
 ## Human checks
 
 **Blocking: the whole ticket is manual.** A fresh clone, the demo script with and without the network, Chrome dictation, and both languages are checked by the user. An agent may prepare a checklist in the ticket, but the ticket stays `ready-for-human` until the user reports the results.
+
+## Checklist (prepared by Claude at the end of run 6; for the user to work through)
+
+A fresh clone shares the Compose project name `rm-assistant` with your working copy, so it would reuse the same data volumes. To start truly fresh, stop and wipe first, from the working copy: `python scripts/dev.py down -v`. This deletes the demo databases; they are rebuilt from the seed.
+
+1. **Fresh clone (SC-001, NFR-004).** `git clone` the repo into a new folder, `cd` into it, then `make up` (WSL) or `pnpm run up`. Note the time to the printed URLs. Run `up` again: seeding and ingestion are reported as skipped.
+2. **Demo script, online (SC-002, SC-003, SC-006).** Follow the README's demo script, steps 1 to 6, at http://localhost:8080.
+3. **Offline (SC-007, AS-8.5, NFR-001).** Disconnect the network. Reload the app and walk the demo script again, including a Q&A answer with a citation, a Follow-up approval, a trace and the telemetry dashboard. Reconnect.
+4. **Dictation in Chrome (AS-4.1c).** Follow-up, then the Dictate tab, and allow the microphone. Speak two sentences: the text should appear in the notes box, and the notes should still submit. In a browser without speech recognition, such as Firefox, the Dictate tab is hidden.
+5. **Both languages (US-7).** Switch to العربية on each page: right to left, and everything translated, while answers, document text and Drafts stay English, left to right. Reload: the language is kept. This includes looking at the Q&A chat in Arabic.
+6. **Checks already automated** (no action needed, for reference):
+   - `make test` and `make eval` pass. SC-004 is met at `QA_MIN_SIMILARITY=0.475`, and SC-005 is met.
+   - `make timings` misses two targets, already logged as PROBLEMs: Q&A first token p95 5.0 s against 1.5 s, and Follow-up Drafts p95 4.0 s against 3 s.
+
+Report each step as passed or with what went wrong. Claude logs the results, and each failure becomes a PROBLEM you have seen.
