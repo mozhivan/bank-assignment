@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Why
 
@@ -41,12 +41,19 @@ The live schema (checked 2026-12-10) has 23 routes:
 
 ## Acceptance criteria
 
-- [ ] Every route that returns JSON has a named response schema in `/api/openapi.json`, and the Q&A stream's events are named schemas too.
-- [ ] `src/lib/api-types.ts` is generated, committed, and is where the frontend's response types come from. `npx tsc -b` is clean.
-- [ ] Changing a backend response field without regenerating fails `make test`. Regenerating then fails the frontend typecheck wherever the old field is used. Show this once by hand and record it in the log.
-- [ ] The existing backend, frontend and eval tests pass unchanged in behaviour, the coverage matrix still shows 0 missing, and a browser check of every page shows the same data as before.
-- [ ] The OPEN entry is closed in the log, and plan §7 matches what was built.
+- [x] Every route that returns JSON has a named response schema in `/api/openapi.json`, and the Q&A stream's events are named schemas too.
+- [x] `src/lib/api-types.ts` is generated, committed, and is where the frontend's response types come from. `npx tsc -b` is clean.
+- [x] Changing a backend response field without regenerating fails `make test`. Regenerating then fails the frontend typecheck wherever the old field is used. Show this once by hand and record it in the log.
+- [x] The existing backend, frontend and eval tests pass unchanged in behaviour, the coverage matrix still shows 0 missing, and a browser check of every page shows the same data as before.
+- [x] The OPEN entry is closed in the log, and plan §7 matches what was built.
 
 ## Human checks
 
 None.
+
+## Comments
+
+**2026-12-10, Claude:**
+- **Fixture check:** the fixtures are checked against the backend's response models in a backend test, not in the typecheck, because TypeScript widens the string literals of imported JSON. The CHOICE entry in the log explains this, and the check found two drifted fixtures.
+- **Generator:** it runs through `pnpm dlx` in a new `api-types` Compose service, because it needs TypeScript 5. See the PROBLEM entry in the log.
+- **Before and after:** the 34 live responses are the same, apart from the `Z` spelling of UTC timestamps.

@@ -1,0 +1,3003 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SME RM Assistant API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/config": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Config",
+        "operationId": "auth_config_api_auth_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/demo-login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Demo Login",
+        "operationId": "demo_login_api_auth_demo_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Ends the session and clears the cookie. Only a live session is audited as a sign-out.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customers": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "List Customers",
+        "description": "The Portfolio in scope; `rm_id` narrows a Team Lead's view to one RM of the team.",
+        "operationId": "list_customers_api_customers_get",
+        "parameters": [
+          {
+            "name": "rm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerSummary"
+                  },
+                  "title": "Response List Customers Api Customers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customers/{customer_id}": {
+      "get": {
+        "tags": [
+          "customers"
+        ],
+        "summary": "Get Customer",
+        "operationId": "get_customer_api_customers__customer_id__get",
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Customer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerProfile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/traces/{trace_id}": {
+      "get": {
+        "tags": [
+          "traces"
+        ],
+        "summary": "Get Trace",
+        "operationId": "get_trace_api_traces__trace_id__get",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/digest": {
+      "get": {
+        "tags": [
+          "digest"
+        ],
+        "summary": "Get Digest",
+        "operationId": "get_digest_api_digest_get",
+        "parameters": [
+          {
+            "name": "rm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Digest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qa/questions": {
+      "get": {
+        "tags": [
+          "qa"
+        ],
+        "summary": "Questions",
+        "operationId": "questions_api_qa_questions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qa/ask": {
+      "post": {
+        "tags": [
+          "qa"
+        ],
+        "summary": "Ask",
+        "operationId": "ask_api_qa_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Server-sent events: `token`s, then `citations` and `followups`, or one `error`; `trace` comes last.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/QaEvent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/qa/passages/{passage_id}": {
+      "get": {
+        "tags": [
+          "qa"
+        ],
+        "summary": "Passage",
+        "description": "A cited passage with its document's title, version and effective date (AS-3.2). Passages\nof documents the user may not see are refused (FR-004); quarantined ones are never shown.",
+        "operationId": "passage_api_qa_passages__passage_id__get",
+        "parameters": [
+          {
+            "name": "passage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Passage Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/followup": {
+      "post": {
+        "tags": [
+          "followup"
+        ],
+        "summary": "Start",
+        "description": "Drafts for one meeting, stored and waiting for the RM's decision (FR-040). Only an RM\nstarts one, for a Customer in their Portfolio and its Contacts (FR-030).",
+        "operationId": "start_api_followup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/followup/upload": {
+      "post": {
+        "tags": [
+          "followup"
+        ],
+        "summary": "Upload Transcript",
+        "description": "A `.txt` or `.vtt` file as plain notes, for the RM to check and edit before submitting.\nNothing is stored.",
+        "operationId": "upload_transcript_api_followup_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_transcript_api_followup_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedNotes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/followup/samples": {
+      "get": {
+        "tags": [
+          "followup"
+        ],
+        "summary": "Samples",
+        "description": "The three sample Meeting Notes (spec §9); submitted unchanged, they get their scripted Drafts.",
+        "operationId": "samples_api_followup_samples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Samples"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Drafts",
+        "description": "Batches, newest first: an RM's own, or for a Team Lead the team's (or one RM's).",
+        "operationId": "drafts_api_drafts_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "rm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batches"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{batch_id}": {
+      "get": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Batch",
+        "operationId": "batch_api_drafts__batch_id__get",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{batch_id}/approve": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Approve",
+        "description": "Apply the RM's edits, then write the batch to the CRM and the outbox together (FR-041, FR-042).",
+        "operationId": "approve_api_drafts__batch_id__approve_post",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drafts/{batch_id}/reject": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Reject",
+        "description": "Mark the batch rejected; nothing reaches the CRM or the outbox (FR-043).",
+        "operationId": "reject_api_drafts__batch_id__reject_post",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/outbox": {
+      "get": {
+        "tags": [
+          "outbox"
+        ],
+        "summary": "Outbox",
+        "description": "An RM's own outbox; a Team Lead's view of one RM's, or the team's.",
+        "operationId": "outbox_api_outbox_get",
+        "parameters": [
+          {
+            "name": "rm_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rm Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Outbox"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kb/documents": {
+      "get": {
+        "tags": [
+          "knowledge base"
+        ],
+        "summary": "Documents",
+        "operationId": "documents_api_kb_documents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KbDocuments"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kb/ingestion-runs": {
+      "get": {
+        "tags": [
+          "knowledge base"
+        ],
+        "summary": "Ingestion Runs",
+        "description": "The latest runs, newest first, with their duration and counts (AS-6.3).",
+        "operationId": "ingestion_runs_api_kb_ingestion_runs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRuns"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertType": {
+        "type": "string",
+        "enum": [
+          "Overdraft Limit Breach",
+          "KYC Review Due",
+          "Facility Expiry",
+          "Unusual Payment",
+          "Customer News"
+        ],
+        "title": "AlertType"
+      },
+      "ApproveIn": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/DraftEditIn"
+            },
+            "type": "array",
+            "title": "Edits",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ApproveIn"
+      },
+      "AskRequest": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "title": "Question Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_id"
+        ],
+        "title": "AskRequest",
+        "description": "Only a catalogue ID; there is no free-text question (FR-021)."
+      },
+      "AuthConfig": {
+        "properties": {
+          "demo_quick_signin": {
+            "type": "boolean",
+            "title": "Demo Quick Signin"
+          },
+          "demo_identities": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "Demo Identities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "demo_quick_signin",
+          "demo_identities"
+        ],
+        "title": "AuthConfig"
+      },
+      "Batch": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/BatchCustomer"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          },
+          "drafts": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CallReportDraft"
+                },
+                {
+                  "$ref": "#/components/schemas/TaskDraft"
+                },
+                {
+                  "$ref": "#/components/schemas/EmailDraft"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "call_report": "#/components/schemas/CallReportDraft",
+                  "email": "#/components/schemas/EmailDraft",
+                  "task": "#/components/schemas/TaskDraft"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Drafts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "status",
+          "owner_id",
+          "customer",
+          "trace_id",
+          "created_at",
+          "can_decide",
+          "drafts"
+        ],
+        "title": "Batch"
+      },
+      "BatchCustomer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "trade_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trade Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "trade_name"
+        ],
+        "title": "BatchCustomer",
+        "description": "`code` and `trade_name` are null when the Customer is outside the reader's Portfolio."
+      },
+      "BatchSummary": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/BatchCustomer"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "status",
+          "owner_id",
+          "customer",
+          "trace_id",
+          "created_at",
+          "can_decide"
+        ],
+        "title": "BatchSummary"
+      },
+      "Batches": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchSummary"
+            },
+            "type": "array",
+            "title": "Batches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batches"
+        ],
+        "title": "Batches"
+      },
+      "Body_upload_transcript_api_followup_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_transcript_api_followup_upload_post"
+      },
+      "CallReportDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "kind": {
+            "type": "string",
+            "const": "call_report",
+            "title": "Kind"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CallReportPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "decided_at",
+          "decided_by",
+          "kind",
+          "payload"
+        ],
+        "title": "CallReportDraft"
+      },
+      "CallReportPayload": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "customer_needs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Customer Needs"
+          },
+          "sales_opportunities": {
+            "items": {
+              "$ref": "#/components/schemas/SalesOpportunity"
+            },
+            "type": "array",
+            "title": "Sales Opportunities"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risks"
+          },
+          "meeting_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Meeting Date"
+          },
+          "contact_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Contact Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "customer_needs",
+          "sales_opportunities",
+          "risks",
+          "meeting_date",
+          "contact_ids"
+        ],
+        "title": "CallReportPayload",
+        "description": "A stored `call_report` Draft: the report and the meeting it records."
+      },
+      "Catalogue": {
+        "properties": {
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogueTopic"
+            },
+            "type": "array",
+            "title": "Topics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics"
+        ],
+        "title": "Catalogue"
+      },
+      "CatalogueQuestion": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "followups": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Followups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "label_ar",
+          "followups"
+        ],
+        "title": "CatalogueQuestion"
+      },
+      "CatalogueTopic": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "topic_ar": {
+            "type": "string",
+            "title": "Topic Ar"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogueQuestion"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "topic_ar",
+          "questions"
+        ],
+        "title": "CatalogueTopic"
+      },
+      "ContactRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "email",
+          "phone"
+        ],
+        "title": "ContactRecord"
+      },
+      "Credentials": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Credentials"
+      },
+      "CustomerProfile": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "trade_name": {
+            "type": "string",
+            "title": "Trade Name"
+          },
+          "legal_form": {
+            "type": "string",
+            "title": "Legal Form"
+          },
+          "emirate": {
+            "type": "string",
+            "title": "Emirate"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "turnover_band": {
+            "type": "string",
+            "title": "Turnover Band"
+          },
+          "risk_rating": {
+            "type": "string",
+            "title": "Risk Rating"
+          },
+          "rm_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rm Id"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactRecord"
+            },
+            "type": "array",
+            "title": "Contacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "trade_name",
+          "legal_form",
+          "emirate",
+          "sector",
+          "turnover_band",
+          "risk_rating",
+          "rm_id",
+          "contacts"
+        ],
+        "title": "CustomerProfile"
+      },
+      "CustomerRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "trade_name": {
+            "type": "string",
+            "title": "Trade Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "trade_name"
+        ],
+        "title": "CustomerRef"
+      },
+      "CustomerSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "trade_name": {
+            "type": "string",
+            "title": "Trade Name"
+          },
+          "legal_form": {
+            "type": "string",
+            "title": "Legal Form"
+          },
+          "emirate": {
+            "type": "string",
+            "title": "Emirate"
+          },
+          "sector": {
+            "type": "string",
+            "title": "Sector"
+          },
+          "turnover_band": {
+            "type": "string",
+            "title": "Turnover Band"
+          },
+          "risk_rating": {
+            "type": "string",
+            "title": "Risk Rating"
+          },
+          "rm_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rm Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "trade_name",
+          "legal_form",
+          "emirate",
+          "sector",
+          "turnover_band",
+          "risk_rating",
+          "rm_id"
+        ],
+        "title": "CustomerSummary"
+      },
+      "Digest": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "rm": {
+            "$ref": "#/components/schemas/RmRef"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "built_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Built At"
+          },
+          "portfolio_count": {
+            "type": "integer",
+            "title": "Portfolio Count"
+          },
+          "no_action_count": {
+            "type": "integer",
+            "title": "No Action Count"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/DigestEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "rm",
+          "trace_id",
+          "built_at",
+          "portfolio_count",
+          "no_action_count",
+          "entries",
+          "cached"
+        ],
+        "title": "Digest"
+      },
+      "DigestAlert": {
+        "properties": {
+          "alert_type": {
+            "$ref": "#/components/schemas/AlertType"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "figures": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Figures"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "severity_weight": {
+            "type": "number",
+            "title": "Severity Weight"
+          },
+          "urgency_factor": {
+            "type": "number",
+            "title": "Urgency Factor"
+          },
+          "exposure_factor": {
+            "type": "number",
+            "title": "Exposure Factor"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_type",
+          "severity",
+          "urgency",
+          "figures",
+          "rule",
+          "severity_weight",
+          "urgency_factor",
+          "exposure_factor",
+          "score"
+        ],
+        "title": "DigestAlert"
+      },
+      "DigestEntry": {
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerRef"
+          },
+          "priority_score": {
+            "type": "number",
+            "title": "Priority Score"
+          },
+          "exposure_aed": {
+            "type": "number",
+            "title": "Exposure Aed"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/DigestAlert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "talking_points": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Talking Points"
+          },
+          "narrative_blocked": {
+            "type": "boolean",
+            "title": "Narrative Blocked"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer",
+          "priority_score",
+          "exposure_aed",
+          "alerts",
+          "reason",
+          "talking_points",
+          "narrative_blocked",
+          "trace_id"
+        ],
+        "title": "DigestEntry"
+      },
+      "DraftEditIn": {
+        "properties": {
+          "draft_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Draft Id"
+          },
+          "changes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_id",
+          "changes"
+        ],
+        "title": "DraftEditIn"
+      },
+      "EmailDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "kind": {
+            "type": "string",
+            "const": "email",
+            "title": "Kind"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/FollowUpEmail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "decided_at",
+          "decided_by",
+          "kind",
+          "payload"
+        ],
+        "title": "EmailDraft"
+      },
+      "FollowUpEmail": {
+        "properties": {
+          "to_contact_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "To Contact Id"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Email"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_contact_id",
+          "to_name",
+          "to_email",
+          "subject",
+          "body"
+        ],
+        "title": "FollowUpEmail"
+      },
+      "FollowUpStart": {
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "contact_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Contact Ids"
+          },
+          "meeting_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 800000,
+            "minLength": 1,
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_id",
+          "contact_ids",
+          "notes"
+        ],
+        "title": "FollowUpStart",
+        "description": "POST /followup. The meeting date defaults to today (FR-030)."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "databases": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Databases"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "databases"
+        ],
+        "title": "Health"
+      },
+      "IngestionFailure": {
+        "properties": {
+          "source_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Path"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_path",
+          "reason"
+        ],
+        "title": "IngestionFailure"
+      },
+      "IngestionRun": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "added": {
+            "type": "integer",
+            "title": "Added"
+          },
+          "changed": {
+            "type": "integer",
+            "title": "Changed"
+          },
+          "unchanged": {
+            "type": "integer",
+            "title": "Unchanged"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "quarantined": {
+            "type": "integer",
+            "title": "Quarantined"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionFailure"
+            },
+            "type": "array",
+            "title": "Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "started_at",
+          "finished_at",
+          "duration_s",
+          "added",
+          "changed",
+          "unchanged",
+          "failed",
+          "quarantined",
+          "failures"
+        ],
+        "title": "IngestionRun"
+      },
+      "IngestionRuns": {
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "title": "IngestionRuns"
+      },
+      "KbDocument": {
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "access_level": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "restricted"
+            ],
+            "title": "Access Level"
+          },
+          "viewable": {
+            "type": "boolean",
+            "title": "Viewable"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "effective",
+                  "superseded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "owner_dept": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Dept"
+          },
+          "passage_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doc_id",
+          "title",
+          "access_level",
+          "viewable",
+          "type",
+          "format",
+          "version",
+          "effective_date",
+          "status",
+          "owner_dept",
+          "passage_count"
+        ],
+        "title": "KbDocument",
+        "description": "Outside the reader's access levels, only the ID, title and access level are filled."
+      },
+      "KbDocuments": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/KbDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documents"
+        ],
+        "title": "KbDocuments"
+      },
+      "Me": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/SignedInPerson"
+          },
+          "team_members": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "Team Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "team_members"
+        ],
+        "title": "Me"
+      },
+      "Outbox": {
+        "properties": {
+          "emails": {
+            "items": {
+              "$ref": "#/components/schemas/OutboxEmail"
+            },
+            "type": "array",
+            "title": "Emails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "emails"
+        ],
+        "title": "Outbox"
+      },
+      "OutboxEmail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "rm_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rm Id"
+          },
+          "customer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Customer Id"
+          },
+          "to_name": {
+            "type": "string",
+            "title": "To Name"
+          },
+          "to_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Email"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Approved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "batch_id",
+          "rm_id",
+          "customer_id",
+          "to_name",
+          "to_email",
+          "subject",
+          "body",
+          "approved_at"
+        ],
+        "title": "OutboxEmail"
+      },
+      "Passage": {
+        "properties": {
+          "passage_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Passage Id"
+          },
+          "doc_id": {
+            "type": "string",
+            "title": "Doc Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passage_id",
+          "doc_id",
+          "title",
+          "version",
+          "effective_date",
+          "status",
+          "section",
+          "text"
+        ],
+        "title": "Passage"
+      },
+      "Person": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "rm",
+              "team_lead"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "display_name",
+          "role"
+        ],
+        "title": "Person"
+      },
+      "QuickSignIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username"
+        ],
+        "title": "QuickSignIn"
+      },
+      "RmRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "title": "RmRef"
+      },
+      "SalesOpportunity": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "product_hint": {
+            "type": "string",
+            "title": "Product Hint"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "product_hint"
+        ],
+        "title": "SalesOpportunity"
+      },
+      "Sample": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "profile": {
+            "type": "string",
+            "title": "Profile"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "profile",
+          "notes"
+        ],
+        "title": "Sample"
+      },
+      "Samples": {
+        "properties": {
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/Sample"
+            },
+            "type": "array",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "samples"
+        ],
+        "title": "Samples"
+      },
+      "Severity": {
+        "type": "string",
+        "enum": [
+          "High",
+          "Medium",
+          "Low"
+        ],
+        "title": "Severity"
+      },
+      "SignedInPerson": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "rm",
+              "team_lead"
+            ],
+            "title": "Role"
+          },
+          "team_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Team Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "display_name",
+          "role",
+          "team_id"
+        ],
+        "title": "SignedInPerson"
+      },
+      "TaskDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "kind": {
+            "type": "string",
+            "const": "task",
+            "title": "Kind"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/TaskPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "decided_at",
+          "decided_by",
+          "kind",
+          "payload"
+        ],
+        "title": "TaskDraft"
+      },
+      "TaskPayload": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description"
+          },
+          "due_text": {
+            "type": "string",
+            "title": "Due Text"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          },
+          "due_date_from_notes": {
+            "type": "boolean",
+            "title": "Due Date From Notes"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "due_text",
+          "due_date",
+          "due_date_from_notes",
+          "owner_id",
+          "owner_name",
+          "position"
+        ],
+        "title": "TaskPayload",
+        "description": "A stored `task` Draft; `position` keeps the order the tasks were drafted in."
+      },
+      "TraceView": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id",
+          "kind",
+          "user_id",
+          "started_at",
+          "duration_ms",
+          "steps"
+        ],
+        "title": "TraceView"
+      },
+      "UploadedNotes": {
+        "properties": {
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "vtt"
+            ],
+            "title": "Format"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "format",
+          "notes"
+        ],
+        "title": "UploadedNotes"
+      },
+      "Urgency": {
+        "type": "string",
+        "enum": [
+          "overdue",
+          "due_soon",
+          "normal"
+        ],
+        "title": "Urgency",
+        "description": "Which urgency factor applies (spec §6.2): overdue or already breached, due within a week,\nor neither."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Citation": {
+        "properties": {
+          "marker": {
+            "title": "Marker",
+            "type": "integer"
+          },
+          "passage_id": {
+            "format": "uuid",
+            "title": "Passage Id",
+            "type": "string"
+          },
+          "doc_id": {
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "effective_date": {
+            "format": "date",
+            "title": "Effective Date",
+            "type": "string"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marker",
+          "passage_id",
+          "doc_id",
+          "title",
+          "section",
+          "version",
+          "effective_date",
+          "quote"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "CitationsEvent": {
+        "description": "`event: citations`: how the question ended and the passages the answer cites.",
+        "properties": {
+          "outcome": {
+            "enum": [
+              "answered",
+              "not_found"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "outcome",
+          "citations"
+        ],
+        "title": "CitationsEvent",
+        "type": "object"
+      },
+      "ErrorEvent": {
+        "description": "`event: error`: a guardrail blocked the question or the answer, or something failed.",
+        "properties": {
+          "code": {
+            "enum": [
+              "guardrail_blocked",
+              "internal"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "guardrail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Guardrail"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorEvent",
+        "type": "object"
+      },
+      "FollowupQuestion": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question"
+        ],
+        "title": "FollowupQuestion",
+        "type": "object"
+      },
+      "FollowupsEvent": {
+        "description": "`event: followups`: the catalogue's follow-up questions, after an answered question.",
+        "properties": {
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/FollowupQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions"
+        ],
+        "title": "FollowupsEvent",
+        "type": "object"
+      },
+      "TokenEvent": {
+        "description": "`event: token`: the next words of the verified answer.",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TokenEvent",
+        "type": "object"
+      },
+      "TraceEvent": {
+        "description": "`event: trace`: always last, the reasoning trace of the question.",
+        "properties": {
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trace_id"
+        ],
+        "title": "TraceEvent",
+        "type": "object"
+      },
+      "QaEvent": {
+        "description": "One event of `POST /api/qa/ask`, by its `event:` name: `token` → TokenEvent, `citations` → CitationsEvent, `followups` → FollowupsEvent, `error` → ErrorEvent, `trace` → TraceEvent.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TokenEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CitationsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/FollowupsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TraceEvent"
+          }
+        ]
+      }
+    }
+  }
+}

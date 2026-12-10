@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
+import type { Schemas } from "@/lib/schemas";
 
 export type StepKind = "input" | "guardrail" | "retrieval" | "tool" | "model" | "rule" | "output";
 
@@ -32,7 +33,8 @@ export type TraceStep = {
   output_summary: string | null;
 };
 
-export type Trace = { trace_id: string; kind: string; started_at: string; duration_ms: number; steps: TraceStep[] };
+/** The API types a step only as an object; its shape by kind is the frontend's reading of it. */
+export type Trace = Omit<Schemas["TraceView"], "steps"> & { steps: TraceStep[] };
 
 export function useTrace(traceId: string | null) {
   return useQuery({

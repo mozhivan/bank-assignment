@@ -426,7 +426,16 @@ All routes are under `/api`. JSON unless marked SSE. Every route except `auth/*`
 | GET | `/traces/{trace_id}` | Reasoning trace | US-5 |
 | GET | `/health` | Liveness and database checks | ops |
 
-Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its OpenAPI schema at `/api/docs`, which the frontend's typed client is generated from.
+Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its OpenAPI schema at `/api/docs`, and the frontend's API types are generated from it:
+
+- **Every JSON response is a named schema.** The routes' response models are in `app/schemas/api.py`. `POST /qa/ask` streams server-sent events, which OpenAPI can't describe, so its event payloads are published as named schemas too: `QaEvent` is one of `TokenEvent`, `CitationsEvent`, `FollowupsEvent`, `ErrorEvent` and `TraceEvent`, by the `event:` name.
+- **`make api-types`** (`python scripts/dev.py api-types`) dumps the schema from the backend image into `prototype/frontend/src/lib/openapi.json`, and generates `src/lib/api-types.ts` from it with `openapi-typescript`. Both files are committed. The frontend's hooks take their response types from these generated types, through `src/lib/schemas.ts`. Only view state, such as a streaming answer, is typed by hand.
+- **`make test` checks the contract:**
+  - `openapi.json` must equal the backend's current schema;
+  - `api-types.ts` must carry the hash of that `openapi.json`;
+  - every frontend test fixture must validate against the backend's response models.
+
+  So a backend change the frontend hasn't caught up with fails the tests. Regenerating then fails the frontend typecheck wherever the old shape is still used.
 
 ## 8. Frontend design
 
@@ -469,6 +478,7 @@ Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its O
 | `tests-backend` | backend image, test stage | test | pytest against a separate `*_test` set of databases |
 | `tests-frontend` | frontend build stage | test | Vitest |
 | `eval` | backend image | eval | Eval harness. Exits non-zero when a threshold is missed. |
+| `api-types` | frontend image, deps stage | api-types (run on demand) | Generates `src/lib/api-types.ts` from `openapi.json` with `openapi-typescript`, through `pnpm dlx` (§7) |
 
 The backend Dockerfile is multi-stage: `base` (uv sync) → `models` (downloads the fastembed model into the image, NFR-001) → `runtime` → `test`. The frontend Dockerfile goes `deps` → `build` → `nginx` runtime, with a `test` stage.
 
@@ -489,6 +499,7 @@ All the logic lives in **`scripts/dev.py`**. It uses only the Python standard li
 | `make ingest` | `pnpm run ingest` | Ingests changed documents. |
 | `make test` | `pnpm run test` | `compose --profile test run` for backend, then frontend. Prints the coverage matrix from requirements to tests. |
 | `make eval` | `pnpm run eval` | Runs the eval harness and prints the metrics against SC-004. |
+| `make api-types` | `pnpm run api-types` | Regenerates the frontend's API types from the backend's OpenAPI schema (§7). Run it after changing a response, then commit both generated files. |
 | `make logs ARGS=svc` | `pnpm run logs svc` | Follows logs. |
 | `make timings` | `pnpm run timings` | Measures cold and warm start-up and the main endpoint latencies, and reports them against NFR-003 and NFR-004 without failing (§12). |
 | `make help` | `pnpm run help` | Lists the commands. |

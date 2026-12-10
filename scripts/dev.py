@@ -11,6 +11,7 @@ Standard library only, so it runs on a bare Python 3.10+ on Windows, WSL or Linu
 
 from __future__ import annotations
 
+import hashlib
 import http.cookiejar
 import json
 import math
@@ -27,7 +28,7 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
 COVERAGE_MATRIX = ROOT / "prototype" / "backend" / "tests" / "coverage_matrix.py"
-ALL_PROFILES = ("app", "seed", "ingest", "test", "eval")
+ALL_PROFILES = ("app", "seed", "ingest", "test", "eval", "api-types")
 
 URLS = (
     ("RM Assistant", "http://localhost:8080"),
@@ -148,6 +149,37 @@ def cmd_test(args: list[str]) -> int:
     # Which spec IDs the tests name (FR-130, SC-005). Standard library only, so it runs here.
     run([sys.executable, str(COVERAGE_MATRIX)])
     return backend or frontend
+
+
+API_SCHEMA = ROOT / "prototype" / "frontend" / "src" / "lib" / "openapi.json"
+API_TYPES = ROOT / "prototype" / "frontend" / "src" / "lib" / "api-types.ts"
+
+
+def cmd_api_types(args: list[str]) -> int:
+    """Regenerate the frontend's API types from the backend's OpenAPI schema (plan §7)."""
+    # Build first, on its own: `run --build` would print the build's progress into the schema.
+    if code := compose("build", "backend", "api-types", profiles=("app", "api-types")):
+        return code
+    cmd = compose_cmd("run", "--rm", "--no-deps", "-T", "backend", "python", "-m", "app.openapi_dump",
+                      profiles=("app",))
+    info("$ " + " ".join(cmd).replace(str(COMPOSE_FILE), "docker-compose.yml"))
+    if DRY_RUN:
+        return 0
+    dumped = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False)
+    if dumped.returncode:
+        print(dumped.stderr, file=sys.stderr)
+        return fail("couldn't read the API schema from the backend image.", dumped.returncode)
+    API_SCHEMA.write_text(dumped.stdout, encoding="utf-8", newline="\n")
+    info(f"wrote {API_SCHEMA.relative_to(ROOT).as_posix()}")
+    code = compose("run", "--rm", "-T", "api-types", profiles=("api-types",))
+    if code:
+        return code
+    digest = hashlib.sha256(API_SCHEMA.read_bytes()).hexdigest()
+    generated = API_TYPES.read_text(encoding="utf-8")
+    API_TYPES.write_text(f"// From openapi.json, sha256 {digest}: `python scripts/dev.py api-types` regenerates it.\n"
+                         + generated, encoding="utf-8", newline="\n")
+    info(f"wrote {API_TYPES.relative_to(ROOT).as_posix()}")
+    return 0
 
 
 def cmd_eval(args: list[str]) -> int:
@@ -344,6 +376,7 @@ COMMANDS: tuple[Command, ...] = (
     Command("ingest", "Ingest Reference Documents that changed", cmd_ingest),
     Command("test", "Run backend and frontend tests and print requirement coverage", cmd_test),
     Command("eval", "Run the retrieval and citation eval harness", cmd_eval),
+    Command("api-types", "Regenerate the frontend's API types from the backend's OpenAPI schema", cmd_api_types),
     Command("logs", "Follow logs, optionally for one service (e.g. logs backend)", cmd_logs),
     Command("timings", "Measure start-up and latency against NFR-003/004 (report only)", cmd_timings),
     Command("help", "List these commands", cmd_help),

@@ -176,6 +176,20 @@ services:
       postgres:
         condition: service_healthy
 
+  # Generates the frontend's API types from the backend's schema (`dev.py api-types`, plan §7).
+  # The deps stage, not the build stage: building type-checks src/, which fails exactly when the
+  # types are out of date. openapi-typescript needs TypeScript 5's compiler API and the frontend
+  # is on TypeScript 7, so it runs through `pnpm dlx`, in a throwaway install of its own.
+  api-types:
+    build:
+      context: ./prototype/frontend
+      target: deps
+    image: rm-assistant-frontend:deps
+    profiles: [api-types]
+    volumes:
+      - ./prototype/frontend/src:/app/src
+    command: ["pnpm", "dlx", "openapi-typescript@7.13.0", "src/lib/openapi.json", "-o", "src/lib/api-types.ts"]
+
   # Vitest with React Testing Library, in the frontend's build stage.
   tests-frontend:
     build:

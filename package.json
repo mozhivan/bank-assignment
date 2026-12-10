@@ -16,6 +16,7 @@
     "ingest": "node scripts/dev.mjs ingest",
     "test": "node scripts/dev.mjs test",
     "eval": "node scripts/dev.mjs eval",
+    "api-types": "node scripts/dev.mjs api-types",
     "logs": "node scripts/dev.mjs logs",
     "timings": "node scripts/dev.mjs timings",
     "help": "node scripts/dev.mjs help"

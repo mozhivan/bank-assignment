@@ -3,32 +3,22 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "@/lib/api";
+import type { Schemas } from "@/lib/schemas";
 import { postEvents } from "@/lib/sse";
 
-export type Question = { id: string; question: string; label_ar: string; followups: string[] };
-export type Topic = { topic: string; topic_ar: string; questions: Question[] };
-export type Catalogue = { topics: Topic[] };
-
-export type Citation = {
-  marker: number;
-  passage_id: string;
-  doc_id: string;
-  title: string;
-  section: string;
-  version: string;
-  effective_date: string;
-  quote: string;
-};
-
-export type Passage = Omit<Citation, "marker" | "quote"> & { status: string; text: string };
+export type Question = Schemas["CatalogueQuestion"];
+export type Topic = Schemas["CatalogueTopic"];
+export type Catalogue = Schemas["Catalogue"];
+export type Citation = Schemas["Citation"];
+export type Passage = Schemas["Passage"];
 
 export type Answer = {
   questionId: string | null;
   status: "idle" | "streaming" | "done" | "failed";
   text: string;
-  outcome: "answered" | "not_found" | null;
+  outcome: Schemas["CitationsEvent"]["outcome"] | null;
   citations: Citation[];
-  followups: { id: string; question: string }[];
+  followups: Schemas["FollowupQuestion"][];
   /** A guardrail block or a failure: shown instead of an answer (AS-3.5, AS-3.8). */
   error: { code: string; guardrail?: string } | null;
   traceId: string | null;
@@ -68,12 +58,18 @@ export function useAnswer() {
       "/qa/ask",
       { question_id: questionId },
       (event, data) => {
-        const d = data as Record<string, never>;
-        if (event === "token") update((a) => ({ text: a.text + (d.text as string) }));
-        else if (event === "citations") update({ outcome: d.outcome, citations: d.citations });
-        else if (event === "followups") update({ followups: d.questions });
-        else if (event === "error") update({ error: { code: d.code, guardrail: d.guardrail }, text: "" });
-        else if (event === "trace") update({ traceId: d.trace_id });
+        // Each event's payload is the schema of the same name (`QaEvent` in the API schema).
+        if (event === "token") {
+          const { text } = data as Schemas["TokenEvent"];
+          update((a) => ({ text: a.text + text }));
+        } else if (event === "citations") {
+          const { outcome, citations } = data as Schemas["CitationsEvent"];
+          update({ outcome, citations });
+        } else if (event === "followups") update({ followups: (data as Schemas["FollowupsEvent"]).questions });
+        else if (event === "error") {
+          const { code, guardrail } = data as Schemas["ErrorEvent"];
+          update({ error: { code, guardrail: guardrail ?? undefined }, text: "" });
+        } else if (event === "trace") update({ traceId: (data as Schemas["TraceEvent"]).trace_id });
       },
       controller.signal,
     )

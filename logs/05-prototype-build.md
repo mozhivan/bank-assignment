@@ -1174,3 +1174,69 @@ The user chose not to have a native speaker review the Arabic. The Arabic string
 
 The only OPEN entry left is the API-types question from run 5.
 
+
+### 2026-12-10 · DECISION · P-09 becomes a final browser check, then a presentation update
+**By:** user · **Refs:** P-09, tickets [39](../.scratch/sme-rm-assistant/issues/39-p-09-final-browser-check-and-screenshots.md) and [52](../.scratch/sme-rm-assistant/issues/52-p-09-presentation-screenshots.md)
+
+P-09 is split in two. Ticket 39 is now the final browser check on the finished build. It runs after change tickets 48 to 51, writes the manual test cases and their results to `docs/testing/manual-test-cases.md`, and captures the screenshots into `presentation/assets/`. The new ticket 52 adds the screenshots to the "Prototype & Spec" tab and brings the stale phase table in "How it was built" up to date. `specs/tasks.md` stays as approved.
+
+### 2026-12-10 · CHOICE · Response models describe what each route already sends
+**By:** Claude · **Refs:** ticket 48, plan §7
+
+- **Models:** the 13 routes that returned plain dicts now declare response models, in `app/schemas/api.py`. Each route still builds its dict, and FastAPI validates it against the model on the way out.
+- **Draft payloads** reuse the stored payload models from `app/schemas/followup.py`, so a Draft is a union discriminated by `kind`.
+- **Before and after:** I recorded all 34 responses from the old build and the new one (Digest, Q&A, Follow-up, Drafts, Outbox and Knowledge Base, as an RM and as the Team Lead). No field was dropped or added.
+- **One change in spelling:** UTC timestamps are now written `…Z` instead of `…+00:00`, which is the same instant. The frontend parses every timestamp with `Date`, so nothing changes on screen.
+
+### 2026-12-10 · CHOICE · The Q&A stream's events are named schemas in the OpenAPI document
+**By:** Claude · **Refs:** ticket 48, plan §7, US-3
+
+OpenAPI can't describe a server-sent event stream.
+- **Models:** each event payload now has a model: `TokenEvent`, `CitationsEvent`, `FollowupsEvent`, `ErrorEvent` and `TraceEvent`.
+- **In the schema:** `docs.install_openapi` adds them as components, with `QaEvent` as one of them. `POST /qa/ask` documents `text/event-stream` as `QaEvent`.
+- **In the route:** the stream builds every event from these models, so the published schema is what is actually sent.
+
+### 2026-12-10 · PROBLEM · openapi-typescript can't run on the frontend's TypeScript 7
+**By:** Claude · **Refs:** ticket 48
+
+- **What went wrong:** `openapi-typescript` 7.13 builds its output with the TypeScript 5 compiler API (`ts.factory`), which TypeScript 7 no longer has. As a dev dependency it picked up the project's TypeScript 7 as its peer and crashed.
+- **First fix tried:** a pnpm `packageExtensions` entry, so the generator would get TypeScript 5 as its own dependency. pnpm still resolved the peer to TypeScript 7.
+- **Second fix tried:** a pnpm `overrides` entry. Same result.
+- **Where it ended up:** the generator runs through `pnpm dlx openapi-typescript@7.13.0`, which installs it with its own TypeScript 5 in a throwaway environment. The frontend's dependencies are unchanged.
+- **Where it runs:** a new `api-types` Compose service on the frontend image's `deps` stage.
+
+### 2026-12-10 · PROBLEM · Two faults in the first `api-types` command
+**By:** Claude · **Refs:** ticket 48
+
+- **Build output in the schema:** `compose run --build` printed BuildKit's progress to stdout, into the dumped schema. The command now builds first, as a separate step.
+- **It couldn't repair itself:** the generator first ran in the frontend's test image. Building that image type-checks `src/`, which fails exactly when the generated types are out of date. It now runs in the `deps` stage, which doesn't compile `src/`.
+
+### 2026-12-10 · CHOICE · The frontend's fixtures are checked against the backend's models, in the backend tests
+**By:** Claude · **Refs:** ticket 48
+
+- **Why not the typecheck:** the ticket asked for the fixtures to be typed against the generated types, so the typecheck would catch a mismatch. That doesn't work, because TypeScript widens string literals in imported JSON (`"High"` becomes `string`), so a fixture can never satisfy an enum field.
+- **What I did instead:** a backend test validates every fixture in `src/test/fixtures/` against the response models and the Q&A event models.
+- **It found two drifts right away:** a run ID `r-fail` and a user ID `u-1` that aren't UUIDs. Both fixtures are fixed. The test catches the same drift as a typecheck would, at `make test`.
+
+### 2026-12-10 · MILESTONE · Ticket 48 done: the frontend's API types are generated from the backend's schema
+**By:** Claude · **Refs:** ticket 48, plan §7, §9.1, §9.2, OPEN "The frontend's API types are written by hand, not generated as plan §7 says"
+
+**What's in place:**
+- **Command:** `make api-types` dumps the schema into `prototype/frontend/src/lib/openapi.json` and generates `src/lib/api-types.ts` from it. Both files are committed and marked as generated in `.gitattributes`.
+- **Frontend:** the response types in `src/lib/*.ts` now come from `src/lib/schemas.ts`. Trace steps stay typed by hand, because the API types them only as objects.
+- **`make test` fails when:**
+  - the snapshot differs from the backend's current schema;
+  - `api-types.ts` doesn't carry the hash of `openapi.json`;
+  - a fixture no longer validates.
+
+**Shown once by hand:**
+1. I renamed `DigestEntry.exposure_aed` to `exposure`. The contract tests failed.
+2. I regenerated. `tsc` failed in `DigestEntryCard.tsx` and `components.test.tsx`.
+3. I reverted and regenerated. The typecheck was clean again.
+
+**Checks:**
+- 68 frontend tests and the contract tests pass, and the typecheck is clean.
+- In Chrome, every page loads with no error: the Digest, a Q&A answer with its citations and follow-ups, Follow-up, the Drafts list and a Draft review, the Outbox and the Knowledge Base.
+
+This closes the OPEN entry on hand-written API types.
+

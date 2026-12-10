@@ -51,6 +51,7 @@ One command per operation, three ways to call it. All the logic is in [`scripts/
 | `ingest` | Ingest the Reference Documents that changed |
 | `test` | Run the backend and frontend tests in containers, then print the requirement coverage |
 | `eval` | Run the retrieval and citation eval and print it against SC-004 |
+| `api-types` | Regenerate the frontend's API types from the backend's OpenAPI schema, after changing a response |
 | `logs` | Follow the logs, optionally for one service (`logs backend`) |
 | `timings` | Measure start-up and latency against the targets (report only); `--cold` adds a cold start |
 | `help` | List the commands |

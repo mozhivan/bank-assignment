@@ -26,6 +26,7 @@ from app.errors import ApiError
 from app.followup.drafts import Batch, list_batches, load_batch, save_edits, validated_changes
 from app.followup.reconcile import finish_committed
 from app.guardrails.access import refuse
+from app.schemas.api import Batch as BatchView, Batches
 
 router = APIRouter(tags=["drafts"])
 
@@ -73,7 +74,7 @@ async def _visible_batch(databases: Databases, principal: Principal, batch_id: u
     return batch
 
 
-@router.get("/drafts")
+@router.get("/drafts", response_model=Batches)
 async def drafts(
     principal: CurrentPrincipal,
     databases: AppDatabases,
@@ -88,7 +89,7 @@ async def drafts(
     return {"batches": [{k: v for k, v in view.items() if k != "drafts"} for view in views]}
 
 
-@router.get("/drafts/{batch_id}")
+@router.get("/drafts/{batch_id}", response_model=BatchView)
 async def batch(batch_id: uuid.UUID, principal: CurrentPrincipal, databases: AppDatabases) -> dict[str, Any]:
     return await batch_view(databases, principal, await _visible_batch(databases, principal, batch_id))
 
@@ -139,13 +140,13 @@ async def _check_contacts(databases: Databases, principal: Principal, batch: Bat
         payload.update(to_name=contact.name, to_email=contact.email)
 
 
-@router.post("/drafts/{batch_id}/approve")
+@router.post("/drafts/{batch_id}/approve", response_model=BatchView)
 async def approve(batch_id: uuid.UUID, body: ApproveIn, principal: CurrentPrincipal, databases: AppDatabases) -> dict[str, Any]:
     """Apply the RM's edits, then write the batch to the CRM and the outbox together (FR-041, FR-042)."""
     return await _decide(databases, principal, batch_id, approved=True, edits=body.edits)
 
 
-@router.post("/drafts/{batch_id}/reject")
+@router.post("/drafts/{batch_id}/reject", response_model=BatchView)
 async def reject(batch_id: uuid.UUID, principal: CurrentPrincipal, databases: AppDatabases) -> dict[str, Any]:
     """Mark the batch rejected; nothing reaches the CRM or the outbox (FR-043)."""
     return await _decide(databases, principal, batch_id, approved=False, edits=[])

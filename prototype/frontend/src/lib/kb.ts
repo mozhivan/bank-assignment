@@ -2,39 +2,16 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
+import type { Schemas } from "@/lib/schemas";
 
-/** For an RM, a Restricted Document comes with its title and access level only (AS-6.2). */
-export type KbDocument = {
-  doc_id: string;
-  title: string;
-  access_level: "standard" | "restricted";
-  viewable: boolean;
-  type: string | null;
-  format: string | null;
-  version: string | null;
-  effective_date: string | null;
-  status: "effective" | "superseded" | null;
-  owner_dept: string | null;
-  passage_count: number | null;
-};
-
-export type IngestionRun = {
-  id: string;
-  started_at: string;
-  finished_at: string | null;
-  duration_s: number | null;
-  added: number;
-  changed: number;
-  unchanged: number;
-  failed: number;
-  quarantined: number;
-  failures: { source_path: string; reason: string | null }[];
-};
+/** Outside the reader's access levels, a document comes with its title and access level only. */
+export type KbDocument = Schemas["KbDocument"];
+export type IngestionRun = Schemas["IngestionRun"];
 
 export function useDocuments() {
-  return useQuery({ queryKey: ["kb-documents"], queryFn: () => api<{ documents: KbDocument[] }>("/kb/documents") });
+  return useQuery({ queryKey: ["kb-documents"], queryFn: () => api<Schemas["KbDocuments"]>("/kb/documents") });
 }
 
 export function useIngestionRuns() {
-  return useQuery({ queryKey: ["kb-runs"], queryFn: () => api<{ runs: IngestionRun[] }>("/kb/ingestion-runs") });
+  return useQuery({ queryKey: ["kb-runs"], queryFn: () => api<Schemas["IngestionRuns"]>("/kb/ingestion-runs") });
 }

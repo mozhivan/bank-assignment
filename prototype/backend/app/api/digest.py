@@ -24,6 +24,7 @@ from app.clock import get_today
 from app.db.models.assistant import DigestCache, User
 from app.errors import ApiError
 from app.guardrails.access import refuse
+from app.schemas.api import Digest
 from app.tracing.recorder import recording
 
 router = APIRouter(tags=["digest"])
@@ -53,7 +54,7 @@ def _payload(build: DigestBuild, rm: User, as_of: date, trace_id: str) -> dict[s
     }
 
 
-@router.get("/digest")
+@router.get("/digest", response_model=Digest)
 async def get_digest(
     request: Request,
     principal: CurrentPrincipal,

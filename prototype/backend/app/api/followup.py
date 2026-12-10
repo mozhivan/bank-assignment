@@ -18,6 +18,7 @@ from app.auth.principal import CurrentPrincipal
 from app.clock import get_today
 from app.followup.drafts import load_batch
 from app.guardrails.access import refuse
+from app.schemas.api import Batch, Samples, UploadedNotes
 from app.schemas.followup import FollowUpRequest, FollowUpStart
 from app.tracing.recorder import recording
 from app.errors import ApiError
@@ -30,7 +31,7 @@ MAX_UPLOAD_BYTES = 800 * 1024  # FR-031: at most 800 KB
 UPLOAD_SUFFIXES = {".txt", ".vtt"}
 
 
-@router.post("/followup", status_code=201)
+@router.post("/followup", status_code=201, response_model=Batch)
 async def start(
     body: FollowUpStart,
     request: Request,
@@ -63,7 +64,7 @@ async def start(
     return await batch_view(databases, principal, batch)
 
 
-@router.post("/followup/upload")
+@router.post("/followup/upload", response_model=UploadedNotes)
 async def upload_transcript(file: UploadFile, _: CurrentPrincipal) -> dict[str, Any]:
     """A `.txt` or `.vtt` file as plain notes, for the RM to check and edit before submitting.
     Nothing is stored."""
@@ -83,7 +84,7 @@ async def upload_transcript(file: UploadFile, _: CurrentPrincipal) -> dict[str, 
     return {"filename": file.filename, "format": suffix.lstrip("."), "notes": notes}
 
 
-@router.get("/followup/samples")
+@router.get("/followup/samples", response_model=Samples)
 async def samples(_: CurrentPrincipal) -> dict[str, Any]:
     """The three sample Meeting Notes (spec §9); submitted unchanged, they get their scripted Drafts."""
     return {

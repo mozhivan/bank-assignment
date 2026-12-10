@@ -11,11 +11,12 @@ from app.access.policy import AccessPolicy
 from app.adapters.crm import CrmAdapter
 from app.auth.dependencies import AppDatabases
 from app.auth.principal import CurrentPrincipal
+from app.schemas.api import Outbox
 
 router = APIRouter(tags=["outbox"])
 
 
-@router.get("/outbox")
+@router.get("/outbox", response_model=Outbox)
 async def outbox(principal: CurrentPrincipal, databases: AppDatabases, rm_id: uuid.UUID | None = None) -> dict[str, Any]:
     """An RM's own outbox; a Team Lead's view of one RM's, or the team's."""
     emails = await CrmAdapter(databases).outbox(principal, AccessPolicy.owners_in_view(principal, rm_id))

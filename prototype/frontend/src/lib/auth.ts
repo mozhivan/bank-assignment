@@ -3,11 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 
 import { api, postJson } from "@/lib/api";
+import type { Schemas } from "@/lib/schemas";
 
-export type Role = "rm" | "team_lead";
-export type Person = { id: string; username: string; display_name: string; role: Role };
-export type Me = { user: Person & { team_id: string }; team_members: Person[] };
-export type AuthConfig = { demo_quick_signin: boolean; demo_identities: Person[] };
+export type Person = Schemas["Person"];
+export type Role = Person["role"];
+export type Me = Schemas["Me"];
+export type AuthConfig = Schemas["AuthConfig"];
 
 export const ME_KEY = ["me"] as const;
 

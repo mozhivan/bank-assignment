@@ -19,6 +19,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict
+from pydantic.json_schema import models_json_schema
 
 from app.adapters.knowledge import KnowledgeAdapter
 from app.agents.qa_agent import QaResult, answer_question
@@ -28,6 +29,10 @@ from app.auth.dependencies import AppDatabases, AppSettings
 from app.auth.principal import CurrentPrincipal
 from app.errors import ApiError
 from app.guardrails.result import GuardrailBlocked
+from app.schemas.api import (
+    QA_EVENTS, Catalogue, Citation, CitationsEvent, ErrorEvent, FollowupQuestion, FollowupsEvent, Passage,
+    TokenEvent, TraceEvent,
+)
 from app.tracing.recorder import recording
 
 router = APIRouter(tags=["qa"])
@@ -47,7 +52,7 @@ class AskRequest(BaseModel):
     question_id: str
 
 
-@router.get("/qa/questions")
+@router.get("/qa/questions", response_model=Catalogue)
 async def questions(_: CurrentPrincipal) -> dict[str, Any]:
     return {
         "topics": [
@@ -64,30 +69,53 @@ async def questions(_: CurrentPrincipal) -> dict[str, Any]:
     }
 
 
-def _sse(event: str, data: dict[str, Any]) -> str:
-    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+def _sse(event: BaseModel) -> str:
+    name = next(k for k, model in QA_EVENTS.items() if isinstance(event, model))
+    return f"event: {name}\ndata: {json.dumps(event.model_dump(mode='json'), ensure_ascii=False)}\n\n"
+
+
+def qa_event_schemas() -> dict[str, Any]:
+    """The stream's event payloads as OpenAPI component schemas, plus `QaEvent`, one of them.
+    `install_openapi` adds them, since OpenAPI can't describe the stream itself."""
+    _, top = models_json_schema(
+        [(model, "serialization") for model in QA_EVENTS.values()], ref_template="#/components/schemas/{model}"
+    )
+    schemas: dict[str, Any] = top["$defs"]
+    schemas["QaEvent"] = {
+        "description": "One event of `POST /api/qa/ask`, by its `event:` name: "
+        + ", ".join(f"`{name}` → {model.__name__}" for name, model in QA_EVENTS.items()) + ".",
+        "oneOf": [{"$ref": f"#/components/schemas/{model.__name__}"} for model in QA_EVENTS.values()],
+    }
+    return schemas
 
 
 def _answer_events(result: QaResult, question: Question) -> list[str]:
     by_id = load_catalogue().by_id
-    events = [_sse("token", {"text": t}) for t in re.findall(r"\s*\S+\s*", result.text)]
-    events.append(_sse("citations", {
-        "outcome": result.outcome,
-        "citations": [
-            {
-                "marker": c.marker, "passage_id": str(c.passage.passage_id), "doc_id": c.passage.doc_id,
-                "title": c.passage.title, "section": c.passage.section_path, "version": c.passage.version,
-                "effective_date": c.passage.effective_date.isoformat(), "quote": c.quote,
-            }
+    events = [_sse(TokenEvent(text=t)) for t in re.findall(r"\s*\S+\s*", result.text)]
+    events.append(_sse(CitationsEvent(
+        outcome=result.outcome,
+        citations=[
+            Citation(
+                marker=c.marker, passage_id=c.passage.passage_id, doc_id=c.passage.doc_id, title=c.passage.title,
+                section=c.passage.section_path, version=c.passage.version,
+                effective_date=c.passage.effective_date, quote=c.quote,
+            )
             for c in result.citations
         ],
-    }))
+    )))
     followups = question.followups if result.outcome == "answered" else ()
-    events.append(_sse("followups", {"questions": [{"id": f, "question": by_id[f].question} for f in followups]}))
+    events.append(_sse(FollowupsEvent(questions=[FollowupQuestion(id=f, question=by_id[f].question) for f in followups])))
     return events
 
 
-@router.post("/qa/ask")
+@router.post(
+    "/qa/ask",
+    response_class=StreamingResponse,
+    responses={200: {
+        "description": "Server-sent events: `token`s, then `citations` and `followups`, or one `error`; `trace` comes last.",
+        "content": {"text/event-stream": {"schema": {"$ref": "#/components/schemas/QaEvent"}}},
+    }},
+)
 async def ask(
     body: AskRequest, request: Request, principal: CurrentPrincipal, databases: AppDatabases, settings: AppSettings
 ) -> StreamingResponse:
@@ -104,27 +132,27 @@ async def ask(
             except GuardrailBlocked as blocked:
                 name = blocked.result.name
                 outcome = "blocked"
-                sent = [_sse("error", {
-                    "code": "guardrail_blocked", "guardrail": name, "message": BLOCKED_MESSAGES.get(name, BLOCKED_DEFAULT),
-                })]
+                sent = [_sse(ErrorEvent(
+                    code="guardrail_blocked", guardrail=name, message=BLOCKED_MESSAGES.get(name, BLOCKED_DEFAULT),
+                ))]
             except Exception:
                 log.exception("Q&A failed for %s", question.id)
                 outcome = "error"
-                sent = [_sse("error", {"code": "internal", "message": "Something went wrong. Please try again."})]
+                sent = [_sse(ErrorEvent(code="internal", message="Something went wrong. Please try again."))]
             await record_audit(
                 databases, action="question_asked", outcome=outcome, user_id=principal.user_id,
                 target=f"question:{question.id}",
             )
         for event in sent:
             yield event
-        yield _sse("trace", {"trace_id": recorder.trace_id})
+        yield _sse(TraceEvent(trace_id=recorder.trace_id))
 
     return StreamingResponse(
         events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     )
 
 
-@router.get("/qa/passages/{passage_id}")
+@router.get("/qa/passages/{passage_id}", response_model=Passage)
 async def passage(
     passage_id: uuid.UUID, principal: CurrentPrincipal, databases: AppDatabases, settings: AppSettings
 ) -> dict[str, Any]:

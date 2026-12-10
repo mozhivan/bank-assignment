@@ -58,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(drafts.router, prefix="/api")
     app.include_router(outbox.router, prefix="/api")
     app.include_router(kb.router, prefix="/api")
+    docs.install_openapi(app)
     setup_telemetry(app, settings, databases)
     return app
 

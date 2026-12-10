@@ -22,7 +22,7 @@ Each run is one command in Claude Code. One agent, the session you start it in, 
 | 5 | `/implement-spec specs/spec.md 24-31` | 24–31: T-050 to T-057 (Track E, frontend) | Every page at `:8080`, in English and Arabic | **28 (T-054)**: dictation in Chrome (logged as OPEN, doesn't block) |
 | 6 | `/implement-spec specs/spec.md 32-37` | 32–37: T-060 to T-065 (Track F, quality and handover) | `make eval`, timings report, CI workflow, README and demo script | **36 (T-064)**: check the first CI run on GitHub |
 | — | by hand | 38: T-066 final manual verification | Fresh clone, demo with and without network, dictation, both languages | **Whole ticket is yours.** Write the results under `## Comments` in ticket 38 and set `Status: done` |
-| 7 | `/implement-spec specs/spec.md 39` | 39: P-09 prototype screenshots | Screenshots in the presentation's "Prototype & Spec" tab | none expected |
+| 7 | `/implement-spec specs/spec.md 39,52` (after tickets 48 to 51) | 39: P-09 final browser check, manual test cases and screenshots; 52: P-09 screenshots in the presentation | `docs/testing/manual-test-cases.md` filled in, screenshots in `presentation/assets/` and in the "Prototype & Spec" tab | **39**: dictation, offline demo and real phone rows (logged as OPEN, don't block); **52**: your look at the gallery (OPEN, doesn't block) |
 
 ## Feature requests and bug fixes (on their own branch)
 
