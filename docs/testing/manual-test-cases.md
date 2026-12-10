@@ -24,7 +24,7 @@ The rows marked **For the user** need a person: a microphone, a network cable or
 | Stack | A fresh clone on empty volumes (Compose project `rm-fresh`), reset before the run |
 | Seed day | 2026-12-10 |
 | Who | Claude ran MT-01 to MT-36. MT-37 to MT-39 are for the user. |
-| Rerun | After bug ticket 54, MT-32 and MT-36 again, on the user's own stack (`widths` part, read-only), and `08-mobile.png` retaken. `06-telemetry.png` retaken there too (ticket 52), from the top of the span list. |
+| Rerun | After bug ticket 54 (`9ba557f`), MT-32 and MT-36 again, on the user's own stack (`widths` part, read-only), and `08-mobile.png` retaken. `06-telemetry.png` retaken there too (ticket 52), from the top of the span list. |
 
 **Result:** 36 Pass, 3 for the user. In the recorded run MT-36 failed; bug ticket 54 fixed it, and the rerun passes.
 

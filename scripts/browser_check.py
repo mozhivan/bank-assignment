@@ -62,6 +62,12 @@ def sign_in(page: Page, username: str) -> None:
     page.wait_for_url(re.compile(r"/digest$"))
 
 
+def api_sign_in(page: Page, username: str) -> None:
+    """Sign in without the form, where its labels aren't English; MT-07 covers the form."""
+    response = page.request.post(f"{APP}/api/auth/login", data={"username": username, "password": PASSWORD})
+    assert response.ok, f"sign-in as {username}: {response.status}"
+
+
 def go(page: Page, path: str) -> None:
     page.goto(f"{APP}{path}")
     page.wait_for_load_state("networkidle")
@@ -489,9 +495,7 @@ def widths(browser: Browser) -> None:
                 page.goto(f"{APP}/login")
                 if (over := no_sideways_scroll(page)) > 0:
                     found.append(f"{width} {lang} /login +{over}")
-                # The form's labels are Arabic here; MT-07 covers the form, so sign in through the API.
-                signed_in = page.request.post(f"{APP}/api/auth/login", data={"username": "rm.aisha", "password": PASSWORD})
-                assert signed_in.ok, signed_in.status
+                api_sign_in(page, "rm.aisha")
                 for path in PAGES:
                     go(page, path)
                     if (over := no_sideways_scroll(page)) > 0:
@@ -507,7 +511,7 @@ def widths(browser: Browser) -> None:
         for width in (360, 390, 768, 1024, 1440):
             ctx = context(browser, viewport={"width": width, "height": 844}, device_scale_factor=1)
             page = ctx.new_page()
-            assert page.request.post(f"{APP}/api/auth/login", data={"username": "rm.aisha", "password": PASSWORD}).ok
+            api_sign_in(page, "rm.aisha")
             go(page, "/digest")
             badges = page.get_by_role("status").filter(has_text="Prototype")
             shown[width] = " | ".join(t.strip() for t in badges.all_inner_texts() if t.strip())

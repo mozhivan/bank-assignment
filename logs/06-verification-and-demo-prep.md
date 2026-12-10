@@ -125,3 +125,17 @@ A check for the user that doesn't block anything: do the choice and the order of
 - **Statuses:** phase 06 is Done in `logs/README.md` and in the presentation's "How it was built" table.
 - **Still for the user, none of it blocking:** MT-37 to MT-39 (dictation, the offline demo, a real phone), and a look at the gallery's choice and order.
 
+### 2026-12-10 · MILESTONE · Run 39–54 reviewed: three small fixes
+**By:** Claude · **Refs:** tickets 39, 52, 53, 54
+
+I reviewed `d4d4c95..d86d816` on the two axes.
+
+**Standards**
+- **The phase 05 header:** my "Done" status had replaced the line's run-by-run history instead of adding to it. The history is back, after "Done 2026-12-10".
+- **`scripts/browser_check.py`:** the API sign-in was written out twice. It's now one helper.
+- **Judgement call, left as is:** choosing a Customer by name is repeated twice. It's two lines, and its paths write Drafts, so they can't be rerun safely on the user's stack.
+
+**Spec**
+- **The test case file:** its rerun row didn't name the commit it used. It now names `9ba557f`.
+- **Every criterion in tickets 39, 52, 53 and 54** was seen to pass. The documented exceptions stand: the whole-page `05` screenshot, the retaken `06` and `08`, and the work-record references in ticket 53.
+
