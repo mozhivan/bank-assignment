@@ -72,3 +72,26 @@ These need a person, and none of them blocks anything. Fill in the Result and Ev
   - MT-32 and MT-36 pass again: no sideways scrolling at 360, 390 or 768 px, and the full badge at 360, 390, 768, 1024 and 1440 px. I ran them on the user's own stack with the read-only `widths` part.
   - `08-mobile.png` is retaken, and plan §8 and the test case file are updated.
 
+### 2026-12-10 · PROBLEM · The first `06-telemetry.png` showed a menu instead of the trace
+**By:** Claude · **Refs:** ticket 52, ticket 39
+
+- **What happened:** to make room, the script tried to close the dashboard's "Endpoint is unsecured" notice. The click hit a row's actions button instead, which scrolled the span list to the bottom and opened a menu. I only saw it in the gallery.
+- **Fix:** the notice now stays. It's true for the local demo, which runs the dashboard without a sign-in token. The screenshot was retaken on the user's stack with a new read-only `telemetry_screenshot` part. It shows trace `3c6149d6…` from the top of its span list, and the audit log has a `digest_viewed` row for the same ID.
+
+### 2026-12-10 · MILESTONE · Ticket 52 done: the screenshots are in the presentation
+**By:** Claude · **Refs:** ticket 52, P-09
+
+- **The gallery:** tab 3.4 "Prototype & Spec" has a full-width card in place of the placeholder, with all 11 screenshots in file order. Each is a figure with a caption naming its user story, `alt` text describing the screen, a relative path, `loading="lazy"`, and a plain link to the full-size image.
+  - Desktop shots are cropped to 16:10 from the top. The phone shot is shown whole, at phone proportions.
+- **Links:** to `docs/testing/manual-test-cases.md`, under the gallery and in the spec links.
+- **"How it was built" (tab 3.5):** phase 05 Done and phase 06 In progress, both linked to their logs, matching `logs/README.md`. Phase 05 is closed in its log header too.
+- **Checked:**
+  - From disk (`file://`) and from the container at `:8090`, all 11 images load and every link opens. The full-size phone image is 780×1688.
+  - The print PDF from headless Chromium, the same print engine as Chrome's print preview, keeps every figure whole: two per row over three pages.
+- **Phase 06 stays open:** ticket 53 is still open in it.
+
+### 2026-12-10 · OPEN · The user to look through the gallery
+**By:** Claude · **Refs:** ticket 52
+
+A check for the user that doesn't block anything: do the choice and the order of the 11 screenshots in tab 3.4 work for the presentation?
+

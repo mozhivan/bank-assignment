@@ -214,19 +214,33 @@ def us2_us5(browser: Browser) -> None:
     run("MT-16", trace_drawer)
 
     def telemetry():
-        dash = ctx.new_page()
-        dash.goto(f"{DASHBOARD}/traces/detail/{facts['digest_trace']}")
-        dash.wait_for_load_state("networkidle")
-        expect(dash.get_by_text(facts["digest_trace"][:7]).first).to_be_visible()
-        notice = dash.get_by_text("Endpoint is unsecured")
-        if notice.count():  # the local dashboard's notice: closed so the trace has the room
-            notice.locator("xpath=ancestor::*[.//button][1]").get_by_role("button").last.click()
-        dash.wait_for_timeout(1500)
-        evidence = shot(dash, "06-telemetry.png")
-        dash.close()
-        return f"the dashboard opens trace {facts['digest_trace'][:7]}…; {evidence}"
+        return f"the dashboard opens trace {facts['digest_trace'][:7]}…; {dashboard_shot(ctx, facts['digest_trace'])}"
 
     run("MT-29", telemetry)
+    ctx.close()
+
+
+def dashboard_shot(ctx: BrowserContext, trace_id: str) -> str:
+    """The trace in the Aspire Dashboard, from the top of its span list."""
+    dash = ctx.new_page()
+    dash.goto(f"{DASHBOARD}/traces/detail/{trace_id}")
+    dash.wait_for_load_state("networkidle")
+    expect(dash.get_by_text(trace_id[:7]).first).to_be_visible()
+    dash.wait_for_timeout(1500)
+    evidence = shot(dash, "06-telemetry.png")
+    dash.close()
+    return evidence
+
+
+def telemetry_screenshot(browser: Browser) -> None:
+    """Only 06-telemetry.png, from the first Digest entry's trace; writes nothing but an audit row."""
+    ctx = context(browser)
+    page = ctx.new_page()
+    sign_in(page, "rm.aisha")
+    page.locator("main ol > li").first.get_by_role("button", name="Show reasoning trace").click()
+    link = page.get_by_role("dialog", name="Reasoning trace").get_by_role("link", name="Open in the telemetry dashboard")
+    trace_id = link.get_attribute("href").rsplit("/", 1)[-1]
+    print("06", trace_id, dashboard_shot(ctx, trace_id), flush=True)
     ctx.close()
 
 
@@ -576,8 +590,8 @@ def main() -> int:
         facts["browser"] = f"Chromium {browser.version} (Playwright, headless)"
         # Every part by default; or name some, e.g. `widths,phone_screenshot`, which write nothing.
         names = sys.argv[2].split(",") if len(sys.argv) > 2 else None
-        for part in (us1, us2_us5, us3, us4, us6_us7, widths, mobile, api_docs, phone_screenshot):
-            if (names is None and part is not phone_screenshot) or (names and part.__name__ in names):
+        for part in (us1, us2_us5, us3, us4, us6_us7, widths, mobile, api_docs, phone_screenshot, telemetry_screenshot):
+            if (names is None and part not in (phone_screenshot, telemetry_screenshot)) or (names and part.__name__ in names):
                 part(browser)
         browser.close()
     out.write_text(json.dumps({"facts": facts, "results": results}, indent=2), encoding="utf-8")

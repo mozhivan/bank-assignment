@@ -6,7 +6,7 @@
 
 **Blocked by:** 39, 54 (ticket 39 opened 54 because `08-mobile.png` shows the bug)
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Why
 
@@ -36,12 +36,19 @@
 
 ## Acceptance criteria
 
-- [ ] The placeholder is gone. The "Prototype & Spec" tab shows every screenshot in `presentation/assets/`, each with a caption and `alt` text, embedded with relative paths.
-- [ ] The screenshots load when `presentation/index.html` is opened from disk and from the presentation container at `:8090` (ticket 49). Clicking one opens it full size.
-- [ ] The link to the manual test cases works from both. The "How it was built" table matches `logs/README.md`.
-- [ ] Print preview in Chrome shows the gallery legibly, with no figure split across pages.
-- [ ] The log has a MILESTONE entry. Phase 06 is closed if nothing else is open in it.
+- [x] The placeholder is gone. The "Prototype & Spec" tab shows every screenshot in `presentation/assets/`, each with a caption and `alt` text, embedded with relative paths.
+- [x] The screenshots load when `presentation/index.html` is opened from disk and from the presentation container at `:8090` (ticket 49). Clicking one opens it full size.
+- [x] The link to the manual test cases works from both. The "How it was built" table matches `logs/README.md`.
+- [x] Print preview in Chrome shows the gallery legibly, with no figure split across pages.
+- [x] The log has a MILESTONE entry. Phase 06 is closed if nothing else is open in it.
 
 ## Human checks
 
 Non-blocking: the user looks through the tab and says whether the choice and order of screenshots work for the presentation. Agents log this as OPEN, and the ticket closes.
+
+## Comments
+
+**2026-12-10, Claude:**
+- **Print preview:** checked with a PDF printed by headless Chromium, the same print engine as Chrome's print preview. The desktop Chrome window wasn't used.
+- **Phase 06:** stays open, because ticket 53 is still open in it, so this ticket only closes phase 05.
+- **The user's look at the gallery:** logged as OPEN.

@@ -24,7 +24,7 @@ The rows marked **For the user** need a person: a microphone, a network cable or
 | Stack | A fresh clone on empty volumes (Compose project `rm-fresh`), reset before the run |
 | Seed day | 2026-12-10 |
 | Who | Claude ran MT-01 to MT-36. MT-37 to MT-39 are for the user. |
-| Rerun | After bug ticket 54, MT-32 and MT-36 again, on the user's own stack (`widths` part, read-only), and `08-mobile.png` retaken |
+| Rerun | After bug ticket 54, MT-32 and MT-36 again, on the user's own stack (`widths` part, read-only), and `08-mobile.png` retaken. `06-telemetry.png` retaken there too (ticket 52), from the top of the span list. |
 
 **Result:** 36 Pass, 3 for the user. In the recorded run MT-36 failed; bug ticket 54 fixed it, and the rerun passes.
 
@@ -90,7 +90,7 @@ The rows marked **For the user** need a person: a microphone, a network cable or
 
 | ID | Refs | Preconditions | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| MT-29 | AS-5.2, NFR-006 | MT-16 | 1. Open the trace in the telemetry dashboard. 2. Look up the trace ID in `audit_events`. | The same trace ID in the drawer, the dashboard and the audit log | Pass | `98fbb382…`: `GET /api/digest` in the dashboard, a `digest_viewed` audit row; [`06-telemetry.png`](../../presentation/assets/06-telemetry.png) |
+| MT-29 | AS-5.2, NFR-006 | MT-16 | 1. Open the trace in the telemetry dashboard. 2. Look up the trace ID in `audit_events`. | The same trace ID in the drawer, the dashboard and the audit log | Pass | `98fbb382…`: `GET /api/digest` in the dashboard, a `digest_viewed` audit row. The screenshot was retaken on the user's stack: trace `3c6149d6…`, with a `digest_viewed` audit row too. [`06-telemetry.png`](../../presentation/assets/06-telemetry.png) |
 
 ## US-6 Knowledge Base
 
