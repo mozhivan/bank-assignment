@@ -2,7 +2,7 @@
 
 **Goal:** check the finished build again, write down the manual test cases with their results, take the presentation's screenshots and add them to it, and tidy the repository for hand-over (tickets 39, 52, 53, and any bug ticket the check opens).
 **Outputs:** [`docs/testing/manual-test-cases.md`](../docs/testing/manual-test-cases.md), [`scripts/browser_check.py`](../scripts/browser_check.py), `presentation/assets/*.png`
-**Status:** In progress. Ticket 39 done 2026-12-10: 35 of 36 cases pass, and MT-36 opened bug ticket 54.
+**Status:** In progress. Ticket 39 done 2026-12-10: 35 of 36 cases passed, and MT-36 opened bug ticket 54, fixed the same day.
 
 **Summary:** One script runs the browser cases and takes the screenshots, so the screenshots come from the run the test case file records.
 
@@ -60,3 +60,15 @@ These need a person, and none of them blocks anything. Fill in the Result and Ev
 - **MT-37:** dictation in Chrome (AS-4.1c). It passed in ticket 38.
 - **MT-38:** the offline demo (SC-007, AS-8.5). It passed in ticket 38.
 - **MT-39:** the app on a real phone (ticket 51).
+
+### 2026-12-10 · MILESTONE · Ticket 54 done: the badge reads "Prototype: synthetic data" at every width
+**By:** Claude · **Refs:** ticket 54, NFR-007, NFR-008, MT-32, MT-36
+
+- **The fix:** the short "Prototype" label is gone from the badge and from both language files.
+- **Below `md`:** the header row wraps, and the one badge takes its own line under the logo and the buttons. There's still a single badge, so a screen reader hears it once.
+- **From `md`:** the full badge fits in the header, because ticket 51 already hid the user's name and the telemetry text below `lg`.
+- **Checks:**
+  - A new component test shows the full text in English and Arabic. 75 frontend tests pass.
+  - MT-32 and MT-36 pass again: no sideways scrolling at 360, 390 or 768 px, and the full badge at 360, 390, 768, 1024 and 1440 px. I ran them on the user's own stack with the read-only `widths` part.
+  - `08-mobile.png` is retaken, and plan §8 and the test case file are updated.
+

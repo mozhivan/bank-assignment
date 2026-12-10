@@ -24,8 +24,9 @@ The rows marked **For the user** need a person: a microphone, a network cable or
 | Stack | A fresh clone on empty volumes (Compose project `rm-fresh`), reset before the run |
 | Seed day | 2026-12-10 |
 | Who | Claude ran MT-01 to MT-36. MT-37 to MT-39 are for the user. |
+| Rerun | After bug ticket 54, MT-32 and MT-36 again, on the user's own stack (`widths` part, read-only), and `08-mobile.png` retaken |
 
-**Result:** 35 Pass, 1 Fail (MT-36, bug ticket 54), 3 for the user.
+**Result:** 36 Pass, 3 for the user. In the recorded run MT-36 failed; bug ticket 54 fixed it, and the rerun passes.
 
 ## Start-up
 
@@ -107,10 +108,10 @@ The rows marked **For the user** need a person: a microphone, a network cable or
 
 | ID | Refs | Preconditions | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| MT-32 | NFR-008 | Viewports 360, 390 and 768 px wide | 1. Sign-in and the six pages, in English and Arabic | No page scrolls sideways | Pass | 42 combinations |
+| MT-32 | NFR-008 | Viewports 360, 390 and 768 px wide | 1. Sign-in and the six pages, in English and Arabic | No page scrolls sideways | Pass | 42 combinations; passes again after ticket 54 |
 | MT-33 | NFR-008, NFR-009 | 390×844 | 1. Open the page menu. 2. Choose Outbox. | The menu names the current page and moves to the Outbox | Pass | |
 | MT-34 | NFR-008 | 390×844 | 1. Digest. 2. A Q&A answer and its citation. 3. MN-1 to Drafts. 4. Approve. 5. Outbox. | The whole flow works at phone width | Pass | [`08-mobile.png`](../../presentation/assets/08-mobile.png) |
-| MT-36 | NFR-007 | Viewports 360 to 1440 px | 1. Read the badge in the header | "Prototype: synthetic data" at every width | **Fail** | Reads "Prototype" at 360, 390 and 768 px. Bug ticket [54](../../.scratch/sme-rm-assistant/issues/54-bug-synthetic-badge-shortened.md). |
+| MT-36 | NFR-007 | Viewports 360 to 1440 px | 1. Read the badge in the header | "Prototype: synthetic data" at every width | Pass | Failed in the recorded run ("Prototype" at 360, 390 and 768 px), so bug ticket [54](../../.scratch/sme-rm-assistant/issues/54-bug-synthetic-badge-shortened.md) opened. Passes after its fix: on a phone the badge has its own line. [`08-mobile.png`](../../presentation/assets/08-mobile.png) retaken. |
 
 ## API docs
 

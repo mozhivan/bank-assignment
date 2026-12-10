@@ -471,7 +471,8 @@ Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its O
     - **Header:** the app name and the language icon are hidden.
     - **Q&A widget:** opens as a full-screen sheet.
     - **Digest:** each Alert's figures go under its chip.
-  - **Below `lg` (1024 px):** the header shows the short "Prototype" badge, the user's name is hidden, and the telemetry link is an icon.
+  - **Below `lg` (1024 px):** the user's name is hidden, and the telemetry link is an icon.
+  - **The badge (NFR-007, ticket 54):** always the full "Prototype: synthetic data". On a phone the header row wraps and the badge takes its own line.
   - **Everywhere:** long addresses break anywhere. The trace drawer is full width on a phone, and its tables scroll inside it. `main` keeps 6 rem of room at the bottom, so the chat button never covers the end of a page.
 - **Serving:** Vite in development. The Compose `frontend` service is an nginx image that serves the build and proxies `/api` to the backend, so everything is on one origin with no CORS.
 

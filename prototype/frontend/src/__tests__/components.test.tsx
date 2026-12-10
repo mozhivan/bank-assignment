@@ -9,6 +9,7 @@ import { DigestEntryCard } from "@/components/digest/DigestEntryCard";
 import { DraftEditor, editsFrom } from "@/components/followup/DraftEditor";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { CitationPopover } from "@/components/qa/CitationPopover";
+import { SyntheticBadge } from "@/components/SyntheticBadge";
 import i18n, { STORAGE_KEY } from "@/i18n";
 import type { DigestEntry } from "@/lib/digest";
 import type { Batch } from "@/lib/followup";
@@ -181,5 +182,19 @@ describe("LanguageSwitch", () => {
     await userEvent.click(back);
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
     expect(localStorage.getItem(STORAGE_KEY)).toBe("en");
+  });
+});
+
+describe("SyntheticBadge", () => {
+  it("NFR-007: reads the full \"Prototype: synthetic data\" in both languages, never a short form", async () => {
+    renderWithQueries(<SyntheticBadge />);
+    expect(screen.getByRole("status")).toHaveTextContent(/^Prototype: synthetic data$/);
+
+    await i18n.changeLanguage("ar");
+    try {
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/^نموذج أولي: بيانات تجريبية$/));
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

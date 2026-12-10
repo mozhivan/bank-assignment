@@ -3,7 +3,7 @@ screenshots. Outside the app: it runs in the Playwright image on the Compose net
 nothing to the app's dependencies or Compose services.
 
     MSYS_NO_PATHCONV=1 docker run --rm --network <project>_default -v "<repo>:/work" -w /work \\
-      mcr.microsoft.com/playwright/python:v1.65.3-noble python scripts/browser_check.py <results.json>
+      mcr.microsoft.com/playwright/python:v1.65.3-noble python scripts/browser_check.py <results.json> [part,part]
 
 It writes presentation/assets/NN-*.png and, per case ID (docs/testing/manual-test-cases.md), a
 result and a note to <results.json>. The cases that need the host (start-up, the presentation's
@@ -462,8 +462,10 @@ def us6_us7(browser: Browser) -> None:
     ctx.close()
 
 
-def mobile(browser: Browser) -> None:
-    def widths():
+def widths(browser: Browser) -> None:
+    """MT-32 and MT-36: no sideways scrolling, and the full badge, at every width. Read-only."""
+
+    def no_overflow():
         found = []
         for width in (360, 390, 768):
             for lang in ("en", "ar"):
@@ -484,7 +486,7 @@ def mobile(browser: Browser) -> None:
         assert not found, found
         return "sign-in and the 6 pages at 360, 390 and 768 px, English and Arabic: no sideways scrolling"
 
-    run("MT-32", widths)
+    run("MT-32", no_overflow)
 
     def badge_text():
         shown = {}
@@ -502,6 +504,23 @@ def mobile(browser: Browser) -> None:
 
     run("MT-36", badge_text)
 
+
+def phone_digest(page: Page) -> str:
+    go(page, "/digest")
+    expect(page.locator("main ol > li").first).to_contain_text("Al Noor Building Materials Trading")
+    return shot(page, "08-mobile.png")
+
+
+def phone_screenshot(browser: Browser) -> None:
+    """Only 08-mobile.png, without the flows that write Drafts (for a rerun on a user's stack)."""
+    ctx = context(browser, **PHONE)
+    page = ctx.new_page()
+    sign_in(page, "rm.aisha")
+    print("08", phone_digest(page), flush=True)
+    ctx.close()
+
+
+def mobile(browser: Browser) -> None:
     ctx = context(browser, **PHONE)
     page = ctx.new_page()
     sign_in(page, "rm.aisha")
@@ -516,9 +535,7 @@ def mobile(browser: Browser) -> None:
     run("MT-33", collapsed_menu)
 
     def main_flow():
-        go(page, "/digest")
-        expect(page.locator("main ol > li").first).to_contain_text("Al Noor Building Materials Trading")
-        evidence = shot(page, "08-mobile.png")
+        evidence = phone_digest(page)
         go(page, "/qa")
         ask(page, "Overdrafts", "maximum unsecured overdraft")
         page.get_by_role("button", name=re.compile(r"^Citation 1")).last.click()
@@ -557,8 +574,11 @@ def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         facts["browser"] = f"Chromium {browser.version} (Playwright, headless)"
-        for part in (us1, us2_us5, us3, us4, us6_us7, mobile, api_docs):
-            part(browser)
+        # Every part by default; or name some, e.g. `widths,phone_screenshot`, which write nothing.
+        names = sys.argv[2].split(",") if len(sys.argv) > 2 else None
+        for part in (us1, us2_us5, us3, us4, us6_us7, widths, mobile, api_docs, phone_screenshot):
+            if (names is None and part is not phone_screenshot) or (names and part.__name__ in names):
+                part(browser)
         browser.close()
     out.write_text(json.dumps({"facts": facts, "results": results}, indent=2), encoding="utf-8")
     failed = [k for k, v in results.items() if v["result"] != "Pass"]

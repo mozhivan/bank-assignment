@@ -26,12 +26,15 @@ export function AppShell() {
           {t("app.skipToContent")}
         </a>
         <header className="border-b bg-background">
-          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-4">
             <NavLink to="/digest" className="flex min-h-10 shrink-0 items-center gap-3">
               <img src="/brand/cbd-logo.svg" alt={t("app.bank")} className="h-8 w-auto sm:h-9" />
               <span className="hidden text-lg font-semibold text-brand-dark sm:inline">{t("app.name")}</span>
             </NavLink>
-            <SyntheticBadge />
+            {/* NFR-007: the full text at every width; on a phone it wraps to its own line (ticket 54). */}
+            <div className="max-md:order-last max-md:basis-full">
+              <SyntheticBadge />
+            </div>
             <div className="ms-auto flex items-center gap-1 sm:gap-2">
               {/* On a phone the telemetry link moves into the page menu (MobileNav). */}
               <a

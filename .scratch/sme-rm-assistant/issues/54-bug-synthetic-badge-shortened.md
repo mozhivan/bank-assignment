@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## What's wrong
 
@@ -23,11 +23,11 @@
 
 ## Acceptance criteria
 
-- [ ] MT-36 (`scripts/browser_check.py`) passes: the badge reads "Prototype: synthetic data" at 360, 390, 768, 1024 and 1440 px.
-- [ ] MT-32 still passes: no page scrolls sideways at 360, 390 or 768 px, in English or Arabic.
-- [ ] A frontend test shows the full badge text, and the existing tests pass.
-- [ ] `08-mobile.png` is retaken with the fix, and the test case file records the new MT-36 result.
-- [ ] The log has a MILESTONE entry.
+- [x] MT-36 (`scripts/browser_check.py`) passes: the badge reads "Prototype: synthetic data" at 360, 390, 768, 1024 and 1440 px.
+- [x] MT-32 still passes: no page scrolls sideways at 360, 390 or 768 px, in English or Arabic.
+- [x] A frontend test shows the full badge text, and the existing tests pass.
+- [x] `08-mobile.png` is retaken with the fix, and the test case file records the new MT-36 result.
+- [x] The log has a MILESTONE entry.
 
 ## Human checks
 
