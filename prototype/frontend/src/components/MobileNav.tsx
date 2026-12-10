@@ -25,7 +25,7 @@ export function MobileNav() {
     <div className="pb-2 md:hidden">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="h-10 w-full justify-start" aria-label={t("nav.menu", { page: current ? t(current.key) : "" })}>
+          <Button variant="outline" className="h-10 w-full justify-start" aria-label={current ? t("nav.menu", { page: t(current.key) }) : undefined}>
             <Menu aria-hidden="true" />
             <span className="truncate">{current ? t(current.key) : t("nav.label")}</span>
             <ChevronDown className="ms-auto" aria-hidden="true" />

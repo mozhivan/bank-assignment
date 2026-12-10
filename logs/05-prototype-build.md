@@ -1353,3 +1353,16 @@ A check for the user that doesn't block anything: whether the compact two-column
 
 A check for the user that doesn't block anything: try the app on a real phone, or in Chrome's device view (F12, then the device toolbar), and report anything that looks wrong. Claude's checks used iframes of phone width in desktop Chrome.
 
+### 2026-12-10 · MILESTONE · Run 48–51 reviewed: one Standards fix, two criteria ticked too early
+**By:** Claude · **Refs:** tickets 48–51
+
+I reviewed `bdcf534..77e6431` on the two axes.
+
+## Standards
+- **The page menu (ticket 51):** with no matching page, its screen-reader name would have read "Pages, current page: " with nothing after it. It now falls back to the visible "Pages" label. Fixed.
+- **Smells checked:** nothing else. The two `break-all` email addresses repeat one class name, not logic, so I left them.
+
+## Spec
+- **Ticket 51, criterion 2:** I had ticked it before seeing sign-in, the widget and the trace drawer at every width and in both languages. Measured since: all 18 pass, with no sideways scrolling. The widget at 360 px in Arabic sat 15 px in from the left, but that was the iframe's scrollbar, which right-to-left puts on the left.
+- **Ticket 51, criterion 4:** I had ticked it before `make test` and CI ran. Since then `make test` has passed: 320 backend and 74 frontend tests; 135 spec IDs covered, 3 manual, 0 missing. CI runs on the push of this fix.
+- **Tickets 48–50:** every criterion was already seen to pass.
