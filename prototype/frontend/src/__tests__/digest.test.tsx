@@ -28,6 +28,19 @@ describe("Daily Digest page", () => {
     ]);
   });
 
+  it("ticket 50: the ranked list is two columns on wide screens and one below, in rank order", async () => {
+    mockApi(asAisha());
+    renderApp("/digest");
+
+    const list = await screen.findByRole("list", { name: "Customers to contact today" });
+    expect(list.tagName).toBe("OL");
+    expect(list).toHaveClass("grid", "items-start", "lg:grid-cols-2");
+    expect(list).not.toHaveClass("sm:grid-cols-2", "md:grid-cols-2");
+    expect(entries().map((e) => within(e).getByLabelText(/^Rank /).textContent)).toEqual(
+      digest.entries.map((_, i) => String(i + 1)),
+    );
+  });
+
   it("AS-2.2: an entry shows each Alert with its type, severity and figures, the reason and the talking points", async () => {
     mockApi(asAisha());
     renderApp("/digest");

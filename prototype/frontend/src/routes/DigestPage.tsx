@@ -1,3 +1,4 @@
+import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -30,13 +31,16 @@ export function DigestPage() {
       {digest.isError && <p role="alert" className="text-destructive">{t("error.generic")}</p>}
       {digest.data && (
         <>
-          <p className="rounded-md bg-muted px-3 py-2 text-sm">
+          <p className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+            <CircleCheck className="size-4 shrink-0 text-emerald-700" aria-hidden="true" />
             {t("digest.noAction", { count: digest.data.no_action_count, total: digest.data.portfolio_count })}
           </p>
           {digest.data.entries.length === 0 ? (
             <p className="text-muted-foreground">{t("digest.empty")}</p>
           ) : (
-            <ol className="space-y-3" aria-label={t("digest.listLabel")}>
+            // Two columns from `lg`, filled row by row; the <ol> keeps rank order for the keyboard and
+            // screen readers (AS-2.1), and cards keep their own height.
+            <ol className="grid items-start gap-3 lg:grid-cols-2" aria-label={t("digest.listLabel")}>
               {digest.data.entries.map((entry, index) => (
                 <li key={entry.customer.id}>
                   <DigestEntryCard

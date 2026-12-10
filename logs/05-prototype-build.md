@@ -1264,3 +1264,24 @@ This closes the OPEN entry on hand-written API types.
 - **README:** gives both ways to see the presentation, from the container or from disk, and says both need the internet for the CDN scripts. Plan §4 and §9 and `.env.example` match.
 - **Checked in Chrome:** the slides load from the container, and all 16 of their links to repository files open, as text or a folder listing.
 
+### 2026-12-10 · MILESTONE · Ticket 50 done: compact Digest cards in two columns
+**By:** Claude · **Refs:** ticket 50, AS-2.1, AS-2.2, AS-2.5, AS-2.6, FR-016, plan §8
+
+**What changed:** the look only. The data, the ranking and the trace button are unchanged.
+- **Layout:** the ranked `<ol>` is a grid, two columns from `lg` and one below that. It fills row by row and keeps rank order for the keyboard and screen readers, and cards keep their own height (`items-start`).
+- **The card:** less padding, a round rank badge, and the name with the code and Exposure on a quiet line below. Alert chips and figures are tighter, the reason and talking points sit under a thin rule, and there's a small trace link.
+- **Colour:** the card's start edge (`border-s-4`) takes the colour of its highest Alert severity, using the chips' red, amber and slate.
+- **Summary line:** the "no action" line gets a check icon and a light border.
+
+**Tests:** three new tests cover the grid and rank order, the rank badge and the severity accent (High and Medium). 37 Digest, component, Arabic, accessibility and trace tests pass, and the typecheck is clean.
+
+**Checked in Chrome:**
+- **As Aisha:** two columns, with four Customers fully visible in a 695 px-high view, and no card overflows.
+- **As the Team Lead:** the same layout, with the RM picker at the end of the header row.
+- **In Arabic:** the grid and the accent edge mirror (card 1 on the right, accent on its right edge), and the reasons stay English, left to right.
+
+### 2026-12-10 · OPEN · The user to look at the new Digest
+**By:** Claude · **Refs:** ticket 50
+
+A check for the user that doesn't block anything: whether the compact two-column Digest looks right. It's on http://localhost:8080/digest.
+

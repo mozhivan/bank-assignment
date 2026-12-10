@@ -35,6 +35,21 @@ describe("DigestEntryCard", () => {
     expect(screen.getByText("Exposure AED 2,750,000")).toBeInTheDocument();
   });
 
+  it("ticket 50: shows the rank as a badge and marks the card with its highest Alert severity", () => {
+    renderWithQueries(<DigestEntryCard entry={entry} rank={1} />);
+    const card = screen.getByRole("article");
+    expect(screen.getByLabelText("Rank 1")).toHaveClass("rounded-full");
+    expect(card).toHaveAttribute("data-severity", "High");
+    expect(card).toHaveClass("border-s-4", "border-s-red-500");
+  });
+
+  it("ticket 50: a card whose highest Alert is Medium gets the Medium accent", () => {
+    const medium = digest.entries.find((e) => e.alerts.every((a) => a.severity !== "High") && e.alerts.some((a) => a.severity === "Medium")) as DigestEntry;
+    renderWithQueries(<DigestEntryCard entry={medium} rank={3} />);
+    expect(screen.getByRole("article")).toHaveAttribute("data-severity", "Medium");
+    expect(screen.getByRole("article")).toHaveClass("border-s-amber-500");
+  });
+
   it("FR-131: keeps the generated reason and talking points English, left to right", () => {
     renderWithQueries(<DigestEntryCard entry={entry} rank={1} />);
 

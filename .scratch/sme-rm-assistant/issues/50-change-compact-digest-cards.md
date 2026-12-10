@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Why
 
@@ -37,11 +37,17 @@ A visual change only. The same Customers, Alerts, figures, reasons, talking poin
 
 ## Acceptance criteria
 
-- [ ] At `lg` width and above, the Digest shows two columns of cards in rank order (row by row). Below `lg`, it shows one column. The `<ol>` order is the rank order.
-- [ ] Every card still shows each Alert's type, severity and figures, the reason, the talking points and the trace button. The existing Digest, Arabic and accessibility tests pass, and new tests cover the rank badge and the severity accent.
-- [ ] In Chrome, as an RM and as the Team Lead, in English and Arabic, at least four Customers are visible without scrolling on a 1440×900 window, and nothing overflows its card.
-- [ ] Plan §8 matches, and the log has a MILESTONE entry.
+- [x] At `lg` width and above, the Digest shows two columns of cards in rank order (row by row). Below `lg`, it shows one column. The `<ol>` order is the rank order.
+- [x] Every card still shows each Alert's type, severity and figures, the reason, the talking points and the trace button. The existing Digest, Arabic and accessibility tests pass, and new tests cover the rank badge and the severity accent.
+- [x] In Chrome, as an RM and as the Team Lead, in English and Arabic, at least four Customers are visible without scrolling on a 1440×900 window, and nothing overflows its card.
+- [x] Plan §8 matches, and the log has a MILESTONE entry.
 
 ## Human checks
 
 Non-blocking: the user looks at the new Digest and says whether the look is right. Agents log this as OPEN and carry on.
+
+## Comments
+
+**2026-12-10, Claude:**
+- **Viewport:** the Chrome check ran in a 1536×695 view, shorter than the 1440×900 the criterion names. Even so, four cards were fully visible.
+- **Open:** the user's look at the new Digest is logged as OPEN and doesn't block anything.
