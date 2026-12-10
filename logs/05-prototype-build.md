@@ -1286,6 +1286,11 @@ This closes the OPEN entry on hand-written API types.
 A check for the user that doesn't block anything: whether the compact two-column Digest looks right. It's on http://localhost:8080/digest.
 
 
+### 2026-12-10 · DECISION · Clean up unused development files last, and keep the AI logs
+**By:** user · **Refs:** ticket [53](../.scratch/sme-rm-assistant/issues/53-change-repository-cleanup.md)
+
+After the last ticket run, ticket 53 removes `.scratch/initial-history/` and the two skills that were never run (`retro`, `to-spec`, to be confirmed by the ticket), and tidies `skills-lock.json`. Kept: every file in `logs/` (existing entries unedited), the tickets and `runs.md`, the skills that built the project, `AGENTS.md`, `docs/agents/`, `ASSIGNMENT.md` and the MAF spike script. No dead-code scan.
+
 ### 2026-12-10 · CHOICE · Mobile breakpoints: md for the navigation and tap targets, sm for the tightest parts, lg for the long header labels
 **By:** Claude · **Refs:** ticket 51, NFR-008, plan §8
 
