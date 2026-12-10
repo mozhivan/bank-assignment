@@ -2,7 +2,7 @@
 
 **Goal:** build the prototype task by task from [`specs/tasks.md`](../specs/tasks.md) (Tracks A–F, T-001 to T-066).
 **Outputs:** `prototype/`, `scripts/`, `docker-compose.yml`, root `Makefile` and `package.json`
-**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38): T-060 to T-065 done; T-066 is the user's manual verification.
+**Status:** In progress. T-001 to T-007 done (2026-12-09): Track A, the foundations, is complete; the MAF spike passed, so no R-1 fallback. T-010, T-011 and T-020 to T-023 done (2026-12-09): Track B, data and knowledge, is complete and reviewed. T-030 to T-034 done (2026-12-09): Track C, the shared platform, is complete and reviewed. T-040 to T-045 done (2026-12-09): Track D, the use cases' backend, is complete and reviewed. Run 6 (Track F, tickets 32–38) done, T-066 verified by the user (2026-12-10). Change and bug tickets 40 to 47 done.
 
 **Summary:** Foundations first (T-001 to T-007), with the Microsoft Agent Framework spike (T-003) before any feature code.
 
@@ -1158,4 +1158,19 @@ Spec AS-3.1 and FR-020 and plan §8 were amended. Business logic is unchanged.
 - **Judgement call, kept:** `AnswerStream` matches the backend's English not-found phrase. The frontend test pins it, and the backend text is fixed by FR-024's tests.
 
 **Tests:** `make test` passed with 311 backend and 68 frontend tests, coverage 135 covered, 3 manual and 0 missing. The refactor was then checked with 25 Q&A, widget, Arabic and accessibility tests, and CI runs the full suite on the push.
+
+### 2026-12-10 · DECISION · Skip the native-speaker review of the Arabic
+**By:** user · **Refs:** US-7, FR-111, OPEN "The Arabic question labels need a native speaker's review"
+
+The user chose not to have a native speaker review the Arabic. The Arabic strings stay as Claude wrote them: the question and topic labels, the interface, the chat and widget text, and the document types. This closes that OPEN entry.
+
+### 2026-12-10 · MILESTONE · T-066 manual verification done, ticket 38 closed
+**By:** user and Claude · **Refs:** T-066, AS-4.1c, SC-001 to SC-007, OPEN "Dictation needs checking by hand in Chrome"
+
+- **The user** reported the last two checks passed: the demo script with the network disconnected (SC-007, AS-8.5), and dictation in Chrome (AS-4.1c). This closes the dictation OPEN entry.
+- **Claude** had already checked the fresh clone, the online demo script and both languages in Chrome (entry above).
+- **Every success criterion passes**, except the two missed timing targets, which stay as PROBLEMs the user has seen.
+- **The UTC business date and the four small content issues** found in the checks were fixed in tickets 42 to 46.
+
+The only OPEN entry left is the API-types question from run 5.
 

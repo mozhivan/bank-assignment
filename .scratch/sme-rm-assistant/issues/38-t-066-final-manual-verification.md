@@ -6,7 +6,7 @@
 
 **Blocked by:** 35 (T-063), 37 (T-065)
 
-**Status:** ready-for-human
+**Status:** done
 
 ## What to build
 
@@ -15,7 +15,7 @@
 
 ## Acceptance criteria
 
-- [ ] Every SC passes or has a logged PROBLEM that the user has seen.
+- [x] Every SC passes or has a logged PROBLEM that the user has seen.
 
 ## Human checks
 
@@ -48,3 +48,9 @@ Report each step as passed or with what went wrong. Claude logs the results, and
   - The business date is UTC, so the Digest is a day behind Dubai between 00:00 and 04:00.
   - Four small content issues.
   - Both are logged as PROBLEMs in `logs/05-prototype-build.md` and wait for the user to see them.
+
+**2026-12-10, the user:**
+- Steps 3 (offline) and 4 (dictation in Chrome) pass.
+- The user chose to skip the native-speaker review of the Arabic wording.
+- The UTC date and the four small issues were fixed in tickets 42 to 46. The two missed timing targets stay as PROBLEMs the user has seen.
+- Ticket closed.
