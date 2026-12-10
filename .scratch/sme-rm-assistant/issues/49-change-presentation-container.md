@@ -6,7 +6,7 @@
 
 **Blocked by:** none
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Why
 
@@ -44,12 +44,16 @@
 
 ## Acceptance criteria
 
-- [ ] After `make up`, the printed URLs include the presentation, and http://localhost:8090 shows the slides.
-- [ ] In the browser, a link to `specs/plan.md`, one ADR, the ADR folder and `GLOSSARY.md` each open readable from the container. `/prototype/`, `/.env` and `/.git/` return 404.
-- [ ] `python scripts/dev.py presentation` (and `make presentation`) starts only that container and prints its link. `down` stops it.
-- [ ] The image is the small nginx alpine image, with no build. `docker compose config` is valid, and `make test` and CI still pass.
-- [ ] README describes both ways, plan §3 and §9 match what was built, and the log has the CHOICE and MILESTONE entries.
+- [x] After `make up`, the printed URLs include the presentation, and http://localhost:8090 shows the slides.
+- [x] In the browser, a link to `specs/plan.md`, one ADR, the ADR folder and `GLOSSARY.md` each open readable from the container. `/prototype/`, `/.env` and `/.git/` return 404.
+- [x] `python scripts/dev.py presentation` (and `make presentation`) starts only that container and prints its link. `down` stops it.
+- [x] The image is the small nginx alpine image, with no build. `docker compose config` is valid, and `make test` and CI still pass.
+- [x] README describes both ways, plan §3 and §9 match what was built, and the log has the CHOICE and MILESTONE entries.
 
 ## Human checks
 
 None.
+
+## Comments
+
+**2026-12-10, Claude:** `absolute_redirect off` was needed so that redirects keep the host port. The PROBLEM entry in the log explains it. All 16 of the slides' links were checked in Chrome from the container.

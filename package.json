@@ -9,6 +9,7 @@
   },
   "scripts": {
     "up": "node scripts/dev.mjs up",
+    "presentation": "node scripts/dev.mjs presentation",
     "down": "node scripts/dev.mjs down",
     "refresh": "node scripts/dev.mjs refresh",
     "reset": "node scripts/dev.mjs reset",

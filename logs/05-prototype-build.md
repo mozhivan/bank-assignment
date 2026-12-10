@@ -1240,3 +1240,27 @@ OpenAPI can't describe a server-sent event stream.
 
 This closes the OPEN entry on hand-written API types.
 
+### 2026-12-10 · CHOICE · The presentation container mounts the repo's files; it doesn't copy them into an image
+**By:** Claude · **Refs:** ticket 49, plan §9.1
+
+- **What:** the `presentation` service is plain `nginx:1.30.8-alpine`, the frontend's base image, with no build. It mounts `presentation/`, `specs/`, `docs/`, `logs/` and `GLOSSARY.md` read-only at the same relative layout, so every `../` link in the slides works.
+- **Why mount:** an edit to the slides or a spec shows on reload, with no image to rebuild.
+- **What's refused:** only those paths are mounted, so `/prototype/`, `/.env`, `/.git/` and `/README.md` return 404. So do dotfiles and the config file itself.
+- **Config:** Markdown is served as `text/plain; charset=utf-8`, and folders get a listing.
+- **Port:** 8090, set by `PRESENTATION_HOST_PORT`. The wrapper reads it from the environment or `.env` to print the link.
+
+### 2026-12-10 · PROBLEM · The presentation's redirects dropped the host port
+**By:** Claude · **Refs:** ticket 49
+
+- **What went wrong:** in Chrome, http://localhost:8090 redirected to `http://localhost/presentation/`, without the port. nginx writes absolute redirects with its own port, 80, and the same happened to folder links without a trailing slash.
+- **Fix:** `absolute_redirect off`, so the `Location` headers are relative.
+
+### 2026-12-10 · MILESTONE · Ticket 49 done: the presentation has its own container
+**By:** Claude · **Refs:** ticket 49, plan §4, §9.1 to §9.3, README "See the presentation"
+
+- **`make up`:** starts the presentation with the app and prints `Presentation  http://localhost:8090` with the other URLs.
+- **`make presentation`:** starts it alone, with `--wait` for its health check, and prints its link. `down` stops it.
+- **Every wrapper is in step:** a new test checks that every `dev.py` command exists in `make` and `pnpm` too. Two more tests pin the service (image, profiles, read-only mounts) and the command.
+- **README:** gives both ways to see the presentation, from the container or from disk, and says both need the internet for the CDN scripts. Plan §4 and §9 and `.env.example` match.
+- **Checked in Chrome:** the slides load from the container, and all 16 of their links to repository files open, as text or a folder listing.
+

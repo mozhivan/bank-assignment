@@ -38,3 +38,10 @@ def test_SC_001_the_readme_signs_in_with_the_seeded_people_and_the_default_passw
     assert f"`{password}`" in text and "DEMO_QUICK_SIGNIN=false" in text
     for identity in IDENTITIES.values():
         assert f"`{identity.username}`" in text and identity.display_name in text
+
+
+def test_the_readme_gives_both_ways_to_see_the_presentation():
+    text = readme()
+    assert "## See the presentation" in text
+    assert "http://localhost:8090" in text and "make presentation" in text
+    assert "From disk" in text and "presentation/index.html" in text

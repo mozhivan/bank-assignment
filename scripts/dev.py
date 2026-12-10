@@ -28,12 +28,27 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parent.parent
 COMPOSE_FILE = ROOT / "docker-compose.yml"
 COVERAGE_MATRIX = ROOT / "prototype" / "backend" / "tests" / "coverage_matrix.py"
-ALL_PROFILES = ("app", "seed", "ingest", "test", "eval", "api-types")
+ALL_PROFILES = ("app", "seed", "ingest", "test", "eval", "api-types", "presentation")
+
+def setting(name: str, default: str) -> str:
+    """A setting from the environment, else from .env, else its default (as Compose reads it)."""
+    if name in os.environ:
+        return os.environ[name]
+    env = ROOT / ".env"
+    for line in env.read_text(encoding="utf-8").splitlines() if env.exists() else []:
+        key, _, value = line.partition("=")
+        if key.strip() == name and not line.lstrip().startswith("#"):
+            return value.strip()
+    return default
+
+
+PRESENTATION_URL = f"http://localhost:{setting('PRESENTATION_HOST_PORT', '8090')}"
 
 URLS = (
     ("RM Assistant", "http://localhost:8080"),
     ("API docs", "http://localhost:8000/api/docs"),
     ("Telemetry (Aspire Dashboard)", "http://localhost:18888"),
+    ("Presentation", PRESENTATION_URL),
 )
 
 DRY_RUN = False
@@ -105,6 +120,14 @@ def cmd_up(args: list[str]) -> int:
     for name, url in URLS:
         print(f"  {name:<30} {url}")
     return 0
+
+
+def cmd_presentation(args: list[str]) -> int:
+    """Only the presentation: no build, no seeding, no app (ticket 49)."""
+    code = compose("up", "-d", "--wait", "presentation", *args, profiles=("presentation",))
+    if code == 0:
+        print(f"\n  {'Presentation':<30} {PRESENTATION_URL}")
+    return code
 
 
 def cmd_down(args: list[str]) -> int:
@@ -369,6 +392,7 @@ class Command:
 
 COMMANDS: tuple[Command, ...] = (
     Command("up", "Build and start the app; bootstrap seeds and ingests once, then prints URLs", cmd_up),
+    Command("presentation", "Start only the presentation and print its link", cmd_presentation),
     Command("down", "Stop everything; data volumes are kept", cmd_down),
     Command("refresh", "Re-seed business data with dates from today; keeps knowledge base and history", cmd_refresh),
     Command("reset", "Wipe all four databases, then migrate, seed and ingest again", cmd_reset),

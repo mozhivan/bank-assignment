@@ -4,7 +4,7 @@
 
 PYTHON ?= python3
 ARGS ?=
-COMMANDS := up down refresh reset docs ingest test eval api-types logs timings help
+COMMANDS := up presentation down refresh reset docs ingest test eval api-types logs timings help
 
 .DEFAULT_GOAL := help
 .PHONY: $(COMMANDS)

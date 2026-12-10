@@ -2,7 +2,7 @@
 
 An AI assistant for SME Relationship Managers (RMs): Policy & Product Q&A, a Portfolio Daily Digest, and Post-Meeting Follow-up. This repository holds two deliverables:
 
-- **Presentation:** [`presentation/index.html`](presentation/index.html). Open it in a browser (it loads Tailwind, Mermaid and Chart.js from CDNs).
+- **Presentation:** [`presentation/index.html`](presentation/index.html). `make up` also serves it at http://localhost:8090; see [See the presentation](#see-the-presentation) for both ways to open it.
 - **Prototype:** `prototype/`, a working app in which only the language model is mocked. Retrieval, guardrails, access control, tracing, audit and the approval flow are real.
 
 **Everything is synthetic.** Every Customer, Contact, figure, policy and price is invented, the app shows a "Prototype: synthetic data" badge on every screen, and every generated Reference Document carries a notice saying it is synthetic. Nothing here is CBD policy.
@@ -26,6 +26,7 @@ The first `up` builds the images (the embedding model is downloaded into the bac
 | The app | http://localhost:8080 |
 | API docs (Swagger) | http://localhost:8000/api/docs |
 | Telemetry (Aspire Dashboard) | http://localhost:18888 |
+| Presentation | http://localhost:8090 |
 
 **Sign in** as one of the three seeded people. Their password is `Demo@2026` (`DEMO_PASSWORD`).
 
@@ -37,6 +38,16 @@ The first `up` builds the images (the embedding model is downloaded into the bac
 
 The sign-in page also has a **Demo only** panel that signs you in with one click. `DEMO_QUICK_SIGNIN=false` in `.env` hides it and makes the server refuse quick sign-in.
 
+## See the presentation
+
+There are two ways. Either way, the slides need an internet connection, because they load Tailwind, Mermaid, Chart.js and highlight.js from CDNs.
+
+1. **From its container (recommended):** open http://localhost:8090.
+   - **Starting it:** `make up` starts it with the app. To start only the presentation, without building or seeding the app, run `make presentation`, `pnpm run presentation` or `python scripts/dev.py presentation`.
+   - **Links:** the slides' links to the spec, plan, tasks, ADRs, glossary and logs open as readable pages.
+   - **Port:** change it with `PRESENTATION_HOST_PORT` in `.env`.
+2. **From disk:** open [`presentation/index.html`](presentation/index.html) in a browser. The slides are the same, but their links to repository files open as raw files or folder listings, depending on the browser.
+
 ## Commands
 
 One command per operation, three ways to call it. All the logic is in [`scripts/dev.py`](scripts/dev.py); `make` and `pnpm` only call it.
@@ -44,6 +55,7 @@ One command per operation, three ways to call it. All the logic is in [`scripts/
 | Command | What it does |
 |---|---|
 | `up` | Build and start the app; bootstrap seeds and ingests once, then prints the URLs |
+| `presentation` | Start only the presentation, at http://localhost:8090 |
 | `down` | Stop everything; the data is kept |
 | `refresh` | Re-seed the business data with dates from today; the knowledge base and history are kept |
 | `reset` | Wipe all four databases, then migrate, seed and ingest again |

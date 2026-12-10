@@ -80,3 +80,30 @@ def test_FR_141_one_wrapper_command_each_in_dev_py_make_and_pnpm():
     assert REQUIRED_COMMANDS <= set(make.split())
     assert REQUIRED_COMMANDS <= set(pnpm)
     assert all(pnpm[name] == f"node scripts/dev.mjs {name}" for name in REQUIRED_COMMANDS)
+
+
+def test_every_wrapper_command_is_in_make_and_pnpm_too():
+    dev = set(re.findall(r'Command\("([a-z-]+)"', (REPO / "scripts" / "dev.py").read_text(encoding="utf-8")))
+    [make] = re.findall(r"^COMMANDS := (.+)$", (REPO / "Makefile").read_text(encoding="utf-8"), re.MULTILINE)
+    pnpm = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["scripts"]
+    assert dev == set(make.split()) == set(pnpm)
+
+
+def test_the_presentation_is_a_small_nginx_container_with_only_the_slides_and_their_links(services):
+    service = services["presentation"]
+    assert service["image"].startswith("nginx:") and service["image"].endswith("-alpine")
+    assert "build" not in service
+    assert {"app", "presentation"} <= set(service["profiles"])
+    assert service["ports"] == ["${PRESENTATION_HOST_PORT:-8090}:80"]
+    assert all(volume.endswith(":ro") for volume in service["volumes"])
+    sources = {volume.split(":")[0] for volume in service["volumes"]}
+    assert sources == {"./presentation/nginx.conf", "./presentation", "./specs", "./docs", "./logs", "./GLOSSARY.md"}
+
+
+def test_up_prints_the_presentation_link_and_presentation_starts_it_alone():
+    source = (REPO / "scripts" / "dev.py").read_text(encoding="utf-8")
+    assert '("Presentation", PRESENTATION_URL)' in source
+    assert dry_run("presentation") == [
+        "docker compose -f docker-compose.yml --profile presentation up -d --wait presentation"
+    ]
+    assert "--profile presentation" in dry_run("down")[0]

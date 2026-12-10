@@ -105,7 +105,7 @@ flowchart LR
 
 ```
 /
-├── presentation/index.html          # deliverable 1 (Phase 04)
+├── presentation/index.html          # deliverable 1 (Phase 04); nginx.conf serves it (§9.1)
 ├── specs/                           # spec.md · plan.md · tasks.md
 ├── docs/adr/  docs/research/  GLOSSARY.md  logs/
 ├── Makefile                         # make <target> → scripts/dev.py (used from WSL, Linux, CI)
@@ -474,6 +474,7 @@ Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its O
 | `bootstrap` | backend image, `python -m jobs.bootstrap` | app | One-off: generate documents if missing → migrate → seed (skips if seeded) → ingest `--if-empty` → stale warning. Exits 0. |
 | `backend` | `prototype/backend/Dockerfile` | app | API on `:8000`. Starts after `bootstrap` completes successfully. |
 | `frontend` | `prototype/frontend/Dockerfile` | app | nginx on `:8080` |
+| `presentation` | `nginx` alpine image, no build | app, presentation | nginx on `:8090` (`PRESENTATION_HOST_PORT`). It serves `presentation/` and the files its slides link to (`specs/`, `docs/`, `logs/`, `GLOSSARY.md`), mounted read-only at the same relative layout, with Markdown as text and folder listings on. Nothing else from the repository is mounted. |
 | `seed` / `refresh` / `reset` / `ingest` | backend image | seed, ingest (run on demand) | Single jobs, run by the wrapper |
 | `tests-backend` | backend image, test stage | test | pytest against a separate `*_test` set of databases |
 | `tests-frontend` | frontend build stage | test | Vitest |
@@ -491,7 +492,8 @@ All the logic lives in **`scripts/dev.py`**. It uses only the Python standard li
 
 | `make` (WSL) | `pnpm run` | Does |
 |---|---|---|
-| `make up` | `pnpm run up` | `compose --profile app up -d --build`. Bootstrap runs first and its output (seeded or skipped, ingested or skipped, any stale warning) is printed, followed by the URLs. |
+| `make up` | `pnpm run up` | `compose --profile app up -d --build`. Bootstrap runs first and its output (seeded or skipped, ingested or skipped, any stale warning) is printed, followed by the URLs, the presentation's included. |
+| `make presentation` | `pnpm run presentation` | Starts only the presentation container, with no build or seeding, and prints its URL. |
 | `make down` | `pnpm run down` | Stop. Volumes are kept. |
 | `make refresh` | `pnpm run refresh` | Runs the `refresh` job, which re-seeds the business data from today. |
 | `make reset` | `pnpm run reset` | Runs the `reset` job, which wipes all four databases, then migrates, seeds and ingests. |
@@ -508,7 +510,7 @@ The equivalent direct call is always `python scripts/dev.py <command>`.
 
 ### 9.3 Configuration (`.env.example`)
 
-`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.475`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `BUSINESS_TIMEZONE=Asia/Dubai`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
+`DEMO_PASSWORD`, `DEMO_QUICK_SIGNIN=true`, `SESSION_IDLE_MINUTES=60`, `LLM_PROVIDER=mock`, `MOCK_FIRST_TOKEN_MS=300`, `MOCK_TOKEN_DELAY_MS=15`, `QA_MIN_SIMILARITY=0.475`, `RETRIEVAL_TOP_K=5`, `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, `UPLOAD_MAX_KB=800`, `SEED_STALE_DAYS=7`, `BUSINESS_TIMEZONE=Asia/Dubai`, `PRESENTATION_HOST_PORT=8090`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://aspire-dashboard:18889`, `POSTGRES_*`, and `FOUNDRY_*`, which is left empty and documented as the production seam.
 
 ## 10. Coverage map from requirements to modules
 
