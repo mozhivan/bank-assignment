@@ -33,9 +33,9 @@ FRONTEND_SRC = REPO / "prototype" / "frontend" / "src"
 # Checked by hand and listed as manual (FR-130). AS-4.1(c) is one part of AS-4.1, so it gets
 # its own row; parts (a) and (b) still need an automated test.
 MANUAL = {
-    "AS-4.1c": "dictation in the browser (AS-4.1 part c), checked by hand in T-054 and T-066",
-    "AS-8.5": "offline demo, checked by hand in T-066 (SC-007)",
-    "SC-007": "every demo flow with the network off, checked by hand in T-066 (NFR-001)",
+    "AS-4.1c": "dictation in the browser (AS-4.1 part c): MT-37 in docs/testing/manual-test-cases.md",
+    "AS-8.5": "offline demo (SC-007): MT-38 in docs/testing/manual-test-cases.md",
+    "SC-007": "every demo flow with the network off (NFR-001): MT-38 in docs/testing/manual-test-cases.md",
 }
 
 KINDS = ("AS", "FR", "NFR", "SC")

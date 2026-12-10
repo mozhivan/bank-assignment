@@ -105,7 +105,7 @@ In **Pricing**, ask "Can I offer a pricing discount to a long-standing Customer?
 - `make timings`: start-up and latency against NFR-003 and NFR-004. These are measured and reported, not tuned; results are in [`logs/05-prototype-build.md`](logs/05-prototype-build.md).
 - CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `make test` and `make eval` on every push and pull request.
 
-**Manual checks:**
+**Manual checks:** [`docs/testing/manual-test-cases.md`](docs/testing/manual-test-cases.md) lists every manual test case with its last result. Most run from [`scripts/browser_check.py`](scripts/browser_check.py), which also takes the presentation's screenshots. Two need a person:
 
 - **Offline (SC-007, NFR-001):** run `make up`, wait for the URLs, then disconnect the network (Wi-Fi off, or the cable out). Walk through the demo script: every step should still work, because the model, the embedding model, the fonts and the logo are all local. Reconnect afterwards.
 - **Dictation:** dictation (AS-4.1c) needs Chrome or Edge and a microphone, so it is also checked by hand.

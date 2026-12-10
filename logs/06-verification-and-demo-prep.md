@@ -1,0 +1,62 @@
+# Phase 06: Verification & demo prep
+
+**Goal:** check the finished build again, write down the manual test cases with their results, take the presentation's screenshots and add them to it, and tidy the repository for hand-over (tickets 39, 52, 53, and any bug ticket the check opens).
+**Outputs:** [`docs/testing/manual-test-cases.md`](../docs/testing/manual-test-cases.md), [`scripts/browser_check.py`](../scripts/browser_check.py), `presentation/assets/*.png`
+**Status:** In progress. Ticket 39 done 2026-12-10: 35 of 36 cases pass, and MT-36 opened bug ticket 54.
+
+**Summary:** One script runs the browser cases and takes the screenshots, so the screenshots come from the run the test case file records.
+
+---
+
+### 2026-12-10 · CHOICE · The browser cases and the screenshots run from one Playwright script, against a fresh stack
+**By:** Claude · **Refs:** ticket 39, P-09
+
+- **Why not the desktop Chrome window:** it can't be set to an exact 1440×900 viewport at device scale 1, or to 390×844 at scale 2, and its captures include the browser's toolbar. Ticket 39 asks for both.
+- **What runs it:** `scripts/browser_check.py`, in the Playwright image already on this machine (`mcr.microsoft.com/playwright/python:v1.65.3-noble`), on the Compose network. The image has the browsers but not the Python package, so the run installs `playwright==1.65.3` from PyPI inside the throwaway container. Nothing is added to the app's dependencies or Compose services.
+- **What it covers:** 30 of the 36 cases, recording Pass or Fail with a note per case, and the eight required screenshots plus three optional ones (sign-in, Outbox, Knowledge Base).
+- **Checked from the shell:** start-up (MT-01 to MT-03), the presentation container's responses (MT-04 to MT-06), and the audit row for the Digest trace (MT-29).
+- **Which stack:** a fresh clone on empty volumes, under its own Compose project (`rm-fresh`), reset just before the recorded run. The user's own data was untouched: the cases approve and reject test Drafts.
+- **One exception:** `05-draft-review.png` is a whole-page capture at 1440 px wide, because the Call Report, the Tasks, the email and Approve and Reject don't fit in 900 px.
+
+### 2026-12-10 · PROBLEM · Four script mistakes, found before the recorded run
+**By:** Claude · **Refs:** ticket 39
+
+All four were in the script, not the app:
+- **Layla's name:** the seeded Team Lead is Layla Rahman, not Layla Nasser as in the frontend test fixtures.
+- **The widget case:** it reloaded the page to move to the Outbox, and a reload starts a new conversation by design (ticket 47). It now uses the app's navigation.
+- **"More about Overdrafts":** after PQ-01 it isn't offered, because both other overdraft questions are already its follow-ups. The case now checks "More about KYC" after PQ-05.
+- **A bare assertion:** a bare `assert` crashed the error handler, which split an empty message, and that ended the run. The citation check also counted the quote's `<mark>` before the passage had loaded. The handler is now safe, and the check waits.
+
+### 2026-12-10 · PROBLEM · MT-36: the synthetic-data badge reads only "Prototype" below 1024 px
+**By:** Claude · **Refs:** ticket 39, NFR-007, ticket 51, bug ticket [54](../.scratch/sme-rm-assistant/issues/54-bug-synthetic-badge-shortened.md)
+
+- **The requirement:** NFR-007 asks for a persistent "Prototype: synthetic data" badge.
+- **What the check found:** ticket 51 shortened the badge to "Prototype" below `lg` so the phone header fits, so nothing on a phone or tablet says the data is synthetic. The badge reads "Prototype" at 360, 390 and 768 px.
+- **Why ticket 51 missed it:** its review checked the layout, not this requirement.
+- **What happens next:** ticket 39 doesn't fix it. Bug ticket 54 does, and ticket 52 now waits on 54, because the required `08-mobile.png` shows the short badge.
+
+### 2026-12-10 · CHOICE · Bug ticket 54 runs in this run, before ticket 52
+**By:** Claude · **Refs:** tickets 39, 52, 54
+
+The user asked for tickets 39 to 53. Ticket 52 waits on any bug ticket that ticket 39 opens, so without 54 neither 52 nor 53 could run. 54 is small and UI only, so it goes next, then 52 and 53.
+
+### 2026-12-10 · MILESTONE · Ticket 39 done: 36 manual test cases, 35 pass, and the screenshots taken
+**By:** Claude · **Refs:** ticket 39, P-09, SC-001 to SC-003, SC-006, AS-4.1c, AS-8.5
+
+- **The file:** `docs/testing/manual-test-cases.md`, with the run header and one table per area.
+  - Claude ran MT-01 to MT-36: 35 Pass, and MT-36 fails (bug ticket 54).
+  - MT-37 to MT-39 are for the user.
+- **Re-checked:**
+  - SC-001: the start-up from empty volumes and the second `up`.
+  - SC-002 and SC-003: the Digest and all the Q&A behaviours in the demo script.
+  - SC-006: nothing reaches the CRM or the Outbox before Approve, and Reject writes nothing.
+- **Screenshots:** in `presentation/assets/`, eight required (01 to 08) and three optional (09 to 11), each under 200 KB. `08-mobile.png` is retaken once ticket 54 is fixed.
+- **Links:** the README's "Manual checks" and the coverage matrix's manual notes now point to the file.
+
+### 2026-12-10 · OPEN · Three manual test cases for the user
+**By:** Claude · **Refs:** ticket 39, MT-37 to MT-39
+
+These need a person, and none of them blocks anything. Fill in the Result and Evidence columns in `docs/testing/manual-test-cases.md`:
+- **MT-37:** dictation in Chrome (AS-4.1c). It passed in ticket 38.
+- **MT-38:** the offline demo (SC-007, AS-8.5). It passed in ticket 38.
+- **MT-39:** the app on a real phone (ticket 51).

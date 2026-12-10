@@ -4,7 +4,7 @@
 
 **Delivers:** P-09's "done when": the screenshots are embedded from `presentation/assets/`, stored next to the HTML file with relative paths
 
-**Blocked by:** 39 (and any bug ticket that ticket 39 adds because a required screenshot shows the bug)
+**Blocked by:** 39, 54 (ticket 39 opened 54 because `08-mobile.png` shows the bug)
 
 **Status:** ready-for-agent
 
