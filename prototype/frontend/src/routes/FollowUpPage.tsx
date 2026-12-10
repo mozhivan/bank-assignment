@@ -66,7 +66,7 @@ export function FollowUpPage() {
             </label>
             <select
               id={customerFieldId}
-              className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+              className="h-10 w-full rounded-md border bg-background px-2 text-sm md:h-9"
               value={customerId ?? ""}
               onChange={(e) => {
                 setCustomerId(e.target.value || null);
@@ -93,7 +93,7 @@ export function FollowUpPage() {
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t("followup.contacts")}</legend>
             {customer.data.contacts.map((contact) => (
-              <label key={contact.id} className="flex items-center gap-2 text-sm">
+              <label key={contact.id} className="flex items-center gap-2 text-sm max-md:min-h-10">
                 <input
                   type="checkbox"
                   checked={contactIds.includes(contact.id)}

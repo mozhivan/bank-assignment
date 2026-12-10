@@ -26,14 +26,14 @@ export function DraftsPage() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <h1 className="text-2xl font-semibold text-brand-dark">{t("nav.drafts")}</h1>
-        <div role="group" aria-label={t("drafts.filter")} className="flex gap-1">
+        <div role="group" aria-label={t("drafts.filter")} className="flex flex-wrap gap-1">
           {STATUSES.map((s) => (
             <button
               key={s}
               type="button"
               aria-pressed={s === status}
               onClick={() => choose({ status: s })}
-              className={cn("rounded-md border px-3 py-1 text-sm", s === status ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground")}
+              className={cn("rounded-md border px-3 py-1 text-sm max-md:min-h-10", s === status ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground")}
             >
               {t(`drafts.status.${s}`)}
             </button>
@@ -48,8 +48,9 @@ export function DraftsPage() {
       {batches.data && batches.data.batches.length > 0 && (
         <ul className="divide-y rounded-lg border bg-background" aria-label={t(`drafts.list.${status}`)}>
           {batches.data.batches.map((b) => (
-            <li key={b.batch_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <Link to={`/drafts/${b.batch_id}`} className="font-medium text-primary hover:underline" dir="ltr">
+            <li key={b.batch_id} className="relative flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-muted/40">
+              {/* The link covers the whole row, so the row is one big tap target. */}
+              <Link to={`/drafts/${b.batch_id}`} className="font-medium text-primary after:absolute after:inset-0 hover:underline" dir="ltr">
                 {b.customer.trade_name}
               </Link>
               <span className="text-xs text-muted-foreground" dir="ltr">{b.customer.code}</span>

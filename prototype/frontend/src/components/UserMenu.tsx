@@ -31,7 +31,7 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" aria-label={t("user.menu")}>
           <CircleUser aria-hidden="true" />
-          <span className="hidden sm:inline" translate="no">{user.display_name}</span>
+          <span className="hidden lg:inline" translate="no">{user.display_name}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

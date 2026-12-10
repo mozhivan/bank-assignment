@@ -34,7 +34,7 @@ function Widget() {
           id={panelId}
           role="dialog"
           aria-labelledby={titleId}
-          className="fixed end-4 bottom-24 z-40 flex w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl sm:end-6"
+          className="fixed end-4 bottom-24 z-40 flex w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-background shadow-2xl max-sm:inset-0 max-sm:z-50 max-sm:w-full max-sm:rounded-none max-sm:border-0 sm:end-6"
         >
           <header className="flex items-center gap-2 border-b bg-brand-dark px-4 py-2.5 text-white">
             <MessageCircle className="size-4" aria-hidden="true" />

@@ -15,7 +15,7 @@ export function LanguageSwitch() {
       title={t("language.label")}
       lang={next}
     >
-      <Languages aria-hidden="true" />
+      <Languages className="max-sm:hidden" aria-hidden="true" />
       {t("language.switchTo")}
     </Button>
   );

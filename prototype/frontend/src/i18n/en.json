@@ -3,10 +3,12 @@
     "name": "RM Assistant",
     "bank": "Commercial Bank of Dubai",
     "syntheticBadge": "Prototype: synthetic data",
+    "syntheticBadgeShort": "Prototype",
     "skipToContent": "Skip to content"
   },
   "nav": {
     "label": "Main",
+    "menu": "Pages, current page: {{page}}",
     "digest": "Daily Digest",
     "qa": "Policy & Product Q&A",
     "followUp": "Post-Meeting Follow-up",

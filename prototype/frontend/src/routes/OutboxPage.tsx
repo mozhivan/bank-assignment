@@ -33,7 +33,7 @@ export function OutboxPage() {
                   <span className="ms-auto text-sm text-muted-foreground">{t("outbox.approvedAt", { date: formatDateTime(email.approved_at) })}</span>
                 </header>
                 <p className="mt-1 text-sm">
-                  {t("outbox.to")} <span dir="ltr">{email.to_name} &lt;{email.to_email}&gt;</span>
+                  {t("outbox.to")} <span dir="ltr" className="break-all">{email.to_name} &lt;{email.to_email}&gt;</span>
                 </p>
                 <pre className="mt-3 font-sans text-sm whitespace-pre-wrap" dir="ltr" lang="en">{email.body}</pre>
               </article>

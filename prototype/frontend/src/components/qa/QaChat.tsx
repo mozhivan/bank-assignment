@@ -119,7 +119,7 @@ export function QaChat({ catalogue, onShowTrace, variant = "page", autoFocus = f
     <div
       className={cn(
         "flex flex-col overflow-hidden bg-muted/40",
-        variant === "page" ? "h-[min(72vh,52rem)] min-h-[26rem] rounded-lg border" : "h-[min(60vh,34rem)]",
+        variant === "page" ? "h-[min(72vh,52rem)] min-h-[26rem] rounded-lg border" : "h-[min(60vh,34rem)] max-sm:h-auto max-sm:min-h-0 max-sm:flex-1",
       )}
     >
       <div ref={log} role="log" aria-label={t("qa.chat.conversation")} className={cn("flex-1 overflow-y-auto", variant === "page" ? "p-4" : "p-3")}>

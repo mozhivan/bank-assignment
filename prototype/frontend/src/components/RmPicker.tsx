@@ -29,9 +29,9 @@ export function RmPicker({ label, required = false }: { label: string; required?
   };
 
   return (
-    <label className="ms-auto flex items-center gap-2 text-sm">
+    <label className="ms-auto flex items-center gap-2 text-sm max-sm:w-full">
       {label}
-      <select className="h-9 rounded-md border bg-background px-2" value={rmId ?? ""} onChange={(e) => choose(e.target.value)}>
+      <select className="h-10 rounded-md border bg-background px-2 max-sm:flex-1 md:h-9" value={rmId ?? ""} onChange={(e) => choose(e.target.value)}>
         {!required && <option value="">{t("drafts.wholeTeam")}</option>}
         {me.team_members.map((member) => (
           <option key={member.id} value={member.id} translate="no">

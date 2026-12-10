@@ -44,7 +44,7 @@ export function DraftReviewPage() {
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
-            <Link to="/drafts" className="text-primary hover:underline">{t("nav.drafts")}</Link>
+            <Link to="/drafts" className="inline-flex items-center text-primary hover:underline max-md:min-h-10">{t("nav.drafts")}</Link>
           </p>
           <h1 className="text-2xl font-semibold text-brand-dark">
             {t("drafts.title")}: <span dir="ltr">{b.customer.trade_name}</span>

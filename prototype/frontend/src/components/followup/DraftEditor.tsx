@@ -99,11 +99,11 @@ export function DraftEditor({
       {email && (
         <section className="space-y-3" aria-labelledby="email-heading">
           <h2 id="email-heading" className="text-lg font-semibold text-brand-dark">{t("drafts.email")}</h2>
-          <Field label={t("drafts.to")} hint={current(email, changes, "to_contact_id") === email.payload.to_contact_id ? <span dir="ltr">{email.payload.to_email}</span> : undefined}>
+          <Field label={t("drafts.to")} hint={current(email, changes, "to_contact_id") === email.payload.to_contact_id ? <span dir="ltr" className="break-all">{email.payload.to_email}</span> : undefined}>
             {(id) => (
               <select
                 id={id}
-                className="h-9 w-full rounded-md border bg-background px-2 text-sm disabled:bg-muted/50"
+                className="h-10 w-full rounded-md border bg-background px-2 text-sm disabled:bg-muted/50 md:h-9"
                 value={current(email, changes, "to_contact_id")}
                 disabled={readOnly}
                 onChange={(e) => set(email.id, "to_contact_id")(e.target.value)}

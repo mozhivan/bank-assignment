@@ -11,7 +11,7 @@ import { useSamples, useUploadNotes } from "@/lib/followup";
 const MAX_UPLOAD_BYTES = 800 * 1024; // FR-031
 
 const tabClass =
-  "inline-flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-sm text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-primary";
+  "inline-flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-sm max-md:min-h-10 text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-primary";
 
 /** Meeting Notes by pasting, uploading a .txt or .vtt transcript, or dictating (AS-4.1, FR-031).
  *  Every way ends in the same editable text, which is what gets submitted. */
@@ -75,7 +75,7 @@ export function NotesInput({ value, onChange }: { value: string; onChange: (note
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">{t("followup.samples")}</span>
               {samples.data.samples.map((sample) => (
-                <Button key={sample.id} type="button" variant="outline" size="xs" title={sample.title} translate="no" onClick={() => onChange(sample.notes)}>
+                <Button key={sample.id} type="button" variant="outline" size="xs" className="h-auto min-h-6 max-w-full shrink py-1 text-start whitespace-normal max-md:min-h-10" title={sample.title} translate="no" onClick={() => onChange(sample.notes)}>
                   <span dir="ltr">{sample.id}: {sample.profile}</span>
                 </Button>
               ))}

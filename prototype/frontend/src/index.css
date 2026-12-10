@@ -77,3 +77,12 @@
     font-family: "Noto Sans Arabic Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+/* NFR-008, ticket 51: on a phone no text is smaller than 14 px. Unlayered, so it wins over the
+   `text-xs` utility below md without touching each component. */
+@media (width < 48rem) {
+  .text-xs {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}

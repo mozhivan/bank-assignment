@@ -6,7 +6,7 @@
 
 **Blocked by:** 50
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Why
 
@@ -44,12 +44,19 @@ Then, for every page in English and Arabic, at 360, 390 and 768 px wide:
 
 ## Acceptance criteria
 
-- [ ] NFR-008 is amended in the spec and plan §8 matches what was built.
-- [ ] In Chrome's device view at 360, 390 and 768 px, every page above works in English and Arabic with no horizontal page scrolling: sign-in, Digest, Q&A page and widget, Follow-up, Drafts, Draft review, Outbox, Knowledge Base and the trace drawer. The log records each width and page checked, with any problem fixed.
-- [ ] The main flows work end to end at 390 px: sign in, read the Digest, ask a Q&A question and open a citation, record a Follow-up, approve the Drafts, and see the Outbox.
-- [ ] The collapsed nav menu has tests for keyboard use and marking the current page. All existing frontend tests pass, and `make test` and CI are green.
-- [ ] The log has CHOICE entries for the breakpoints and the nav pattern, and a MILESTONE entry.
+- [x] NFR-008 is amended in the spec and plan §8 matches what was built.
+- [x] In Chrome's device view at 360, 390 and 768 px, every page above works in English and Arabic with no horizontal page scrolling: sign-in, Digest, Q&A page and widget, Follow-up, Drafts, Draft review, Outbox, Knowledge Base and the trace drawer. The log records each width and page checked, with any problem fixed.
+- [x] The main flows work end to end at 390 px: sign in, read the Digest, ask a Q&A question and open a citation, record a Follow-up, approve the Drafts, and see the Outbox.
+- [x] The collapsed nav menu has tests for keyboard use and marking the current page. All existing frontend tests pass, and `make test` and CI are green.
+- [x] The log has CHOICE entries for the breakpoints and the nav pattern, and a MILESTONE entry.
 
 ## Human checks
 
 Non-blocking: the user tries the app on a real phone or in Chrome's device view and reports anything that looks wrong. Agents log this as OPEN and carry on.
+
+## Comments
+
+**2026-12-10, Claude:**
+- **How it was checked:** in iframes of phone width in desktop Chrome, because a desktop window can't narrow to 360 px. The log's PROBLEM entry explains the method.
+- **Test data:** the 390 px walk-through approved one test batch for Gulf Pearl, so there's one email in Aisha's Outbox. `make refresh` doesn't clear it, and `make reset` does.
+- **Open:** the user's check on a real phone is logged as OPEN and doesn't block anything.

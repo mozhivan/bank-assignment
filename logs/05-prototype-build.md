@@ -1285,3 +1285,71 @@ This closes the OPEN entry on hand-written API types.
 
 A check for the user that doesn't block anything: whether the compact two-column Digest looks right. It's on http://localhost:8080/digest.
 
+
+### 2026-12-10 · CHOICE · Mobile breakpoints: md for the navigation and tap targets, sm for the tightest parts, lg for the long header labels
+**By:** Claude · **Refs:** ticket 51, NFR-008, plan §8
+
+- **Below `md` (768 px):**
+  - the tabs collapse into the page menu;
+  - buttons, inputs and selects reach 40 px, as minimum sizes in the UI kit's variants, so wrapping buttons still grow;
+  - `text-xs` becomes 14 px, through one unlayered rule in `index.css`, not per component;
+  - the Knowledge Base tables become cards.
+- **Below `sm` (640 px):**
+  - the app name and the language icon go;
+  - the Q&A widget becomes a full-screen sheet;
+  - each Digest Alert's figures move under its chip.
+- **Below `lg` (1024 px):** the header keeps its long labels hidden (the full badge, the user's name and the telemetry text). At 768 px they overflowed the tablet header by 52 px.
+
+### 2026-12-10 · CHOICE · The phone navigation is a Radix dropdown menu that names the current page
+**By:** Claude · **Refs:** ticket 51, NFR-009
+
+- **What:** below `md`, one full-width button says which page you're on ("Pages, current page: Outbox" to a screen reader). It opens the six pages, with the current one marked `aria-current="page"` and a check, plus the telemetry link.
+- **Why Radix:** its dropdown menu, which the user menu already uses, gives arrow keys, Enter, Escape and focus return. A sheet with its own focus handling would have added code for the same result.
+- **Tests:** three tests cover marking the current page, keyboard use, and Escape returning focus.
+
+### 2026-12-10 · CHOICE · The Knowledge Base tables become cards through CSS, not a second set of markup
+**By:** Claude · **Refs:** ticket 51
+
+- **How:** below `md`, the table, its body and its rows display as blocks, the header row is visually hidden, and each cell shows its column name from `data-label` as a "label: value" line.
+- **Accessibility:** explicit `role="table"`, `row`, `cell` and `columnheader` keep the table semantics that `display: block` drops in Chrome.
+- **Why not separate card markup:** one DOM means the page's tests didn't change. Separate markup would have doubled every document title on the page.
+
+### 2026-12-10 · PROBLEM · Measuring phone widths in a desktop Chrome window
+**By:** Claude · **Refs:** ticket 51
+
+- **The limit:** a desktop Chrome window can't be narrowed to 360 px, and the browser tools can't switch on the device view.
+- **What I did instead:** each page was loaded in a same-origin iframe 360, 390 or 768 px wide, where media queries follow the iframe's width. A script then measured:
+  - the horizontal scroll;
+  - every element past the right edge;
+  - every control under 40 px tall;
+  - the smallest text size.
+- **What it found and I fixed:**
+  - the Follow-up sample buttons, which didn't wrap because of `shrink-0`;
+  - two long email addresses (Draft review, Outbox), which now break anywhere;
+  - the tablet header;
+  - 12 px text.
+- **False alarms:** in Arabic the check flagged full-width containers, because the iframe's scrollbar sits on the left in right-to-left mode. The horizontal scroll was 0 on every page.
+
+### 2026-12-10 · MILESTONE · Ticket 51 done: every page works on a phone and a tablet
+**By:** Claude · **Refs:** ticket 51, NFR-008 (amended), NFR-009, FR-110, plan §8
+
+**Measured:** 7 pages (Digest, Q&A, Follow-up, Drafts, Draft review, Outbox, Knowledge Base) × 360, 390 and 768 px × English and Arabic, 42 combinations.
+- No page scrolls sideways.
+- At 360 and 390 px no control is under 40 px tall and no text is under 14 px. The Drafts row links are covered by their whole row.
+
+**Walked through at 390 px in Chrome:**
+1. Sign-in page: the form and the "Demo only" panel stack, and quick sign-in works.
+2. Digest, and the page menu.
+3. A Q&A answer, with its citation popover inside the screen.
+4. The widget on the Outbox page, as a full-screen sheet that carries the conversation on.
+5. A Follow-up for Gulf Pearl with MN-1: the Draft review fits, and Approve and Reject sit at the bottom at 40 px. I approved this test batch, so one email is now in Aisha's Outbox.
+6. The Outbox, the Knowledge Base cards, and the trace drawer at full width.
+7. The Digest in Arabic, mirrored.
+
+**Tests:** 74 frontend tests pass, 3 of them new for the page menu, and the typecheck is clean. NFR-008 is amended in the spec.
+
+### 2026-12-10 · OPEN · The user to try the app on a phone
+**By:** Claude · **Refs:** ticket 51
+
+A check for the user that doesn't block anything: try the app on a real phone, or in Chrome's device view (F12, then the device toolbar), and report anything that looks wrong. Claude's checks used iframes of phone width in desktop Chrome.
+

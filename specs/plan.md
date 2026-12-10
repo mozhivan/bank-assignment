@@ -461,6 +461,18 @@ Errors use one shape: `{error: {code, message, trace_id}}`. FastAPI serves its O
   - Layout uses Tailwind's logical utilities (`ms-*`, `me-*`, `ps-*`, `start-*`), so it mirrors without separate styles.
   - Generated content is shown in `dir="ltr"` blocks (AS-7.2).
 - **Theme:** Tailwind theme colours from CBD teal `#006E7D` and neutral greys, set as CSS variables shared with shadcn/ui. The logo is stored at `public/brand/cbd-logo.svg`, so nothing comes from a CDN at runtime (NFR-001). Fonts are bundled.
+- **Responsive layout (NFR-008, ticket 51):** desktop is the main target, and every page also works at phone width (360 px and up) and tablet width. Tailwind's breakpoints are used, with logical classes only, so every layout mirrors in Arabic.
+  - **Below `md` (768 px):**
+    - **Navigation:** the six page tabs collapse into one menu button (`MobileNav`) that names the current page. The telemetry link moves into that menu.
+    - **Tap targets:** buttons, inputs, selects, tabs and the main links are at least 40 px tall, set once in `button.tsx` and `input.tsx`.
+    - **Text:** `text-xs` becomes 14 px (`index.css`).
+    - **Knowledge Base:** each table row becomes a card of label and value lines. Explicit table roles keep the semantics.
+  - **Below `sm` (640 px):**
+    - **Header:** the app name and the language icon are hidden.
+    - **Q&A widget:** opens as a full-screen sheet.
+    - **Digest:** each Alert's figures go under its chip.
+  - **Below `lg` (1024 px):** the header shows the short "Prototype" badge, the user's name is hidden, and the telemetry link is an icon.
+  - **Everywhere:** long addresses break anywhere. The trace drawer is full width on a phone, and its tables scroll inside it. `main` keeps 6 rem of room at the bottom, so the chat button never covers the end of a page.
 - **Serving:** Vite in development. The Compose `frontend` service is an nginx image that serves the build and proxies `/api` to the backend, so everything is on one origin with no CORS.
 
 ## 9. Containers, commands and start-up

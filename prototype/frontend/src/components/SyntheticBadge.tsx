@@ -9,7 +9,8 @@ export function SyntheticBadge() {
   return (
     <Badge className="border-brand-lime bg-brand-lime/25 text-brand-dark" variant="outline" role="status">
       <FlaskConical aria-hidden="true" />
-      {t("app.syntheticBadge")}
+      <span className="lg:hidden">{t("app.syntheticBadgeShort")}</span>
+      <span className="hidden lg:inline">{t("app.syntheticBadge")}</span>
     </Badge>
   );
 }

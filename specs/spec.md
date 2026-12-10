@@ -409,7 +409,7 @@ Each question has a scripted answer for each role, its expected sources, and its
 - **NFR-005 Separate stores:** CRM data, core banking data, Reference Document passages and the assistant's own data (Drafts, traces, audit, eval results) are kept in separate databases. The assistant reaches CRM and core banking only through their own adapters, as it would real systems.
 - **NFR-006 Observable:** every request has a trace ID that appears in the reasoning trace, the audit events and the telemetry dashboard.
 - **NFR-007 Clearly synthetic:** the UI shows a persistent "Prototype: synthetic data" badge, and generated documents carry the FR-072 notice. CBD's logo and brand colours are used. No real customer, policy or price is ever shown.
-- **NFR-008 Browser support:** current Chrome and Edge. Dictation requires a browser that supports speech recognition; elsewhere the dictation control is hidden.
+- **NFR-008 Browser support:** current Chrome and Edge. Dictation requires a browser that supports speech recognition; elsewhere the dictation control is hidden. Every page is usable at phone width (360 px and wider) and tablet width in current Chrome, including Chrome's mobile device view, with no horizontal page scrolling. Desktop stays the main target (amended 2026-12-10, ticket 51).
 - **NFR-009 Accessible basics:** keyboard navigation for main flows, visible focus, and colour contrast to WCAG AA on text.
 
 ## 11. Constraints

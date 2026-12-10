@@ -63,7 +63,7 @@ export function DigestEntryCard({ entry, rank, onShowTrace }: { entry: DigestEnt
               <span aria-hidden="true">·</span>{" "}
               {t(`severity.${alert.severity}`)}
             </span>
-            <span className="min-w-0 flex-1 break-words">
+            <span className="min-w-0 flex-1 break-words max-sm:basis-full">
               <AlertFigures alert={alert} />
             </span>
           </li>

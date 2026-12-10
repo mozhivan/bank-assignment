@@ -57,31 +57,34 @@ export function TraceStepItem({ step }: { step: TraceStep }) {
         </p>
       )}
       {step.kind === "retrieval" && step.detail.passages && step.detail.passages.length > 0 && (
-        <table className="mt-2 w-full text-xs" dir="ltr">
-          <caption className="sr-only">{t("trace.passages")}</caption>
-          <thead className="text-muted-foreground">
-            <tr>
-              <th className="text-start font-normal">{t("trace.columns.document")}</th>
-              <th className="text-start font-normal">{t("trace.columns.section")}</th>
-              <th className="text-end font-normal">{t("trace.columns.score")}</th>
-              <th className="text-end font-normal">{t("trace.columns.cosine")}</th>
-              <th className="text-end font-normal">{t("trace.columns.textRank")}</th>
-              <th className="text-end font-normal">{t("trace.columns.vectorRank")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {step.detail.passages.map((p) => (
-              <tr key={p.passage_id}>
-                <td>{p.doc_id} v{p.version}</td>
-                <td>{p.section_path}</td>
-                <td className="text-end">{p.score.toFixed(4)}</td>
-                <td className="text-end">{p.cosine?.toFixed(3) ?? "–"}</td>
-                <td className="text-end">{p.fts_rank ?? "–"}</td>
-                <td className="text-end">{p.vector_rank ?? "–"}</td>
+        // The table scrolls inside the drawer on a phone, never the page (ticket 51).
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full min-w-md text-xs" dir="ltr">
+            <caption className="sr-only">{t("trace.passages")}</caption>
+            <thead className="text-muted-foreground">
+              <tr>
+                <th className="text-start font-normal">{t("trace.columns.document")}</th>
+                <th className="text-start font-normal">{t("trace.columns.section")}</th>
+                <th className="text-end font-normal">{t("trace.columns.score")}</th>
+                <th className="text-end font-normal">{t("trace.columns.cosine")}</th>
+                <th className="text-end font-normal">{t("trace.columns.textRank")}</th>
+                <th className="text-end font-normal">{t("trace.columns.vectorRank")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {step.detail.passages.map((p) => (
+                <tr key={p.passage_id}>
+                  <td>{p.doc_id} v{p.version}</td>
+                  <td>{p.section_path}</td>
+                  <td className="text-end">{p.score.toFixed(4)}</td>
+                  <td className="text-end">{p.cosine?.toFixed(3) ?? "–"}</td>
+                  <td className="text-end">{p.fts_rank ?? "–"}</td>
+                  <td className="text-end">{p.vector_rank ?? "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {hasMore && (
