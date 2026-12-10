@@ -12,7 +12,7 @@ A short, readable record of how this project was built: the decisions taken, the
 | 03 | Planning (`plan.md`, `tasks.md`) | [03-planning.md](./03-planning.md) | Done |
 | 04 | Presentation | [04-presentation.md](./04-presentation.md) | Done |
 | 05 | Prototype build | [05-prototype-build.md](./05-prototype-build.md) | Done |
-| 06 | Verification & demo prep | [06-verification-and-demo-prep.md](./06-verification-and-demo-prep.md) | In progress |
+| 06 | Verification & demo prep | [06-verification-and-demo-prep.md](./06-verification-and-demo-prep.md) | Done |
 
 A phase file is created when its phase starts.
 

@@ -2,7 +2,7 @@
 
 **Goal:** check the finished build again, write down the manual test cases with their results, take the presentation's screenshots and add them to it, and tidy the repository for hand-over (tickets 39, 52, 53, and any bug ticket the check opens).
 **Outputs:** [`docs/testing/manual-test-cases.md`](../docs/testing/manual-test-cases.md), [`scripts/browser_check.py`](../scripts/browser_check.py), `presentation/assets/*.png`
-**Status:** In progress. Ticket 39 done 2026-12-10: 35 of 36 cases passed, and MT-36 opened bug ticket 54, fixed the same day.
+**Status:** Done 2026-12-10. Tickets 39, 54, 52 and 53 done. Three checks are left for the user (OPEN below), and none of them blocks anything.
 
 **Summary:** One script runs the browser cases and takes the screenshots, so the screenshots come from the run the test case file records.
 
@@ -94,4 +94,34 @@ These need a person, and none of them blocks anything. Fill in the Result and Ev
 **By:** Claude · **Refs:** ticket 52
 
 A check for the user that doesn't block anything: do the choice and the order of the 11 screenshots in tab 3.4 work for the presentation?
+
+### 2026-12-10 · CHOICE · Removed four unused development items; each can still be read at `ecf93cf`
+**By:** Claude · **Refs:** ticket 53, the user's DECISION in `logs/05-prototype-build.md`
+
+`ecf93cf` is the last commit that has them:
+
+| Removed | Why | Read it with |
+|---|---|---|
+| `.scratch/initial-history/` (`commit-plan.md`) | The plan for the first 19 commits; `git log` is now the record | `git show ecf93cf:.scratch/initial-history/commit-plan.md` |
+| `.claude/skills/retro/` | Never run: no log entry, ticket or commit mentions it | `git show ecf93cf:.claude/skills/retro/SKILL.md` |
+| `.claude/skills/to-spec/` | Never run: the spec was drafted in the Spec Kit style (phase 02 log) | `git show ecf93cf:.claude/skills/to-spec/SKILL.md` |
+| `code-review` in `skills-lock.json` | No folder; the repo's skills call `review-mp` instead | `git show ecf93cf:skills-lock.json` |
+
+- **The lock file:** `skills-lock.json` lists exactly the nine upstream skills that have a folder. `review-mp` is the repo's own skill, so it has no entry.
+- **Dangling references fixed:**
+  - `implement-spec` refers to `specs/spec.md` in place of `/to-spec`, and its hand-over no longer updates the commit plan. Its `agents/openai.yaml` matches.
+  - The `setup-matt-pocock-skills` explainer no longer names `to-spec`.
+- **References left in place:**
+  - Old entries in `logs/`, because they're history.
+  - Ticket 53 and `runs.md`, because they're the work record of this cleanup, which the user chose to keep.
+
+### 2026-12-10 · MILESTONE · Ticket 53 done, and phase 06 closed
+**By:** Claude · **Refs:** tickets 39, 52, 53, 54
+
+- **Done:**
+  - The final check (ticket 39): 36 manual test cases, all passing after bug ticket 54.
+  - The screenshots in the presentation (52).
+  - The repository tidied for hand-over (53).
+- **Statuses:** phase 06 is Done in `logs/README.md` and in the presentation's "How it was built" table.
+- **Still for the user, none of it blocking:** MT-37 to MT-39 (dictation, the offline demo, a real phone), and a look at the gallery's choice and order.
 

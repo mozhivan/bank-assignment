@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
+description: "Implement the spec in specs/spec.md and its /to-tickets tickets in code."
 disable-model-invocation: true
 argument-hint: "<spec path> <selection> [--branch <name>], e.g. specs/spec.md 01-06, or specs/spec.md 40 --branch fix/digest-order"
 ---
@@ -95,7 +95,6 @@ Never use one to implement, debug, research a topic across many sources, or revi
 
 8. **Hand over.** Tell the user which tickets are done (with commit hashes), which are parked and their questions, and what the review found and fixed.
    - Branch mode: also rewrite the PR body with the same summary, post the review findings as a PR comment, and mark the PR ready for review. The user merges it; suggest **Rebase and merge** to keep one commit per ticket.
-   - Both modes: update `.scratch/initial-history/commit-plan.md` if the history changed direction.
 
 ## Running unattended
 
